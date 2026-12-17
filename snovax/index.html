@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ms" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Montserrat"; font-weight: 600; src: url(assets/fonts/montserrat-latin-600-normal.woff2) format("woff2"); }
+      @font-face { font-family: "Montserrat"; font-weight: 800; src: url(assets/fonts/montserrat-latin-800-normal.woff2) format("woff2"); }
+      @font-face { font-family: "Montserrat"; font-weight: 900; src: url(assets/fonts/montserrat-latin-900-normal.woff2) format("woff2"); }
+      :root { --ground:#0b0b10; --ink:#fff; --c:#00b8f0; --m:#ff2e88; --y:#ffd400; --font-display:"Montserrat",sans-serif; }
+      * { margin:0; padding:0; box-sizing:border-box; }
+      html, body { width:1080px; height:1920px; overflow:hidden; background:var(--ground); }
+      #root { position:relative; width:1080px; height:1920px; overflow:hidden; font-family:var(--font-display); color:#fff;
+              background: radial-gradient(900px 900px at 80% 10%, rgba(0,184,240,.16), transparent 60%),
+                          radial-gradient(900px 900px at 10% 90%, rgba(255,46,136,.14), transparent 60%), var(--ground); }
+      #grid { position:absolute; inset:0; background-image:linear-gradient(rgba(255,255,255,.045) 2px, transparent 2px), linear-gradient(90deg, rgba(255,255,255,.045) 2px, transparent 2px); background-size:90px 90px; }
+      .brand { position:absolute; top:400px; left:560px; right:170px; justify-content:flex-end; font-size:24px; display:flex; justify-content:space-between; font-weight:800; font-size:26px; letter-spacing:.2em; opacity:0; z-index:5; }
+      .brand i { font-style:normal; color:var(--y); }
+      .scene { position:absolute; inset:0; }
+      .num { position:absolute; top:360px; left:135px; display:flex; align-items:baseline; gap:10px; }
+      .num .n { font-size:120px; font-weight:900; line-height:1; color:var(--acc); letter-spacing:-.04em; }
+      .num .of { font-size:40px; font-weight:800; opacity:.5; }
+      .title { position:absolute; top:510px; left:135px; right:170px; font-size:66px; font-weight:900; line-height:1.02; letter-spacing:-.025em; text-transform:uppercase; }
+      .art { position:absolute; top:900px; left:0; right:0; height:560px; display:flex; justify-content:center; align-items:center; }
+      .lbl { font: 800 22px var(--font-display); fill:#fff; letter-spacing:.12em; }
+      .lbl2 { font: 800 18px var(--font-display); fill:#fff; letter-spacing:.1em; }
+      .bul { position:absolute; top:700px; left:135px; right:170px; list-style:none; display:flex; flex-direction:column; gap:18px; }
+      .bul li { font-size:40px; font-weight:600; display:flex; align-items:center; gap:22px; }
+      .bul .dot { width:22px; height:22px; border-radius:6px; flex:none; }
+      #intro, #outro { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; padding:0 170px 0 135px; }
+      .kicker { font-size:32px; font-weight:800; letter-spacing:.3em; color:var(--y); }
+      .big { font-size:92px; font-weight:900; line-height:.95; letter-spacing:-.04em; text-transform:uppercase; margin-top:28px; }
+      .big span { display:block; }
+      .big .hl { color:var(--y); }
+      .sub { margin-top:40px; font-size:34px; font-weight:600; opacity:.8; }
+      .cmyk { display:flex; gap:16px; margin-top:56px; }
+      .cmyk b { width:90px; height:16px; border-radius:8px; display:block; }
+      #introArt { position:absolute; right:-260px; bottom:120px; opacity:.10; }
+      .wipe { position:absolute; top:0; left:0; width:1080px; height:1920px; z-index:50; }
+      #bar { position:absolute; left:135px; right:170px; top:310px; height:6px; background:rgba(255,255,255,.12); border-radius:3px; z-index:5; overflow:hidden; }
+      #barFill { width:100%; height:100%; background:linear-gradient(90deg,var(--c),var(--m),var(--y)); transform-origin:0 50%; transform:scaleX(0); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="51.6" data-width="1080" data-height="1920">
+      <div id="grid"></div>
+      <div class="brand" id="brand"><span>SNOVAX <i>APPAREL</i></span></div>
+      <div id="bar"><div id="barFill"></div></div>
+      <section id="intro" class="clip" data-start="0" data-duration="3.6" data-track-index="1">
+        <div id="introArt"><svg viewBox="0 0 400 440" width="900" height="990" overflow="visible"><path class="" d="M130,22 L165,12 Q200,48 235,12 L270,22 L378,84 L336,170 L298,148 L298,424 L102,424 L102,148 L64,170 L22,84 Z" fill="#fff" stroke="none" stroke-width="6" stroke-linejoin="round" /></svg></div>
+        <div class="kicker">SNOVAX APPAREL</div>
+        <h1 class="big"><span>Proses</span><span>Design</span><span class="hl">Baju</span><span>Sublimation</span></h1>
+        <div class="sub">10 langkah dari idea ke jersi siap</div>
+        <div class="cmyk"><b style="background:#00b8f0"></b><b style="background:#ff2e88"></b><b style="background:#ffd400"></b><b style="background:#fff"></b></div>
+      </section>
+      <section id="sc0" class="clip scene" data-start="3.6" data-duration="4.4" data-track-index="1">
+        <div class="num" style="--acc:#00b8f0"><span class="n">01</span><span class="of">/10</span></div>
+        <h2 class="title t0">Research &amp; Konsep</h2>
+        <div class="art a0"><svg viewBox="0 0 400 440" width="500" height="540" overflow="visible"><g class="s0-pop" transform="translate(20,30)"><rect width="100" height="120" rx="14" fill="#00b8f0"/><polygon points='50,90 20,110 80,110' fill='#fff' opacity='.85'/></g><g class="s0-pop" transform="translate(150,30)"><rect width="100" height="120" rx="14" fill="#ff2e88"/><circle cx='50' cy='60' r='26' fill='#fff' opacity='.85'/></g><g class="s0-pop" transform="translate(280,30)"><rect width="100" height="120" rx="14" fill="#ffd400"/><rect x='22' y='40' width='56' height='56' transform='rotate(45 50 68)' fill='#fff' opacity='.85'/></g><g class="s0-pop" transform="translate(20,170)"><rect width="100" height="120" rx="14" fill="#2b2b36"/><polygon points='50,90 20,110 80,110' fill='#fff' opacity='.85'/></g><g class="s0-pop" transform="translate(150,170)"><rect width="100" height="120" rx="14" fill="#ff2e88"/><circle cx='50' cy='60' r='26' fill='#fff' opacity='.85'/></g><g class="s0-pop" transform="translate(280,170)"><rect width="100" height="120" rx="14" fill="#00b8f0"/><rect x='22' y='40' width='56' height='56' transform='rotate(45 50 68)' fill='#fff' opacity='.85'/></g><circle class="s0-sw" cx="70" cy="380" r="34" fill="#00b8f0" stroke="#fff" stroke-width="5"/><circle class="s0-sw" cx="157" cy="380" r="34" fill="#ff2e88" stroke="#fff" stroke-width="5"/><circle class="s0-sw" cx="244" cy="380" r="34" fill="#ffd400" stroke="#fff" stroke-width="5"/><circle class="s0-sw" cx="331" cy="380" r="34" fill="#0b0b10" stroke="#fff" stroke-width="5"/></svg></div>
+        <ul class="bul"><li class="b0"><span class="dot" style="background:#00b8f0"></span>Tema &amp; identiti design</li><li class="b0"><span class="dot" style="background:#00b8f0"></span>Inspirasi: gunung, sukan, geometri</li><li class="b0"><span class="dot" style="background:#00b8f0"></span>Warna utama + moodboard</li></ul>
+      </section>
+      <section id="sc1" class="clip scene" data-start="8.0" data-duration="4.4" data-track-index="1">
+        <div class="num" style="--acc:#ff2e88"><span class="n">02</span><span class="of">/10</span></div>
+        <h2 class="title t1">Design Development</h2>
+        <div class="art a1"><svg viewBox="0 0 400 320" width="500" height="540" overflow="visible"><g transform="translate(0,40) scale(.48)"><clipPath id="s1c0"><path d="M130,22 L165,12 Q200,48 235,12 L270,22 L378,84 L336,170 L298,148 L298,424 L102,424 L102,148 L64,170 L22,84 Z"/></clipPath><g clip-path="url(#s1c0)"><rect class="s1-fill" x="0" y="0" width="400" height="440" fill="#00b8f0"/><polygon class="s1-stripe" points="0,300 400,140 400,220 0,380" fill="#ff2e88"/><polygon class="s1-stripe" points="0,360 400,200 400,240 0,400" fill="#ffd400"/></g><path class="" d="M130,22 L165,12 Q200,48 235,12 L270,22 L378,84 L336,170 L298,148 L298,424 L102,424 L102,148 L64,170 L22,84 Z" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" /><path d="M165,12 Q200,48 235,12" fill="none" stroke="#fff" stroke-width="6"/></g><text x="96" y="290" class="lbl" text-anchor="middle">FRONT</text><g transform="translate(206,40) scale(.48)"><clipPath id="s1c206"><path d="M130,22 L165,12 Q200,48 235,12 L270,22 L378,84 L336,170 L298,148 L298,424 L102,424 L102,148 L64,170 L22,84 Z"/></clipPath><g clip-path="url(#s1c206)"><rect class="s1-fill" x="0" y="0" width="400" height="440" fill="#00b8f0"/><polygon class="s1-stripe" points="0,300 400,140 400,220 0,380" fill="#ff2e88"/><polygon class="s1-stripe" points="0,360 400,200 400,240 0,400" fill="#ffd400"/></g><path class="" d="M130,22 L165,12 Q200,48 235,12 L270,22 L378,84 L336,170 L298,148 L298,424 L102,424 L102,148 L64,170 L22,84 Z" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" /><path d="M165,12 Q200,26 235,12" fill="none" stroke="#fff" stroke-width="6"/></g><text x="302" y="290" class="lbl" text-anchor="middle">BACK</text><g class="s1-num"><text x="302" y="190" text-anchor="middle" font-size="64" font-weight="900" fill="#fff">10</text></g></svg></div>
+        <ul class="bul"><li class="b1"><span class="dot" style="background:#ff2e88"></span>Depan, belakang &amp; lengan</li><li class="b1"><span class="dot" style="background:#ff2e88"></span>Collar, side panel &amp; hem</li><li class="b1"><span class="dot" style="background:#ff2e88"></span>Logo, nombor &amp; nama</li></ul>
+      </section>
+      <section id="sc2" class="clip scene" data-start="12.4" data-duration="4.4" data-track-index="1">
+        <div class="num" style="--acc:#ffd400"><span class="n">03</span><span class="of">/10</span></div>
+        <h2 class="title t2">Artwork Digital &amp; Vector</h2>
+        <div class="art a2"><svg viewBox="0 0 400 440" width="500" height="540" overflow="visible"><path class="s2-draw" d="M130,22 L165,12 Q200,48 235,12 L270,22 L378,84 L336,170 L298,148 L298,424 L102,424 L102,148 L64,170 L22,84 Z" fill="none" stroke="#00b8f0" stroke-width="6" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><path class="s2-draw" d="M102,260 C170,200 230,330 298,250" fill="none" stroke="#ff2e88" stroke-width="6" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><line class="s2-handle" x1="170" y1="200" x2="102" y2="260" stroke="#fff" stroke-width="2"/><circle class="s2-handle" cx="170" cy="200" r="8" fill="#ff2e88"/><rect class="s2-anc" x="121" y="13" width="18" height="18" fill="#fff" stroke="#00b8f0" stroke-width="4"/><rect class="s2-anc" x="261" y="13" width="18" height="18" fill="#fff" stroke="#00b8f0" stroke-width="4"/><rect class="s2-anc" x="369" y="75" width="18" height="18" fill="#fff" stroke="#00b8f0" stroke-width="4"/><rect class="s2-anc" x="327" y="161" width="18" height="18" fill="#fff" stroke="#00b8f0" stroke-width="4"/><rect class="s2-anc" x="289" y="139" width="18" height="18" fill="#fff" stroke="#00b8f0" stroke-width="4"/><rect class="s2-anc" x="289" y="415" width="18" height="18" fill="#fff" stroke="#00b8f0" stroke-width="4"/><rect class="s2-anc" x="93" y="415" width="18" height="18" fill="#fff" stroke="#00b8f0" stroke-width="4"/><rect class="s2-anc" x="93" y="139" width="18" height="18" fill="#fff" stroke="#00b8f0" stroke-width="4"/><rect class="s2-anc" x="55" y="161" width="18" height="18" fill="#fff" stroke="#00b8f0" stroke-width="4"/><rect class="s2-anc" x="13" y="75" width="18" height="18" fill="#fff" stroke="#00b8f0" stroke-width="4"/><g transform="translate(298,250)"><g class="s2-pen"><path d="M0,0 L-18,-60 L0,-80 L18,-60 Z" fill="#ffd400" stroke="#000" stroke-width="3"/><circle cx="0" cy="-42" r="5" fill="#000"/></g></g></svg></div>
+        <ul class="bul"><li class="b2"><span class="dot" style="background:#ffd400"></span>Adobe Illustrator</li><li class="b2"><span class="dot" style="background:#ffd400"></span>Pattern &amp; elemen grafik</li><li class="b2"><span class="dot" style="background:#ffd400"></span>Logo &amp; font dalam vector</li></ul>
+      </section>
+      <section id="sc3" class="clip scene" data-start="16.8" data-duration="4.4" data-track-index="1">
+        <div class="num" style="--acc:#00b8f0"><span class="n">04</span><span class="of">/10</span></div>
+        <h2 class="title t3">Template &amp; Susunan Panel</h2>
+        <div class="art a3"><svg viewBox="0 0 400 440" width="500" height="540" overflow="visible"><g class="s3-panel"><path d="M40,40 L200,40 L200,260 L40,260 Z" fill="#00b8f0" stroke="#fff" stroke-width="4" stroke-dasharray="10 8"/><text x="140" y="160" class="lbl" text-anchor="middle" fill="#0b0b10">FRONT</text></g><g class="s3-panel"><path d="M220,40 L380,40 L380,260 L220,260 Z" fill="#ff2e88" stroke="#fff" stroke-width="4" stroke-dasharray="10 8"/><text x="300" y="160" class="lbl" text-anchor="middle" fill="#0b0b10">BACK</text></g><g class="s3-panel"><path d="M40,290 L160,280 L170,360 L60,370 Z" fill="#ffd400" stroke="#fff" stroke-width="4" stroke-dasharray="10 8"/><text x="105" y="335" class="lbl" text-anchor="middle" fill="#0b0b10">L</text></g><g class="s3-panel"><path d="M240,280 L360,290 L340,370 L230,360 Z" fill="#ffd400" stroke="#fff" stroke-width="4" stroke-dasharray="10 8"/><text x="295" y="335" class="lbl" text-anchor="middle" fill="#0b0b10">R</text></g><g class="s3-size"><rect x="2" y="400" width="50" height="38" rx="8" fill="#1d1d28" stroke="#fff" stroke-width="2"/><text x="27" y="426" font-size="17" font-weight="800" fill="#fff" text-anchor="middle">XS</text></g><g class="s3-size"><rect x="59" y="400" width="50" height="38" rx="8" fill="#1d1d28" stroke="#fff" stroke-width="2"/><text x="84" y="426" font-size="17" font-weight="800" fill="#fff" text-anchor="middle">S</text></g><g class="s3-size"><rect x="116" y="400" width="50" height="38" rx="8" fill="#1d1d28" stroke="#fff" stroke-width="2"/><text x="141" y="426" font-size="17" font-weight="800" fill="#fff" text-anchor="middle">M</text></g><g class="s3-size"><rect x="173" y="400" width="50" height="38" rx="8" fill="#1d1d28" stroke="#fff" stroke-width="2"/><text x="198" y="426" font-size="17" font-weight="800" fill="#fff" text-anchor="middle">L</text></g><g class="s3-size"><rect x="230" y="400" width="50" height="38" rx="8" fill="#1d1d28" stroke="#fff" stroke-width="2"/><text x="255" y="426" font-size="17" font-weight="800" fill="#fff" text-anchor="middle">XL</text></g><g class="s3-size"><rect x="287" y="400" width="50" height="38" rx="8" fill="#1d1d28" stroke="#fff" stroke-width="2"/><text x="312" y="426" font-size="17" font-weight="800" fill="#fff" text-anchor="middle">2XL</text></g><g class="s3-size"><rect x="344" y="400" width="50" height="38" rx="8" fill="#1d1d28" stroke="#fff" stroke-width="2"/><text x="369" y="426" font-size="17" font-weight="800" fill="#fff" text-anchor="middle">5XL</text></g></svg></div>
+        <ul class="bul"><li class="b3"><span class="dot" style="background:#00b8f0"></span>Masuk cutting template</li><li class="b3"><span class="dot" style="background:#00b8f0"></span>Saiz XS hingga 5XL</li><li class="b3"><span class="dot" style="background:#00b8f0"></span>Bleed &amp; alignment panel</li></ul>
+      </section>
+      <section id="sc4" class="clip scene" data-start="21.2" data-duration="4.4" data-track-index="1">
+        <div class="num" style="--acc:#ff2e88"><span class="n">05</span><span class="of">/10</span></div>
+        <h2 class="title t4">Artwork Teknikal</h2>
+        <div class="art a4"><svg viewBox="0 0 400 440" width="500" height="540" overflow="visible"><path class="" d="M130,22 L165,12 Q200,48 235,12 L270,22 L378,84 L336,170 L298,148 L298,424 L102,424 L102,148 L64,170 L22,84 Z" fill="#1d1d28" stroke="#fff" stroke-width="4" stroke-linejoin="round" /><path class="s4-bleed" d="M130,22 L165,12 Q200,48 235,12 L270,22 L378,84 L336,170 L298,148 L298,424 L102,424 L102,148 L64,170 L22,84 Z" fill="none" stroke="#ff2e88" stroke-width="3" stroke-dasharray="12 10" transform="translate(200,220) scale(1.07) translate(-200,-220)"/><path class="s4-safe" d="M130,22 L165,12 Q200,48 235,12 L270,22 L378,84 L336,170 L298,148 L298,424 L102,424 L102,148 L64,170 L22,84 Z" fill="none" stroke="#00b8f0" stroke-width="3" stroke-dasharray="4 8" transform="translate(200,230) scale(.86) translate(-200,-230)"/><g class="s4-ink"><rect x="60" y="180" width="60" height="60" rx="10" fill="#00b8f0" stroke="#fff" stroke-width="3"/><text x="90" y="222" font-size="30" font-weight="900" text-anchor="middle" fill="#000">C</text></g><g class="s4-ink"><rect x="135" y="180" width="60" height="60" rx="10" fill="#ff2e88" stroke="#fff" stroke-width="3"/><text x="165" y="222" font-size="30" font-weight="900" text-anchor="middle" fill="#000">M</text></g><g class="s4-ink"><rect x="210" y="180" width="60" height="60" rx="10" fill="#ffd400" stroke="#fff" stroke-width="3"/><text x="240" y="222" font-size="30" font-weight="900" text-anchor="middle" fill="#000">Y</text></g><g class="s4-ink"><rect x="285" y="180" width="60" height="60" rx="10" fill="#0b0b10" stroke="#fff" stroke-width="3"/><text x="315" y="222" font-size="30" font-weight="900" text-anchor="middle" fill="#fff">K</text></g><g class="s4-dpi"><rect x="120" y="290" width="160" height="56" rx="28" fill="#fff"/><text x="200" y="328" font-size="28" font-weight="900" text-anchor="middle" fill="#0b0b10">VECTOR</text></g></svg></div>
+        <ul class="bul"><li class="b4"><span class="dot" style="background:#ff2e88"></span>Saiz &amp; resolusi sebenar</li><li class="b4"><span class="dot" style="background:#ff2e88"></span>CMYK &amp; color profile</li><li class="b4"><span class="dot" style="background:#ff2e88"></span>Font outline, bleed, safe area</li></ul>
+      </section>
+      <section id="sc5" class="clip scene" data-start="25.6" data-duration="4.4" data-track-index="1">
+        <div class="num" style="--acc:#ffd400"><span class="n">06</span><span class="of">/10</span></div>
+        <h2 class="title t5">Printing Sublimation</h2>
+        <div class="art a5"><svg viewBox="0 0 400 440" width="500" height="540" overflow="visible"><clipPath id="s5clip"><rect x="70" y="150" width="260" height="290"/></clipPath><g clip-path="url(#s5clip)"><g class="s5-paper"><rect x="80" y="0" width="240" height="300" fill="#f4f4f8"/><g transform="translate(80,0)"><clipPath id="s5pc"><rect width="240" height="300"/></clipPath><g clip-path="url(#s5pc)" opacity=".9"><rect x="-60" y="0" width="26" height="400" fill="#00b8f0" transform="skewX(-25)"/><rect x="-10" y="0" width="26" height="400" fill="#ff2e88" transform="skewX(-25)"/><rect x="40" y="0" width="26" height="400" fill="#ffd400" transform="skewX(-25)"/><rect x="90" y="0" width="26" height="400" fill="#00b8f0" transform="skewX(-25)"/><rect x="140" y="0" width="26" height="400" fill="#ff2e88" transform="skewX(-25)"/><rect x="190" y="0" width="26" height="400" fill="#ffd400" transform="skewX(-25)"/><rect x="240" y="0" width="26" height="400" fill="#00b8f0" transform="skewX(-25)"/><rect x="290" y="0" width="26" height="400" fill="#ff2e88" transform="skewX(-25)"/><rect x="340" y="0" width="26" height="400" fill="#ffd400" transform="skewX(-25)"/><rect x="390" y="0" width="26" height="400" fill="#00b8f0" transform="skewX(-25)"/><rect x="440" y="0" width="26" height="400" fill="#ff2e88" transform="skewX(-25)"/><rect x="490" y="0" width="26" height="400" fill="#ffd400" transform="skewX(-25)"/></g></g></g></g><rect x="20" y="60" width="360" height="110" rx="18" fill="#2b2b36" stroke="#fff" stroke-width="4"/><rect x="60" y="145" width="280" height="12" rx="6" fill="#000"/><circle class="s5-led" cx="300" cy="95" r="7" fill="#00b8f0"/><circle class="s5-led" cx="322" cy="95" r="7" fill="#ff2e88"/><circle class="s5-led" cx="344" cy="95" r="7" fill="#ffd400"/><g class="s5-head"><rect x="60" y="112" width="60" height="26" rx="6" fill="#ffd400"/></g></svg></div>
+        <ul class="bul"><li class="b5"><span class="dot" style="background:#ffd400"></span>Printer sublimation</li><li class="b5"><span class="dot" style="background:#ffd400"></span>Kertas transfer sublimation</li><li class="b5"><span class="dot" style="background:#ffd400"></span>Semak warna &amp; ketajaman</li></ul>
+      </section>
+      <section id="sc6" class="clip scene" data-start="30.0" data-duration="4.4" data-track-index="1">
+        <div class="num" style="--acc:#00b8f0"><span class="n">07</span><span class="of">/10</span></div>
+        <h2 class="title t6">Heat Transfer</h2>
+        <div class="art a6"><svg viewBox="0 0 400 480" width="500" height="540" overflow="visible"><rect x="40" y="250" width="320" height="40" rx="8" fill="#2b2b36" stroke="#fff" stroke-width="3"/><g transform="translate(110,170) scale(.45)"><path d="M130,22 L165,12 Q200,48 235,12 L270,22 L378,84 L336,170 L298,148 L298,424 L102,424 L102,148 L64,170 L22,84 Z" fill="#fff"/><path class="s6-ink" d="M130,22 L165,12 Q200,48 235,12 L270,22 L378,84 L336,170 L298,148 L298,424 L102,424 L102,148 L64,170 L22,84 Z" fill="#ff2e88" opacity="0"/></g><g class="s6-press"><rect x="30" y="60" width="340" height="60" rx="10" fill="#d0d0da" stroke="#fff" stroke-width="3"/><rect x="185" y="-40" width="30" height="100" fill="#8a8a99"/><rect class="s6-heat" x="40" y="118" width="320" height="8" fill="#ff2e88" opacity="0"/></g><g class="s6-g"><circle cx="80" cy="400" r="40" fill="#1d1d28" stroke="#ff2e88" stroke-width="6"/><line class="s6-needle" x1="80" y1="400" x2="80" y2="370" stroke="#fff" stroke-width="5" stroke-linecap="round" data-cx="80"/><text x="80" y="462" class="lbl2" text-anchor="middle">SUHU</text></g><g class="s6-g"><circle cx="200" cy="400" r="40" fill="#1d1d28" stroke="#ffd400" stroke-width="6"/><line class="s6-needle" x1="200" y1="400" x2="200" y2="370" stroke="#fff" stroke-width="5" stroke-linecap="round" data-cx="200"/><text x="200" y="462" class="lbl2" text-anchor="middle">MASA</text></g><g class="s6-g"><circle cx="320" cy="400" r="40" fill="#1d1d28" stroke="#00b8f0" stroke-width="6"/><line class="s6-needle" x1="320" y1="400" x2="320" y2="370" stroke="#fff" stroke-width="5" stroke-linecap="round" data-cx="320"/><text x="320" y="462" class="lbl2" text-anchor="middle">TEKANAN</text></g></svg></div>
+        <ul class="bul"><li class="b6"><span class="dot" style="background:#00b8f0"></span>Dakwat ke fabrik polyester</li><li class="b6"><span class="dot" style="background:#00b8f0"></span>Kawal suhu, masa &amp; tekanan</li><li class="b6"><span class="dot" style="background:#00b8f0"></span>Semak hasil warna</li></ul>
+      </section>
+      <section id="sc7" class="clip scene" data-start="34.4" data-duration="4.4" data-track-index="1">
+        <div class="num" style="--acc:#ff2e88"><span class="n">08</span><span class="of">/10</span></div>
+        <h2 class="title t7">Cutting Panel</h2>
+        <div class="art a7"><svg viewBox="0 0 400 440" width="500" height="540" overflow="visible"><path d="M130,22 L165,12 Q200,48 235,12 L270,22 L378,84 L336,170 L298,148 L298,424 L102,424 L102,148 L64,170 L22,84 Z" fill="#00b8f0" opacity=".9"/><path class="s7-cut" d="M130,22 L165,12 Q200,48 235,12 L270,22 L378,84 L336,170 L298,148 L298,424 L102,424 L102,148 L64,170 L22,84 Z" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="14 10"/><path class="s7-trace" d="M130,22 L165,12 Q200,48 235,12 L270,22 L378,84 L336,170 L298,148 L298,424 L102,424 L102,148 L64,170 L22,84 Z" fill="none" stroke="#ffd400" stroke-width="7" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><g class="s7-sc"><circle cx="-14" cy="18" r="12" fill="none" stroke="#fff" stroke-width="5"/><circle cx="14" cy="18" r="12" fill="none" stroke="#fff" stroke-width="5"/><path d="M-8,8 L18,-34 M8,8 L-18,-34" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g></svg></div>
+        <ul class="bul"><li class="b7"><span class="dot" style="background:#ff2e88"></span>Potong ikut cutting template</li><li class="b7"><span class="dot" style="background:#ff2e88"></span>Saiz &amp; bentuk tepat</li><li class="b7"><span class="dot" style="background:#ff2e88"></span>Asingkan ikut saiz</li></ul>
+      </section>
+      <section id="sc8" class="clip scene" data-start="38.8" data-duration="4.4" data-track-index="1">
+        <div class="num" style="--acc:#ffd400"><span class="n">09</span><span class="of">/10</span></div>
+        <h2 class="title t8">Jahitan &amp; Pemasangan</h2>
+        <div class="art a8"><svg viewBox="0 0 400 440" width="500" height="540" overflow="visible"><path class="" d="M130,22 L165,12 Q200,48 235,12 L270,22 L378,84 L336,170 L298,148 L298,424 L102,424 L102,148 L64,170 L22,84 Z" fill="#ff2e88" stroke="#fff" stroke-width="5" stroke-linejoin="round" /><polygon points="102,300 298,200 298,250 102,350" fill="#00b8f0"/><path class="s8-st" d="M102,148 L102,424" fill="none" stroke="#ffd400" stroke-width="5" stroke-dasharray="10 8" pathLength="1" /><path class="s8-st" d="M298,148 L298,424" fill="none" stroke="#ffd400" stroke-width="5" stroke-dasharray="10 8" pathLength="1" /><path class="s8-st" d="M130,22 L102,148" fill="none" stroke="#ffd400" stroke-width="5" stroke-dasharray="10 8" pathLength="1" /><path class="s8-st" d="M270,22 L298,148" fill="none" stroke="#ffd400" stroke-width="5" stroke-dasharray="10 8" pathLength="1" /><path class="s8-st" d="M165,12 Q200,48 235,12" fill="none" stroke="#ffd400" stroke-width="5" stroke-dasharray="10 8" pathLength="1" /><path class="s8-st" d="M102,410 L298,410" fill="none" stroke="#ffd400" stroke-width="5" stroke-dasharray="10 8" pathLength="1" /><g class="s8-nfollow"><g class="s8-needle"><rect x="-4" y="-50" width="8" height="50" fill="#e0e0ea"/><circle cx="0" cy="-42" r="3" fill="#0b0b10"/></g></g></svg></div>
+        <ul class="bul"><li class="b8"><span class="dot" style="background:#ffd400"></span>Cantum depan &amp; belakang</li><li class="b8"><span class="dot" style="background:#ffd400"></span>Lengan, collar &amp; cuff</li><li class="b8"><span class="dot" style="background:#ffd400"></span>Kemas jahitan &amp; finishing</li></ul>
+      </section>
+      <section id="sc9" class="clip scene" data-start="43.2" data-duration="4.4" data-track-index="1">
+        <div class="num" style="--acc:#00b8f0"><span class="n">10</span><span class="of">/10</span></div>
+        <h2 class="title t9">Quality Control &amp; Packaging</h2>
+        <div class="art a9"><svg viewBox="0 0 400 440" width="500" height="540" overflow="visible"><g class="s9-row"><rect x="20" y="30" width="44" height="44" rx="10" fill="none" stroke="#fff" stroke-width="4"/><path class="s9-tick" d="M30,52 L40,63 L58,38" fill="none" stroke="#ffd400" stroke-width="7" stroke-linecap="butt" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><rect x="84" y="44" width="150" height="16" rx="8" fill="#3a3a48"/></g><g class="s9-row"><rect x="20" y="100" width="44" height="44" rx="10" fill="none" stroke="#fff" stroke-width="4"/><path class="s9-tick" d="M30,122 L40,133 L58,108" fill="none" stroke="#ffd400" stroke-width="7" stroke-linecap="butt" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><rect x="84" y="114" width="136" height="16" rx="8" fill="#3a3a48"/></g><g class="s9-row"><rect x="20" y="170" width="44" height="44" rx="10" fill="none" stroke="#fff" stroke-width="4"/><path class="s9-tick" d="M30,192 L40,203 L58,178" fill="none" stroke="#ffd400" stroke-width="7" stroke-linecap="butt" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><rect x="84" y="184" width="122" height="16" rx="8" fill="#3a3a48"/></g><g class="s9-row"><rect x="20" y="240" width="44" height="44" rx="10" fill="none" stroke="#fff" stroke-width="4"/><path class="s9-tick" d="M30,262 L40,273 L58,248" fill="none" stroke="#ffd400" stroke-width="7" stroke-linecap="butt" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><rect x="84" y="254" width="108" height="16" rx="8" fill="#3a3a48"/></g><g class="s9-box"><path d="M250,250 L380,250 L380,400 L250,400 Z" fill="#c89a5e" stroke="#fff" stroke-width="4"/><path d="M250,250 L315,215 L380,250 L315,285 Z" fill="#dcb47c" stroke="#fff" stroke-width="4"/><rect x="270" y="320" width="90" height="40" rx="6" fill="#fff"/><text x="315" y="347" font-size="17" font-weight="900" text-anchor="middle" fill="#0b0b10">SNOVAX</text></g><g class="s9-badge"><circle cx="330" cy="140" r="46" fill="#ffd400"/><text x="330" y="150" font-size="28" font-weight="900" text-anchor="middle" fill="#0b0b10">QC</text></g></svg></div>
+        <ul class="bul"><li class="b9"><span class="dot" style="background:#00b8f0"></span>Semak saiz, warna &amp; jahitan</li><li class="b9"><span class="dot" style="background:#00b8f0"></span>Final inspection</li><li class="b9"><span class="dot" style="background:#00b8f0"></span>Lipat, label &amp; bungkus</li></ul>
+      </section>
+      <section id="outro" class="clip" data-start="47.6" data-duration="4.0" data-track-index="1">
+        <div class="kicker">DARI IDEA KE JERSI SIAP</div>
+        <h1 class="big"><span>SNOVAX</span><span class="hl">Apparel</span></h1>
+        <div class="sub">Sublimation Jersey Design &amp; Production</div>
+        <div class="cmyk"><b style="background:#00b8f0"></b><b style="background:#ff2e88"></b><b style="background:#ffd400"></b><b style="background:#fff"></b></div>
+      </section>
+      <div class="wipe" style="background:#00b8f0" data-layout-allow-occlusion></div>
+      <div class="wipe" style="background:#ff2e88" data-layout-allow-occlusion></div>
+      <div class="wipe" style="background:#ffd400" data-layout-allow-occlusion></div>
+      <audio id="music" src="assets/sfx/music.wav" data-start="0" data-duration="51.6" data-volume="0.55" data-fade-out="1.5" data-track-index="5"></audio>
+      <audio id="fx0" src="assets/sfx/boom.wav" data-start="0.05" data-duration="0.6" data-volume="0.7" data-track-index="6"></audio>
+      <audio id="fx1" src="assets/sfx/whoosh.wav" data-start="3.3" data-duration="0.45" data-volume="0.45" data-track-index="7"></audio>
+      <audio id="fx2" src="assets/sfx/whoosh.wav" data-start="7.7" data-duration="0.45" data-volume="0.45" data-track-index="8"></audio>
+      <audio id="fx3" src="assets/sfx/whoosh.wav" data-start="12.1" data-duration="0.45" data-volume="0.45" data-track-index="6"></audio>
+      <audio id="fx4" src="assets/sfx/whoosh.wav" data-start="16.5" data-duration="0.45" data-volume="0.45" data-track-index="7"></audio>
+      <audio id="fx5" src="assets/sfx/whoosh.wav" data-start="20.9" data-duration="0.45" data-volume="0.45" data-track-index="8"></audio>
+      <audio id="fx6" src="assets/sfx/whoosh.wav" data-start="25.3" data-duration="0.45" data-volume="0.45" data-track-index="6"></audio>
+      <audio id="fx7" src="assets/sfx/whoosh.wav" data-start="29.7" data-duration="0.45" data-volume="0.45" data-track-index="7"></audio>
+      <audio id="fx8" src="assets/sfx/whoosh.wav" data-start="34.1" data-duration="0.45" data-volume="0.45" data-track-index="8"></audio>
+      <audio id="fx9" src="assets/sfx/whoosh.wav" data-start="38.5" data-duration="0.45" data-volume="0.45" data-track-index="6"></audio>
+      <audio id="fx10" src="assets/sfx/whoosh.wav" data-start="42.9" data-duration="0.45" data-volume="0.45" data-track-index="7"></audio>
+      <audio id="fx11" src="assets/sfx/whoosh.wav" data-start="47.3" data-duration="0.45" data-volume="0.45" data-track-index="8"></audio>
+      <audio id="fx12" src="assets/sfx/click.wav" data-start="4.5" data-duration="0.05" data-volume="0.35" data-track-index="6"></audio>
+      <audio id="fx13" src="assets/sfx/click.wav" data-start="4.72" data-duration="0.05" data-volume="0.35" data-track-index="7"></audio>
+      <audio id="fx14" src="assets/sfx/click.wav" data-start="4.94" data-duration="0.05" data-volume="0.35" data-track-index="8"></audio>
+      <audio id="fx15" src="assets/sfx/click.wav" data-start="8.9" data-duration="0.05" data-volume="0.35" data-track-index="6"></audio>
+      <audio id="fx16" src="assets/sfx/click.wav" data-start="9.12" data-duration="0.05" data-volume="0.35" data-track-index="7"></audio>
+      <audio id="fx17" src="assets/sfx/click.wav" data-start="9.34" data-duration="0.05" data-volume="0.35" data-track-index="8"></audio>
+      <audio id="fx18" src="assets/sfx/click.wav" data-start="13.3" data-duration="0.05" data-volume="0.35" data-track-index="6"></audio>
+      <audio id="fx19" src="assets/sfx/click.wav" data-start="13.52" data-duration="0.05" data-volume="0.35" data-track-index="7"></audio>
+      <audio id="fx20" src="assets/sfx/click.wav" data-start="13.74" data-duration="0.05" data-volume="0.35" data-track-index="8"></audio>
+      <audio id="fx21" src="assets/sfx/click.wav" data-start="17.7" data-duration="0.05" data-volume="0.35" data-track-index="6"></audio>
+      <audio id="fx22" src="assets/sfx/click.wav" data-start="17.92" data-duration="0.05" data-volume="0.35" data-track-index="7"></audio>
+      <audio id="fx23" src="assets/sfx/click.wav" data-start="18.14" data-duration="0.05" data-volume="0.35" data-track-index="8"></audio>
+      <audio id="fx24" src="assets/sfx/click.wav" data-start="22.1" data-duration="0.05" data-volume="0.35" data-track-index="6"></audio>
+      <audio id="fx25" src="assets/sfx/click.wav" data-start="22.32" data-duration="0.05" data-volume="0.35" data-track-index="7"></audio>
+      <audio id="fx26" src="assets/sfx/click.wav" data-start="22.54" data-duration="0.05" data-volume="0.35" data-track-index="8"></audio>
+      <audio id="fx27" src="assets/sfx/click.wav" data-start="26.5" data-duration="0.05" data-volume="0.35" data-track-index="6"></audio>
+      <audio id="fx28" src="assets/sfx/click.wav" data-start="26.72" data-duration="0.05" data-volume="0.35" data-track-index="7"></audio>
+      <audio id="fx29" src="assets/sfx/click.wav" data-start="26.94" data-duration="0.05" data-volume="0.35" data-track-index="8"></audio>
+      <audio id="fx30" src="assets/sfx/click.wav" data-start="30.9" data-duration="0.05" data-volume="0.35" data-track-index="6"></audio>
+      <audio id="fx31" src="assets/sfx/click.wav" data-start="31.12" data-duration="0.05" data-volume="0.35" data-track-index="7"></audio>
+      <audio id="fx32" src="assets/sfx/click.wav" data-start="31.34" data-duration="0.05" data-volume="0.35" data-track-index="8"></audio>
+      <audio id="fx33" src="assets/sfx/click.wav" data-start="35.3" data-duration="0.05" data-volume="0.35" data-track-index="6"></audio>
+      <audio id="fx34" src="assets/sfx/click.wav" data-start="35.52" data-duration="0.05" data-volume="0.35" data-track-index="7"></audio>
+      <audio id="fx35" src="assets/sfx/click.wav" data-start="35.74" data-duration="0.05" data-volume="0.35" data-track-index="8"></audio>
+      <audio id="fx36" src="assets/sfx/click.wav" data-start="39.7" data-duration="0.05" data-volume="0.35" data-track-index="6"></audio>
+      <audio id="fx37" src="assets/sfx/click.wav" data-start="39.92" data-duration="0.05" data-volume="0.35" data-track-index="7"></audio>
+      <audio id="fx38" src="assets/sfx/click.wav" data-start="40.14" data-duration="0.05" data-volume="0.35" data-track-index="8"></audio>
+      <audio id="fx39" src="assets/sfx/click.wav" data-start="44.1" data-duration="0.05" data-volume="0.35" data-track-index="6"></audio>
+      <audio id="fx40" src="assets/sfx/click.wav" data-start="44.32" data-duration="0.05" data-volume="0.35" data-track-index="7"></audio>
+      <audio id="fx41" src="assets/sfx/click.wav" data-start="44.54" data-duration="0.05" data-volume="0.35" data-track-index="8"></audio>
+      <audio id="fx42" src="assets/sfx/ding.wav" data-start="45.8" data-duration="0.8" data-volume="0.5" data-track-index="6"></audio>
+      <audio id="fx43" src="assets/sfx/boom.wav" data-start="48.0" data-duration="0.6" data-volume="0.6" data-track-index="7"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.set(".wipe", { x: 0, xPercent: -101 }, 0);
+      // intro
+      tl.fromTo("#intro .kicker", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power3.out" }, 0.1);
+      tl.fromTo("#intro .big span", { y: 120, opacity: 0, clipPath: "inset(0 0 100% 0)" }, { y: 0, opacity: 1, clipPath: "inset(0 0 0% 0)", duration: 0.55, stagger: 0.12, ease: "power4.out" }, 0.2);
+      tl.fromTo("#intro .sub", { opacity: 0, y: 30 }, { opacity: 0.8, y: 0, duration: 0.4 }, 1.0);
+      tl.fromTo("#intro .cmyk b", { scaleX: 0, transformOrigin: "0 50%" }, { scaleX: 1, duration: 0.35, stagger: 0.08, ease: "power3.out" }, 1.2);
+      tl.fromTo("#introArt", { rotation: -12, scale: 0.9 }, { rotation: 0, scale: 1, duration: 3.6, ease: "none" }, 0);
+      tl.fromTo("#brand", { opacity: 0 }, { opacity: 0.75, duration: 0.3 }, 3.6);
+      tl.to("#brand", { opacity: 0, duration: 0.3 }, 47.6);
+      // progress bar across the 10 steps
+      tl.fromTo("#barFill", { scaleX: 0 }, { scaleX: 1, duration: 44.0, ease: "none" }, 3.6);
+      // step 1
+      tl.fromTo("#sc0 .num", { x: -120, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "expo.out" }, 3.85);
+      tl.fromTo("#sc0 .title", { y: 60, opacity: 0, clipPath: "inset(0 0 100% 0)" }, { y: 0, opacity: 1, clipPath: "inset(0 0 0% 0)", duration: 0.5, ease: "power4.out" }, 3.95);
+      tl.fromTo("#sc0 .art", { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.6)" }, 4.05);
+      tl.fromTo("#sc0 .bul li", { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, stagger: 0.22, ease: "power3.out" }, 4.5);
+      tl.to("#sc0 .art", { y: -14, duration: 3.2, ease: "sine.inOut" }, 4.55);
+      tl.fromTo(".s0-pop", {scale:0, transformOrigin:"50% 50%"}, {scale:1, duration:0.35, stagger:0.08, ease:"back.out(2)"}, 4.4); tl.fromTo(".s0-sw", {y:60, opacity:0}, {y:0, opacity:1, duration:0.3, stagger:0.1, ease:"back.out(2)"}, 5.0);
+      // step 2
+      tl.fromTo("#sc1 .num", { x: -120, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "expo.out" }, 8.25);
+      tl.fromTo("#sc1 .title", { y: 60, opacity: 0, clipPath: "inset(0 0 100% 0)" }, { y: 0, opacity: 1, clipPath: "inset(0 0 0% 0)", duration: 0.5, ease: "power4.out" }, 8.35);
+      tl.fromTo("#sc1 .art", { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.6)" }, 8.45);
+      tl.fromTo("#sc1 .bul li", { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, stagger: 0.22, ease: "power3.out" }, 8.9);
+      tl.to("#sc1 .art", { y: -14, duration: 3.2, ease: "sine.inOut" }, 8.95);
+      tl.fromTo(".s1-fill", {attr:{y:440}}, {attr:{y:0}, duration:0.7, ease:"power2.out"}, 8.8); tl.fromTo(".s1-stripe", {opacity:0, x:-200}, {opacity:1, x:0, duration:0.5, stagger:0.12, ease:"power3.out"}, 9.3); tl.fromTo(".s1-num", {opacity:0, scale:2, transformOrigin:"302px 170px"}, {opacity:1, scale:1, duration:0.3, ease:"back.out(2)"}, 9.8);
+      // step 3
+      tl.fromTo("#sc2 .num", { x: -120, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "expo.out" }, 12.65);
+      tl.fromTo("#sc2 .title", { y: 60, opacity: 0, clipPath: "inset(0 0 100% 0)" }, { y: 0, opacity: 1, clipPath: "inset(0 0 0% 0)", duration: 0.5, ease: "power4.out" }, 12.75);
+      tl.fromTo("#sc2 .art", { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.6)" }, 12.85);
+      tl.fromTo("#sc2 .bul li", { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, stagger: 0.22, ease: "power3.out" }, 13.3);
+      tl.to("#sc2 .art", { y: -14, duration: 3.2, ease: "sine.inOut" }, 13.35);
+      tl.to(".s2-draw", {attr:{"stroke-dashoffset":0}, duration:1.2, stagger:0.4, ease:"power1.inOut"}, 13.200000000000001); tl.fromTo(".s2-anc", {scale:0, transformOrigin:"50% 50%"}, {scale:1, duration:0.2, stagger:0.06}, 13.4); tl.fromTo(".s2-handle", {opacity:0}, {opacity:1, duration:0.2}, 14.600000000000001); tl.fromTo(".s2-pen", {opacity:0, y:-40}, {opacity:1, y:0, duration:0.3}, 14.4);
+      // step 4
+      tl.fromTo("#sc3 .num", { x: -120, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "expo.out" }, 17.05);
+      tl.fromTo("#sc3 .title", { y: 60, opacity: 0, clipPath: "inset(0 0 100% 0)" }, { y: 0, opacity: 1, clipPath: "inset(0 0 0% 0)", duration: 0.5, ease: "power4.out" }, 17.150000000000002);
+      tl.fromTo("#sc3 .art", { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.6)" }, 17.25);
+      tl.fromTo("#sc3 .bul li", { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, stagger: 0.22, ease: "power3.out" }, 17.7);
+      tl.to("#sc3 .art", { y: -14, duration: 3.2, ease: "sine.inOut" }, 17.75);
+      tl.fromTo(".s3-panel", {scale:0.4, opacity:0, transformOrigin:"200px 200px"}, {scale:1, opacity:1, duration:0.5, stagger:0.12, ease:"back.out(1.6)"}, 17.6); tl.fromTo(".s3-size", {y:30, opacity:0}, {y:0, opacity:1, duration:0.25, stagger:0.07, ease:"back.out(2)"}, 18.400000000000002);
+      // step 5
+      tl.fromTo("#sc4 .num", { x: -120, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "expo.out" }, 21.45);
+      tl.fromTo("#sc4 .title", { y: 60, opacity: 0, clipPath: "inset(0 0 100% 0)" }, { y: 0, opacity: 1, clipPath: "inset(0 0 0% 0)", duration: 0.5, ease: "power4.out" }, 21.55);
+      tl.fromTo("#sc4 .art", { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.6)" }, 21.65);
+      tl.fromTo("#sc4 .bul li", { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, stagger: 0.22, ease: "power3.out" }, 22.099999999999998);
+      tl.to("#sc4 .art", { y: -14, duration: 3.2, ease: "sine.inOut" }, 22.15);
+      tl.fromTo(".s4-bleed", {opacity:0}, {opacity:1, duration:0.4}, 22.0); tl.fromTo(".s4-safe", {opacity:0}, {opacity:1, duration:0.4}, 22.3); tl.fromTo(".s4-ink", {y:-40, opacity:0}, {y:0, opacity:1, duration:0.3, stagger:0.1, ease:"back.out(2)"}, 22.5); tl.fromTo(".s4-dpi", {scale:0, transformOrigin:"200px 318px"}, {scale:1, duration:0.35, ease:"back.out(2)"}, 23.1);
+      // step 6
+      tl.fromTo("#sc5 .num", { x: -120, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "expo.out" }, 25.85);
+      tl.fromTo("#sc5 .title", { y: 60, opacity: 0, clipPath: "inset(0 0 100% 0)" }, { y: 0, opacity: 1, clipPath: "inset(0 0 0% 0)", duration: 0.5, ease: "power4.out" }, 25.950000000000003);
+      tl.fromTo("#sc5 .art", { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.6)" }, 26.05);
+      tl.fromTo("#sc5 .bul li", { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, stagger: 0.22, ease: "power3.out" }, 26.5);
+      tl.to("#sc5 .art", { y: -14, duration: 3.2, ease: "sine.inOut" }, 26.55);
+      tl.fromTo(".s5-paper", {y:-150}, {y:150, duration:2.6, ease:"none"}, 26.400000000000002); tl.fromTo(".s5-head", {x:0}, {x:220, duration:0.35, yoyo:true, repeat:7, ease:"sine.inOut"}, 26.400000000000002); tl.fromTo(".s5-led", {opacity:0.2}, {opacity:1, duration:0.2, stagger:0.15, yoyo:true, repeat:5}, 26.400000000000002);
+      // step 7
+      tl.fromTo("#sc6 .num", { x: -120, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "expo.out" }, 30.25);
+      tl.fromTo("#sc6 .title", { y: 60, opacity: 0, clipPath: "inset(0 0 100% 0)" }, { y: 0, opacity: 1, clipPath: "inset(0 0 0% 0)", duration: 0.5, ease: "power4.out" }, 30.35);
+      tl.fromTo("#sc6 .art", { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.6)" }, 30.45);
+      tl.fromTo("#sc6 .bul li", { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, stagger: 0.22, ease: "power3.out" }, 30.9);
+      tl.to("#sc6 .art", { y: -14, duration: 3.2, ease: "sine.inOut" }, 30.95);
+      tl.fromTo(".s6-press", {y:0}, {y:118, duration:0.45, ease:"power3.in"}, 31.0); tl.to(".s6-heat", {opacity:1, duration:0.3}, 31.45); tl.to(".s6-ink", {opacity:1, duration:1.0}, 31.5); tl.to(".s6-press", {y:0, duration:0.5, ease:"power2.out"}, 32.8); tl.to(".s6-heat", {opacity:0, duration:0.3}, 32.8); document.querySelectorAll(".s6-needle").forEach((el, n) => tl.fromTo(el, {rotation:-80, svgOrigin: el.dataset.cx + " 400"}, {rotation:40 + n * 10, duration:0.9, ease:"power2.out"}, 31.400000000000002 + n * 0.12));
+      // step 8
+      tl.fromTo("#sc7 .num", { x: -120, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "expo.out" }, 34.65);
+      tl.fromTo("#sc7 .title", { y: 60, opacity: 0, clipPath: "inset(0 0 100% 0)" }, { y: 0, opacity: 1, clipPath: "inset(0 0 0% 0)", duration: 0.5, ease: "power4.out" }, 34.75);
+      tl.fromTo("#sc7 .art", { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.6)" }, 34.85);
+      tl.fromTo("#sc7 .bul li", { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, stagger: 0.22, ease: "power3.out" }, 35.3);
+      tl.to("#sc7 .art", { y: -14, duration: 3.2, ease: "sine.inOut" }, 35.35);
+      tl.to(".s7-trace", {attr:{"stroke-dashoffset":0}, duration:2.4, ease:"none"}, 35.199999999999996);
+      // step 9
+      tl.fromTo("#sc8 .num", { x: -120, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "expo.out" }, 39.05);
+      tl.fromTo("#sc8 .title", { y: 60, opacity: 0, clipPath: "inset(0 0 100% 0)" }, { y: 0, opacity: 1, clipPath: "inset(0 0 0% 0)", duration: 0.5, ease: "power4.out" }, 39.15);
+      tl.fromTo("#sc8 .art", { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.6)" }, 39.25);
+      tl.fromTo("#sc8 .bul li", { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, stagger: 0.22, ease: "power3.out" }, 39.699999999999996);
+      tl.to("#sc8 .art", { y: -14, duration: 3.2, ease: "sine.inOut" }, 39.75);
+      tl.fromTo(".s8-st", {attr:{"stroke-dashoffset":1}, opacity:0}, {attr:{"stroke-dashoffset":0}, opacity:1, duration:0.4, stagger:0.3}, 39.599999999999994); tl.fromTo(".s8-needle", {y:-16}, {y:0, duration:0.12, yoyo:true, repeat:15, ease:"sine.inOut"}, 39.599999999999994);
+      // step 10
+      tl.fromTo("#sc9 .num", { x: -120, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "expo.out" }, 43.45);
+      tl.fromTo("#sc9 .title", { y: 60, opacity: 0, clipPath: "inset(0 0 100% 0)" }, { y: 0, opacity: 1, clipPath: "inset(0 0 0% 0)", duration: 0.5, ease: "power4.out" }, 43.550000000000004);
+      tl.fromTo("#sc9 .art", { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.6)" }, 43.650000000000006);
+      tl.fromTo("#sc9 .bul li", { x: 60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, stagger: 0.22, ease: "power3.out" }, 44.1);
+      tl.to("#sc9 .art", { y: -14, duration: 3.2, ease: "sine.inOut" }, 44.150000000000006);
+      tl.fromTo(".s9-row", {x:-40, opacity:0}, {x:0, opacity:1, duration:0.25, stagger:0.12}, 44.0); tl.to(".s9-tick", {attr:{"stroke-dashoffset":0}, duration:0.25, stagger:0.3}, 44.4); tl.fromTo(".s9-box", {y:80, opacity:0}, {y:0, opacity:1, duration:0.4, ease:"back.out(1.8)"}, 45.2); tl.fromTo(".s9-badge", {scale:0, transformOrigin:"330px 140px"}, {scale:1, rotation:360, duration:0.5, ease:"back.out(2)"}, 45.8);
+      const sample = (el, n) => { const L = el.getTotalLength(), a = []; for (let k = 0; k <= n; k++) { const q = el.getPointAtLength(L * k / n); a.push([q.x, q.y]); } return a; };
+      const CUT = sample(document.querySelector(".s7-cut"), 240);
+      const SEAM = Array.from(document.querySelectorAll(".s8-st")).flatMap((el) => sample(el, 40));
+      const follow = (sel, pts, t, dur) => { const el = document.querySelector(sel), o = { v: 0 };
+        tl.fromTo(o, { v: 0 }, { v: 1, duration: dur, ease: "none", onUpdate: () => {
+          const q = pts[Math.round(o.v * (pts.length - 1))]; el.setAttribute("transform", `translate(${q[0]},${q[1]})`); } }, t); };
+      follow(".s7-sc", CUT, 35.199999999999996, 2.4);
+      follow(".s8-nfollow", SEAM, 39.599999999999994, 1.8);
+      tl.fromTo(".wipe", { xPercent: -101 }, { xPercent: 101, duration: 0.55, stagger: 0.06, ease: "power3.inOut", immediateRender: false }, 3.3);
+      tl.fromTo(".wipe", { xPercent: -101 }, { xPercent: 101, duration: 0.55, stagger: 0.06, ease: "power3.inOut", immediateRender: false }, 7.7);
+      tl.fromTo(".wipe", { xPercent: -101 }, { xPercent: 101, duration: 0.55, stagger: 0.06, ease: "power3.inOut", immediateRender: false }, 12.1);
+      tl.fromTo(".wipe", { xPercent: -101 }, { xPercent: 101, duration: 0.55, stagger: 0.06, ease: "power3.inOut", immediateRender: false }, 16.5);
+      tl.fromTo(".wipe", { xPercent: -101 }, { xPercent: 101, duration: 0.55, stagger: 0.06, ease: "power3.inOut", immediateRender: false }, 20.9);
+      tl.fromTo(".wipe", { xPercent: -101 }, { xPercent: 101, duration: 0.55, stagger: 0.06, ease: "power3.inOut", immediateRender: false }, 25.3);
+      tl.fromTo(".wipe", { xPercent: -101 }, { xPercent: 101, duration: 0.55, stagger: 0.06, ease: "power3.inOut", immediateRender: false }, 29.7);
+      tl.fromTo(".wipe", { xPercent: -101 }, { xPercent: 101, duration: 0.55, stagger: 0.06, ease: "power3.inOut", immediateRender: false }, 34.1);
+      tl.fromTo(".wipe", { xPercent: -101 }, { xPercent: 101, duration: 0.55, stagger: 0.06, ease: "power3.inOut", immediateRender: false }, 38.5);
+      tl.fromTo(".wipe", { xPercent: -101 }, { xPercent: 101, duration: 0.55, stagger: 0.06, ease: "power3.inOut", immediateRender: false }, 42.9);
+      tl.fromTo(".wipe", { xPercent: -101 }, { xPercent: 101, duration: 0.55, stagger: 0.06, ease: "power3.inOut", immediateRender: false }, 47.3);
+      // outro
+      tl.fromTo("#outro .kicker", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4 }, 47.9);
+      tl.fromTo("#outro .big span", { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, stagger: 0.15, ease: "power4.out" }, 48.0);
+      tl.fromTo("#outro .sub", { opacity: 0 }, { opacity: 0.8, duration: 0.4 }, 48.6);
+      tl.fromTo("#outro .cmyk b", { scaleX: 0, transformOrigin: "0 50%" }, { scaleX: 1, duration: 0.35, stagger: 0.08 }, 48.800000000000004);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
