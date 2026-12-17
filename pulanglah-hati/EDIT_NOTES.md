@@ -1,15 +1,21 @@
 # Pulanglah Hati — Atmosfera Mimpi (Lirik Video 16:9)
 
-Kanvas 1920x1080, 171.9s. Gaya: **typography effects + tracking animation**.
+Kanvas 1920x1080, 206s (ikut panjang lagu). Audio: `assets/song.wav` (lagu sebenar dari Suno). Gaya: **typography effects + tracking animation**.
+
+## Sync lirik
+Masa setiap baris diambil daripada transkrip Whisper (medium, bahasa `ms`, word timestamps) dan disenaraikan dalam
+`START` dalam `tools/build.py`. Teks muncul 0.35s sebelum suara. Baris kedua muncul tepat ketika dinyanyikan,
+kecuali bahagian rap laju (98–110s): di situ kedua-dua baris muncul serentak supaya sempat dibaca.
+"Pulanglah" dalam korus akhir tidak dikesan Whisper, jadi masanya dianggar (122.2s, 133.4s).
 
 ## Struktur
 | Masa | Bahagian |
 |---|---|
-| 0–7s | Cover album (dari frame 0, jadi thumbnail) → larut ke babak lelaki & masjid |
-| 8–148s | 22 kad lirik (2 baris), lower-third |
-| 148–156s | "Dunia padam." / "Langit diam." — skrin malap |
-| 156–165s | "Jalan pulang tak hilang — aku yang terlalu jauh pergi." — cahaya masjid kembali |
-| 165–172s | End card PULANGLAH HATI · ATMOSFERA MIMPI, fade ke hitam |
+| 0–8.5s | Cover album (dari frame 0, jadi thumbnail) → larut ke babak lelaki & masjid |
+| 8.5–166s | 22 kad lirik (2 baris), lower-third, ikut vokal |
+| 167.7–175s | "Dunia padam." / "Langit diam." — skrin malap |
+| 175–187s | "Jalan pulang tak hilang — aku yang terlalu jauh pergi." — cahaya masjid kembali |
+| 187.5–206s | End card PULANGLAH HATI · ATMOSFERA MIMPI (outro muzik), fade ke hitam |
 
 ## Animasi tipografi
 - **Tracking in**: huruf bermula renggang (+0.55em) & kabur, mampat ke posisi (expo.out, 2.2s).
@@ -22,10 +28,8 @@ Kanvas 1920x1080, 171.9s. Gaya: **typography effects + tracking animation**.
 ## Fail
 - `tools/build.py` — lirik & masa (ubah di sini) → jana `index.html`
 - `tools/template.html`, `tools/timeline.js` — rupa & animasi
-- `tools/music.py` — muzik ambien **sementara** (sintesis). Tukar `assets/music.wav` dengan lagu sebenar.
 
-## Sync dengan lagu sebenar
-Bila ada audio lagu, ubah masa setiap kad dalam `tools/build.py` (atau transkrip lagu dan ikut masa vokal), kemudian:
+## Ubah & render semula
 ```
 python3 tools/build.py && npx hyperframes check && npx hyperframes render -q delivery -o ../final/PULANGLAH_HATI_LIRIK_1080p.mp4
 ```

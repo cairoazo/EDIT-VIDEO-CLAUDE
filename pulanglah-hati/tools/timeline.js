@@ -22,7 +22,7 @@
       tl.to("#bgWrap", { opacity: 1, duration: 1.8, ease: "power1.inOut" }, 5.9);
       tl.to("#bgBlur", { opacity: 0, duration: 1.2 }, 6.8);
       tl.fromTo("#bg", { scale: 1 }, { scale: 1.09, duration: C.TOTAL - 5.9, ease: "none" }, 5.9);
-      for (let t = 6; t + 6 <= C.TOTAL; t += 6) {
+      for (let t = 6; t + 6 <= C.LYR_END; t += 6) {
         tl.to("#sun", { opacity: 0.6, duration: 3, ease: "sine.inOut" }, t);
         tl.to("#sun", { opacity: 1, duration: 3, ease: "sine.inOut" }, t + 3);
       }
@@ -32,28 +32,31 @@
       tl.to("#prog", { opacity: 0, duration: 2 }, C.T_END - 1);
 
       // ---------- lyric cards ----------
+      // entry length adapts to how long the card stays (fast verses get snappier tracking)
       function line(el, a, end) {
-        const hold = end - C.OUT - (a + 2.2);
+        const out = Math.min(C.OUT, (end - a) * 0.22);
+        const ent = Math.max(0.6, Math.min(2.2, (end - out - a) * 0.6));
+        const hold = end - out - (a + ent);
         if (el.classList.contains("em")) {
-          const ch = CH(el);
-          trackIn(el, a, 2.4, 0.42, false);
+          const ch = CH(el), each = Math.min(0.035, ent * 0.4 / ch.length);
+          trackIn(el, a, ent, 0.42, false);
           tl.fromTo(ch, { opacity: 0, y: 16, scale: 1.5, filter: "blur(12px)" },
-                        { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 1.1, ease: "power3.out", stagger: { each: 0.035, from: "center" } }, a);
-          drift(el, a + 2.4, end - C.OUT - (a + 2.4), 0.06);
-          tl.to(ch, { opacity: 0, y: -10, filter: "blur(10px)", duration: 0.7, ease: "power2.in", stagger: { each: 0.008, from: "edges" } }, end - C.OUT);
-          trackOut(el, end - C.OUT, C.OUT, 0.3, false);
+                        { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: Math.min(1.1, ent * 0.6), ease: "power3.out", stagger: { each, from: "center" } }, a);
+          if (hold > 0.05) drift(el, a + ent, hold, 0.06);
+          tl.to(ch, { opacity: 0, y: -10, filter: "blur(10px)", duration: out * 0.8, ease: "power2.in", stagger: { each: out * 0.2 / ch.length, from: "edges" } }, end - out);
+          trackOut(el, end - out, out, 0.3, false);
         } else {
-          trackIn(el, a, 2.2, 0.55);
-          drift(el, a + 2.2, hold, 0.05);
-          trackOut(el, end - C.OUT, C.OUT, 0.32);
+          trackIn(el, a, ent, 0.55);
+          if (hold > 0.05) drift(el, a + ent, hold, 0.05);
+          trackOut(el, end - out, out, 0.32);
         }
       }
-      function card(sel, t, dur) {
-        const c = document.querySelector(sel), end = t + dur, L = c.querySelectorAll(".ln");
-        line(L[0], t, end); line(L[1], t + 0.75, end);
-        const r = c.querySelector(".rule");
-        tl.fromTo(r, { scaleX: 0, opacity: 1 }, { scaleX: 1, duration: 2.2, ease: "expo.out", immediateRender: false }, t + 0.5);
-        tl.to(r, { scaleX: 0.2, opacity: 0, duration: C.OUT, ease: "power2.in" }, end - C.OUT);
+      function card(sel, t1, t2, end) {
+        const c = document.querySelector(sel), L = c.querySelectorAll(".ln");
+        line(L[0], t1, end); line(L[1], t2, end);
+        const r = c.querySelector(".rule"), out = Math.min(C.OUT, (end - t1) * 0.22);
+        tl.fromTo(r, { scaleX: 0, opacity: 1 }, { scaleX: 1, duration: Math.min(2.2, (end - t1) * 0.4), ease: "expo.out", immediateRender: false }, t1 + 0.3);
+        tl.to(r, { scaleX: 0.2, opacity: 0, duration: out, ease: "power2.in" }, end - out);
       }
       {{CARDJS}}
 
@@ -69,7 +72,7 @@
       tl.to("#mosque", { opacity: 1, duration: 5, ease: "power1.inOut" }, C.T_JALAN - 0.4);
       tl.to("#sun", { opacity: 1, duration: 5 }, C.T_JALAN + 3.2);
       trackIn($("fJalan"), C.T_JALAN, 3, 0.6); drift($("fJalan"), C.T_JALAN + 3, C.T_END - 1.4 - (C.T_JALAN + 3), 0.06);
-      trackIn($("fAku"), C.T_JALAN + 1.6, 3, 0.5); drift($("fAku"), C.T_JALAN + 4.6, C.T_END - 1.2 - (C.T_JALAN + 4.6), 0.04);
+      trackIn($("fAku"), C.T_AKU, 3, 0.5); drift($("fAku"), C.T_AKU + 3, C.T_END - 1.2 - (C.T_AKU + 3), 0.04);
       trackOut($("fJalan"), C.T_END - 1.4, 1.4, 0.35); trackOut($("fAku"), C.T_END - 1.2, 1.2, 0.35);
       // end card
       tl.to("#dim", { opacity: 0.6, duration: 2 }, C.T_END - 1);
