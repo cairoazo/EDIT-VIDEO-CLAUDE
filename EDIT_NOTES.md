@@ -1,7 +1,7 @@
 # Edit Notes — Blender Skills reel (preview draft)
 
 Sumber: 46.6s, 576x1024 → Preview: **42.3s**, kanvas 1080x1920 (HyperFrames).
-Status: **PREVIEW sahaja** (`preview/PREVIEW_draft_540p.mp4`). Final belum dirender.
+Status: **FINAL dirender** — `final/FINAL_1080p.mp4` (1080x1920, 42.3s, kualiti delivery). Preview: `preview/PREVIEW_draft_540p.mp4`.
 
 ## Transcript (asal)
 | Masa | Ayat |
