@@ -7,7 +7,7 @@ SR = 44100
 BPM = 70
 BAR = 60 / BPM * 4
 BEAT = BAR / 4
-DUR = 20 * BAR + 1.6
+DUR = 22 * BAR + 1.6
 N = int(DUR * SR) + SR * 4
 L = np.zeros(N); R = np.zeros(N)
 rng = np.random.default_rng(3)
@@ -60,7 +60,7 @@ CH = {
     'Em': (40, [55, 59, 64]), 'E': (40, [56, 59, 64]), 'Dm': (38, [57, 62, 65]),
 }
 PROG = ['Am', 'Am', 'F', 'C', 'G', 'F', 'G', 'Em', 'E',
-        'F', 'G', 'Em', 'Am', 'F', 'G', 'Am', 'Am', 'F', 'G', 'Am']
+        'F', 'G', 'Em', 'Am', 'F', 'G', 'Am', 'Am', 'F', 'G', 'Em', 'F', 'Am']
 CHORUS = range(9, 17)
 
 for b, name in enumerate(PROG):
@@ -70,7 +70,7 @@ for b, name in enumerate(PROG):
         put(piano(bass + 12, 0.35, 4), t0 + 0.6, 0)
         for i, m in enumerate(ch): put(piano(m, 0.18, 4), t0 + 0.65 + i * 0.05, -0.2 + 0.2 * i)
         continue
-    ritard = 1.0 + (0.12 * (b - 16) if sec == 'outro' else 0)
+    ritard = 1.0 + (0.08 * (b - 16) if sec == 'outro' else 0)
     # bass
     put(piano(bass, 0.55, 4.5), t0, -0.1)
     if sec in ('chorus',): put(piano(bass - 12, 0.4, 4.5), t0, -0.1)
@@ -81,7 +81,7 @@ for b, name in enumerate(PROG):
     else:
         steps = range(8)
     for s in steps:
-        if sec == 'outro' and b == 19 and s > 3: break
+        if sec == 'outro' and b == 21 and s > 3: break
         v = 0.26 if sec != 'chorus' else 0.3
         put(piano(arp[s], v * (1.15 if s in (0, 4) else 1), 2.8), t0 + s * BEAT / 2 * ritard + rng.random() * 0.008, -0.35 + 0.1 * s)
     # melody (top voice) suggests the sung line
@@ -91,7 +91,7 @@ for b, name in enumerate(PROG):
             put(piano(m, 0.2 if sec == 'pre' else 0.27, 2.5), t0 + i * BEAT + 0.01, 0.25)
     # strings
     if sec in ('pre', 'chorus', 'outro'):
-        vel = {'pre': 0.05 + 0.03 * (b - 5), 'chorus': 0.17, 'outro': 0.08 * (20 - b) / 3}[sec]
+        vel = {'pre': 0.05 + 0.03 * (b - 5), 'chorus': 0.17, 'outro': 0.08 * (22 - b) / 5}[sec]
         for m in ch: put(pad(m, t0, BAR + 0.8, vel, 1.0 if sec == 'chorus' else 1.8), t0, rng.uniform(-.5, .5))
         put(pad(bass + 12, t0, BAR + 0.8, vel * 0.9, 1.0, 0.65), t0, 0)  # cello
         if sec == 'chorus':

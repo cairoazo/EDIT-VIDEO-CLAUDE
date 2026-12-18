@@ -6,30 +6,32 @@ export const FPS = 30;
 
 // [bar, section, teks]
 export const LINES = [
-  [1, 'intro', 'Di hujung malam aku bertanya,'],
-  [2, 'intro', 'Pada siapa harus kuluahkan luka?'],
-  [3, 'intro', 'Langit membisu, bumi menjadi saksi,'],
-  [4, 'intro', 'Betapa jauhnya aku daripada Ilahi.'],
-  [5, 'pre', 'Berapa lama harus kuberlari,'],
-  [6, 'pre', 'Mengejar sesuatu yang pasti pergi?'],
-  [7, 'pre', 'Jika dunia akhirnya kutinggalkan,'],
-  [8, 'pre', 'Apa yang tinggal sebagai bekalan?'],
-  [9, 'chorus', 'Ya Rabb, dengarkah rintihan ini?'],
-  [10, 'chorus', 'Jiwa yang karam mencari kembali.'],
-  [11, 'chorus', 'Aku tersesat dalam ciptaan-Mu,'],
-  [12, 'chorus', 'Hingga terlupa jalan menuju-Mu.'],
-  [13, 'chorus', 'Jika taubat masih punya ruang,'],
-  [14, 'chorus', 'Jangan biarkan hatiku menghilang.'],
-  [15, 'chorus', 'Biar gugur segala kemegahan,'],
-  [16, 'chorus', 'Asalkan Kau terima kepulangan.'],
-  [17, 'outro', 'Dan jika malam ini menjadi malam terakhirku...'],
-  [18, 'outro', 'Biarlah nama-Mu menjadi lafaz terakhir'],
-  [19, 'outro', 'yang kupeluk dalam kalbu.'],
+  [1, 'intro', 'Dalam hening malam yang panjang'],
+  [2, 'intro', 'Kudengar suara dari kejauhan'],
+  [3, 'intro', 'Memanggil namaku dalam kesamaran'],
+  [4, 'intro', 'Menyentuh qalbu yang kehilangan'],
+  [5, 'pre', 'Kini tersingkap segala rahsia'],
+  [6, 'pre', 'Tiada tempat berteduh selain-Nya'],
+  [7, 'pre', 'Dalam sujud penuh penyesalan'],
+  [8, 'pre', 'Kuserahkan segala kekhilafan'],
+  [9, 'chorus', 'Kepadamu Tuhan, kupulang semula'],
+  [10, 'chorus', 'Membawa hati yang penuh noda'],
+  [11, 'chorus', 'Biarpun langkahku sarat kehinaan'],
+  [12, 'chorus', 'Jangan Kau palingkan pintu keampunan'],
+  [13, 'chorus', 'Kepadamu Tuhan, kusandarkan harapan'],
+  [14, 'chorus', 'Di saat rapuh seluruh kekuatan'],
+  [15, 'chorus', 'Andai tiada lagi esok untukku'],
+  [16, 'chorus', 'Biarlah nafas terakhir menyebut nama-Mu'],
+  [17, 'outro', 'Telah jauh perjalanan ini'],
+  [18, 'outro', 'Kini kutemui erti hakiki'],
+  [19, 'outro', 'Di penghujung segala pencarian'],
+  [20, 'outro', 'Hanya kepada-Mu...'],
+  [21, 'outro', 'Tempatku berserah...'],
 ];
 
-export const GOLD = ['ilahi', 'ya', 'rabb', 'taubat', 'kembali', 'menuju-mu', 'kepulangan', 'nama-mu', 'kalbu', 'ciptaan-mu'];
+export const GOLD = ['qalbu', 'selain-nya', 'sujud', 'kepadamu', 'tuhan', 'keampunan', 'nama-mu', 'hakiki', 'kepada-mu', 'berserah'];
 
-export const DURATION = 20 * BAR + 1.6; // ~70s
+export const DURATION = 22 * BAR + 1.6; // ~77s
 
 // Pecahkan setiap baris kepada perkataan bermasa
 export function buildWords() {
