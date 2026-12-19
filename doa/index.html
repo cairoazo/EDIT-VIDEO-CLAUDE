@@ -38,7 +38,7 @@
 <body>
 <div id="stage">
   <div class="ov" id="vignette"></div>
-  <div id="clock">3:12 AM</div>
+
   <div id="section"></div>
   <div id="cap"></div>
   <div class="ov" id="flash"></div>
@@ -283,14 +283,14 @@ const poseTrack = [
 ];
 
 // ---------- captions ----------
-const cap = document.getElementById('cap'), clock = document.getElementById('clock');
+const cap = document.getElementById('cap');
 const flash = document.getElementById('flash'), fade = document.getElementById('fade'), sectionEl = document.getElementById('section');
 let curLine = -2;
 function setCaption(t) {
   let li = -1;
   for (let i = 0; i < words.length; i++) if (t >= words[i].start - .05 && t < words[i].end) li = i;
   // hook "Ugh" as in reference
-  const hook = t > .7 && t < B(1) - .25;
+  const hook = false; // "Ugh" dibuang
   const idx = hook ? -1.5 : li;
   if (idx !== curLine) {
     curLine = idx;
@@ -403,8 +403,8 @@ window.seek = (t) => {
   // overlays
   setCaption(t);
   const mins = 12 + Math.floor(t / 17.5);
-  clock.textContent = `3:${String(mins).padStart(2, '0')} AM`;
-  clock.style.opacity = 1 - clamp((t - (END - 3)) / 1.5);
+//   clock.textContent = `3:${String(mins).padStart(2, '0')} AM`;
+//   clock.style.opacity = 1 - clamp((t - (END - 3)) / 1.5);
   flash.style.opacity = (t >= C ? clamp(1 - (t - C) / .5) * .85 : 0).toFixed(3);
   fade.style.opacity = Math.max(clamp(1 - t / .5), clamp((t - (END - 1.6)) / 1.4)).toFixed(3);
   // section tag
