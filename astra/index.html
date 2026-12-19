@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="ms" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/three.min.js"></script>
+    <style>
+      @font-face { font-family: "Inter"; font-weight: 300; src: url(assets/fonts/inter-latin-300-normal.woff2) format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 500; src: url(assets/fonts/inter-latin-500-normal.woff2) format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 600; src: url(assets/fonts/inter-latin-600-normal.woff2) format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 700; src: url(assets/fonts/inter-latin-700-normal.woff2) format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 800; src: url(assets/fonts/inter-latin-800-normal.woff2) format("woff2"); }
+      :root {
+        --ink: #f5f5f7; --gray: #a1a1a6; --dim: #6e6e73;
+        --grad: linear-gradient(90deg, #5e9bff 0%, #a56cff 30%, #ff66b3 62%, #ffb067 100%);
+        --font: "Inter", -apple-system, sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #000; color: var(--ink); font-family: var(--font); }
+      #gl { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; }
+      #vignette { position: absolute; inset: 0; pointer-events: none; z-index: 2;
+        background: radial-gradient(120% 75% at 50% 52%, transparent 55%, rgba(0,0,0,.75) 100%),
+                    linear-gradient(180deg, rgba(0,0,0,.55) 0%, transparent 26%, transparent 70%, rgba(0,0,0,.6) 100%); }
+      #flash { position: absolute; inset: 0; background: #fff; opacity: 0; z-index: 40; pointer-events: none; }
+      #black { position: absolute; inset: 0; background: #000; opacity: 0; z-index: 45; pointer-events: none; }
+      #prog { position: absolute; left: 120px; right: 140px; top: 238px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.10); z-index: 20; overflow: hidden; }
+      #progFill { width: 100%; height: 100%; background: var(--grad); transform-origin: 0 50%; transform: scaleX(0); }
+
+      .sc { position: absolute; inset: 0; z-index: 10; }
+      .grad { background: var(--grad); background-size: 200% 100%; background-position: 0% 50%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .eyebrow { position: absolute; left: 120px; top: 330px; font-weight: 600; font-size: 36px; letter-spacing: .005em; }
+      .h { position: absolute; left: 120px; right: 130px; top: 385px; font-weight: 700; font-size: 124px; line-height: 1.02; letter-spacing: -.05em; }
+      .line { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
+      .w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .02em .1em; margin-bottom: -.1em; }
+      .wi { display: inline-block; will-change: transform; }
+      .c { display: inline-block; will-change: transform; }
+      .sub { position: absolute; left: 120px; right: 140px; font-weight: 500; font-size: 42px; line-height: 1.28; letter-spacing: -.012em; color: var(--gray); }
+      .sub b { color: var(--ink); font-weight: 600; }
+      .chips { position: absolute; left: 120px; right: 140px; display: flex; flex-wrap: wrap; gap: 18px; }
+      .chip { font-weight: 500; font-size: 30px; letter-spacing: -.01em; padding: 14px 26px; border-radius: 999px; color: var(--ink);
+              border: 1.5px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06); }
+      .chip i { font-style: normal; display: inline-block; width: 14px; height: 14px; border-radius: 7px; margin-right: 14px; vertical-align: 3px; }
+      .card { position: absolute; left: 120px; right: 140px; border-radius: 48px; padding: 44px 52px; display: flex; align-items: center; gap: 44px;
+              background: rgba(28,28,34,.55); border: 1.5px solid rgba(255,255,255,.13); backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px); }
+      .card .big { font-weight: 800; font-size: 150px; line-height: .9; letter-spacing: -.06em; }
+      .card .t1 { font-weight: 600; font-size: 42px; letter-spacing: -.02em; line-height: 1.1; }
+      .card .t2 { font-weight: 500; font-size: 30px; color: var(--gray); margin-top: 10px; line-height: 1.25; }
+      .foot { position: absolute; left: 120px; right: 140px; font-weight: 500; font-size: 28px; color: var(--dim); }
+      .mono { font-family: "DejaVu Sans Mono", ui-monospace, monospace; }
+
+      /* s1 cold open */
+      #s1 .stack { position: absolute; left: 0; right: 0; top: 660px; text-align: center; font-weight: 700; font-size: 176px; line-height: 1.04; letter-spacing: -.055em; }
+      #s1 .stack div { display: block; }
+      /* s2 date */
+      #s2 .date { position: absolute; left: 0; right: 0; top: 1400px; text-align: center; font-weight: 500; font-size: 36px; color: var(--gray); letter-spacing: .02em; }
+      /* s3 title */
+      #s3 .gpt { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-weight: 600; font-size: 120px; letter-spacing: -.045em; }
+      #s3 .astra { position: absolute; left: 0; right: 0; top: 452px; text-align: center; font-weight: 800; font-size: 280px; line-height: 1; letter-spacing: -.06em; perspective: 900px; }
+      #s3 .astra .c { background: var(--grad); background-size: 1080px 100%; -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .06em; }
+      #s3 .sub { top: 1340px; text-align: center; }
+      /* s4 */
+      #s4 .h { top: 370px; font-size: 150px; perspective: 1000px; }
+      #s4 .chips { top: 1340px; justify-content: center; }
+      /* s5 */
+      #s5 .h { font-size: 108px; }
+      #s5 .tw { position: absolute; left: 120px; right: 140px; top: 640px; font-size: 32px; color: #9fd2ff; }
+      #s5 .caret { display: inline-block; width: 18px; height: 38px; background: #9fd2ff; vertical-align: -6px; margin-left: 4px; }
+      #s5 .card { top: 1210px; }
+      #s5 .foot { top: 1440px; }
+      /* s6 */
+      #s6 .h { font-size: 140px; top: 385px; }
+            #s6 .card { top: 1280px; padding: 34px 48px; }
+      #s6 .card .big { font-size: 120px; }
+      /* s7 */
+      #s7 .h { font-size: 94px; }
+      #s7 .wave { position: absolute; left: 120px; right: 140px; top: 1210px; height: 150px; display: flex; align-items: center; justify-content: space-between; }
+      #s7 .wave span { display: block; width: 11px; height: 150px; border-radius: 6px; background: var(--grad); background-size: 820px 100%; transform: scaleY(.1); }
+      #s7 .sub { top: 1385px; font-size: 36px; }
+      /* s8 */
+      #s8 .ctr { position: absolute; left: 120px; top: 400px; display: flex; align-items: baseline; gap: 24px; }
+      #s8 .num { font-weight: 800; font-size: 330px; line-height: .86; letter-spacing: -.07em; font-variant-numeric: tabular-nums; }
+      #s8 .unit { font-weight: 600; font-size: 96px; letter-spacing: -.04em; color: var(--ink); }
+      #s8 .sub { top: 1240px; }
+      #s8 .chips { top: 1400px; }
+      /* s9 */
+      #s9 .x3 { position: absolute; left: 0; right: 0; top: 380px; text-align: center; font-weight: 800; font-size: 440px; line-height: .9; letter-spacing: -.08em; }
+      #s9 .sub { top: 820px; text-align: center; }
+      /* s10 */
+      #s10 .prices { position: absolute; left: 120px; right: 140px; top: 400px; display: flex; gap: 60px; }
+      #s10 .p { flex: 1; }
+      #s10 .p .v { font-weight: 800; font-size: 210px; line-height: .9; letter-spacing: -.07em; }
+      #s10 .p .l { font-weight: 500; font-size: 36px; color: var(--gray); margin-top: 16px; }
+      #s10 .sub { top: 720px; }
+      #s10 .pill { position: absolute; left: 120px; top: 800px; font-size: 34px; padding: 16px 30px; border-radius: 18px; background: rgba(255,255,255,.08); border: 1.5px solid rgba(255,255,255,.16); color: #cfe3ff; }
+      /* s11 */
+      #s11 .warn { background: linear-gradient(90deg, #ff5a5f, #ff9b45); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      #s11 .sub { top: 680px; }
+      #s11 .foot { top: 760px; }
+      /* s12 */
+      #s12 .gpt { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-weight: 600; font-size: 110px; letter-spacing: -.045em; }
+      #s12 .astra { position: absolute; left: 0; right: 0; top: 446px; text-align: center; font-weight: 800; font-size: 260px; line-height: 1; letter-spacing: -.06em; }
+      #s12 .astra .c { background: var(--grad); background-size: 1080px 100%; -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .06em; }
+      #s12 .sub { top: 1270px; text-align: center; color: var(--ink); font-weight: 600; font-size: 52px; }
+      #s12 .chips { top: 1360px; justify-content: center; }
+      #s12 .foot { top: 1460px; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="47" data-width="1080" data-height="1920" data-fps="30">
+      <canvas id="gl" class="clip" data-start="0" data-duration="47" data-track-index="0" width="1080" height="1920"></canvas>
+      <div id="vignette" data-layout-allow-occlusion></div>
+      <div id="prog"><div id="progFill"></div></div>
+
+      <!-- 0–3: cold open -->
+      <section id="s1" class="clip sc" data-start="0" data-duration="3" data-track-index="1">
+        <div class="stack"><div id="k1">Satu.</div><div id="k2">Bintang.</div><div id="k3" class="grad">Baharu.</div></div>
+      </section>
+
+      <!-- 2.9–5: date -->
+      <section id="s2" class="clip sc" data-start="2.9" data-duration="2.1" data-track-index="2">
+        <div class="date">OpenAI · 11 Disember 2026</div>
+      </section>
+
+      <!-- 5–9.5: title -->
+      <section id="s3" class="clip sc" data-start="5" data-duration="4.5" data-track-index="1">
+        <div class="gpt"><span class="w"><span class="wi">GPT‑6.3</span></span></div>
+        <div class="astra" data-split="chars">Astra</div>
+        <div class="sub">Model flagship baharu OpenAI.<br /><b>ChatGPT, Codex &amp; API.</b></div>
+      </section>
+
+      <!-- 9.5–13: what's new -->
+      <section id="s4" class="clip sc" data-start="9.5" data-duration="3.5" data-track-index="1">
+        <h1 class="h"><span class="line"><span class="w"><span class="wi">Apa</span></span> <span class="w"><span class="wi">yang</span></span></span><span class="line"><span class="w"><span class="wi grad">baharu?</span></span></span></h1>
+        <div class="chips">
+          <span class="chip"><i style="background:#8fb0ff"></i>Coding</span>
+          <span class="chip"><i style="background:#c08cff"></i>Design</span>
+          <span class="chip"><i style="background:#ff7fbf"></i>Audio &amp; video</span>
+          <span class="chip"><i style="background:#ffb067"></i>24 jam</span>
+        </div>
+      </section>
+
+      <!-- 13–18.5: coding -->
+      <section id="s5" class="clip sc" data-start="13" data-duration="5.5" data-track-index="1">
+        <div class="eyebrow grad">01 · Coding</div>
+        <h2 class="h"><span class="line"><span class="w"><span class="wi">Bina</span></span> <span class="w"><span class="wi">apa</span></span> <span class="w"><span class="wi">saja,</span></span></span><span class="line"><span class="w"><span class="wi">dari</span></span> <span class="w"><span class="wi">A</span></span> <span class="w"><span class="wi">ke</span></span> <span class="w"><span class="wi grad">Z.</span></span></span></h2>
+        <div class="tw mono"><span data-split="chars">&gt; astra build --end-to-end ✓</span><span class="caret" id="caret"></span></div>
+        <div class="card">
+          <div class="big grad">#1</div>
+          <div><div class="t1">Terminal‑Bench 4.1</div><div class="t2">Kos setiap tugasan lebih rendah daripada Claude Fable 5.2*</div></div>
+        </div>
+        <div class="foot">*Angka dilaporkan oleh OpenAI.</div>
+      </section>
+
+      <!-- 18.5–23.5: design -->
+      <section id="s6" class="clip sc" data-start="18.5" data-duration="5" data-track-index="1">
+        <div class="eyebrow grad">02 · Design &amp; kerja pro</div>
+        <h2 class="h"><span class="line"><span class="w"><span class="wi" id="d1">Design.</span></span></span><span class="line"><span class="w"><span class="wi" id="d2">Slide.</span></span></span><span class="line"><span class="w"><span class="wi grad" id="d3">Laporan.</span></span></span></h2>
+                <div class="card">
+          <div class="big grad">#1</div>
+          <div><div class="t1">Vals Index</div><div class="t2">daripada 31 model</div></div>
+        </div>
+      </section>
+
+      <!-- 23.5–28.5: audio & video -->
+      <section id="s7" class="clip sc" data-start="23.5" data-duration="5" data-track-index="1">
+        <div class="eyebrow grad">03 · Audio &amp; video</div>
+        <h2 class="h"><span class="line"><span class="wi">Buat kali pertama,</span></span><span class="line"><span class="wi">ia nampak <span class="grad">gerakan</span></span></span><span class="line"><span class="wi">&amp; dengar <span class="grad">bunyi.</span></span></span></h2>
+        <div class="wave" id="wave"></div>
+        <div class="sub">Faham video &amp; audio secara terus, bukan sekadar teks.</div>
+      </section>
+
+      <!-- 28.5–34: persistent mode -->
+      <section id="s8" class="clip sc" data-start="28.5" data-duration="4.9" data-track-index="1">
+        <div class="eyebrow grad">04 · Persistent mode</div>
+        <div class="ctr"><span class="num grad" id="cnt">00</span><span class="unit">jam</span></div>
+        <div class="sub">Dalam API, kerja sendiri <b>sampai 24 jam</b> untuk masalah susah.</div>
+        <div class="chips">
+          <span class="chip">Coding</span><span class="chip">Sains</span><span class="chip">Gaming</span>
+        </div>
+      </section>
+
+      <!-- 34–36.6: 3x -->
+      <section id="s9" class="clip sc" data-start="33.4" data-duration="3" data-track-index="1">
+        <div class="x3 grad" id="x3">3×</div>
+        <div class="sub">had guna untuk<br /><b>Plus, Pro &amp; Business.</b></div>
+      </section>
+
+      <!-- 36.6–39: price -->
+      <section id="s10" class="clip sc" data-start="36.4" data-duration="2.6" data-track-index="1">
+        <div class="eyebrow grad">Harga API</div>
+        <div class="prices">
+          <div class="p" id="p1"><div class="v">$8</div><div class="l">input</div></div>
+          <div class="p" id="p2"><div class="v grad">$40</div><div class="l">output</div></div>
+        </div>
+        <div class="sub">per 1J token. <b>Sama macam 6.2.</b></div>
+        <div class="pill mono">gpt-6.3-astra</div>
+      </section>
+
+      <!-- 39–42: safety -->
+      <section id="s11" class="clip sc" data-start="39" data-duration="3" data-track-index="1">
+        <div class="eyebrow grad">Keselamatan</div>
+        <h2 class="h"><span class="line"><span class="w"><span class="wi">Siber:</span></span></span><span class="line"><span class="w"><span class="wi warn">Critical.</span></span></span></h2>
+        <div class="sub">Bio, kimia &amp; self‑improvement: <b>High.</b></div>
+        <div class="foot">Penilaian risiko OpenAI sendiri.</div>
+      </section>
+
+      <!-- 42–47: outro -->
+      <section id="s12" class="clip sc" data-start="42" data-duration="5" data-track-index="1">
+        <div class="gpt"><span class="w"><span class="wi">GPT‑6.3</span></span></div>
+        <div class="astra" data-split="chars">Astra</div>
+        <div class="sub">Dah ada dalam ChatGPT.</div>
+        <div class="chips">
+          <span class="chip">Plus</span><span class="chip">Pro</span><span class="chip">Business</span><span class="chip">Edu</span><span class="chip">Enterprise</span>
+        </div>
+        <div class="foot">Sumber: OpenAI, CNBC, MacRumors · Dis 2026</div>
+      </section>
+
+      <div id="flash" data-layout-allow-occlusion></div>
+      <div id="black" data-layout-allow-occlusion></div>
+      <audio id="sound" src="assets/audio/soundtrack.wav" data-start="0" data-duration="47" data-volume="0.9" data-track-index="5"></audio>
+    </div>
+
+    <script>
+      (function () {
+        const DUR = 47, W = 1080, H = 1920;
+
+        // ---------- deterministic helpers ----------
+        function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+        const rand = mulberry32(20261211);
+        const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+        const sat = (x) => clamp(x, 0, 1);
+        const lerp = (a, b, k) => a + (b - a) * k;
+        const prog = (t, a, b) => sat((t - a) / (b - a));
+        const eIO = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+        const eOut = (x) => 1 - Math.pow(1 - x, 3);
+        const eExpo = (x) => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x);
+        const eBack = (x) => { const c1 = 1.9, c3 = c1 + 1; return x <= 0 ? 0 : 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+        const angDiff = (a, b) => { let d = (b - a) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; return d; };
+
+        // ---------- split text ----------
+        document.querySelectorAll('[data-split="chars"]').forEach((el) => {
+          const txt = el.textContent; el.textContent = '';
+          for (const ch of txt) { const s = document.createElement('span'); s.className = 'c'; s.textContent = ch === ' ' ? '\u00a0' : ch; el.appendChild(s); }
+        });
+        // waveform bars
+        const wave = document.getElementById('wave');
+        const bars = [];
+        for (let i = 0; i < 48; i++) { const s = document.createElement('span'); s.style.backgroundPosition = (-i * 17.1) + 'px 0'; wave.appendChild(s); bars.push(s); }
+        // per-char gradient offsets so the gradient spans the whole word
+        document.querySelectorAll('.astra').forEach((el) => {
+          const cs = el.querySelectorAll('.c'); let x = 0; const total = Array.from(cs).reduce((a, c) => a + c.offsetWidth, 0); let off = (1080 - total) / 2;
+          cs.forEach((c) => { c.style.backgroundPosition = (-(off + x)) + 'px 0'; x += c.offsetWidth; });
+        });
+
+        // ---------- three.js scene ----------
+        const canvas = document.getElementById('gl');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(1);
+        renderer.setSize(W, H, false);
+        renderer.setClearColor(0x000000, 1);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.05;
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(30, W / H, 0.05, 5000);
+
+        // environment for glossy planets
+        (function () {
+          const envScene = new THREE.Scene();
+          const envMat = new THREE.ShaderMaterial({
+            side: THREE.BackSide,
+            vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+            fragmentShader: `varying vec3 vD; void main(){
+              float y = vD.y;
+              vec3 top = vec3(0.35,0.45,1.0)*0.9; vec3 hor = vec3(1.0,0.45,0.75)*0.8; vec3 bot = vec3(0.02,0.02,0.04);
+              vec3 c = y > 0. ? mix(hor, top, pow(y, .6)) : mix(hor, bot, pow(-y, .35));
+              float a = atan(vD.z, vD.x);
+              c += vec3(1.0,0.75,0.5) * pow(max(0., cos(a - 0.6)), 60.) * smoothstep(.5, 0., abs(y)) * 4.;
+              c += vec3(0.7,0.8,1.0) * pow(max(0., cos(a + 2.2)), 40.) * smoothstep(.6, 0., abs(y - .25)) * 3.;
+              gl_FragColor = vec4(c, 1.); }`
+          });
+          envScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 64, 32), envMat));
+          const pmrem = new THREE.PMREMGenerator(renderer);
+          scene.environment = pmrem.fromScene(envScene, 0.02).texture;
+        })();
+
+        const GLSL_NOISE = `
+          vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}
+          vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}
+          vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);}
+          vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}
+          float snoise(vec3 v){
+            const vec2 C=vec2(1.0/6.0,1.0/3.0); const vec4 D=vec4(0.0,0.5,1.0,2.0);
+            vec3 i=floor(v+dot(v,C.yyy)); vec3 x0=v-i+dot(i,C.xxx);
+            vec3 g=step(x0.yzx,x0.xyz); vec3 l=1.0-g; vec3 i1=min(g.xyz,l.zxy); vec3 i2=max(g.xyz,l.zxy);
+            vec3 x1=x0-i1+C.xxx; vec3 x2=x0-i2+C.yyy; vec3 x3=x0-D.yyy;
+            i=mod289(i);
+            vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));
+            float n_=0.142857142857; vec3 ns=n_*D.wyz-D.xzx;
+            vec4 j=p-49.0*floor(p*ns.z*ns.z); vec4 x_=floor(j*ns.z); vec4 y_=floor(j-7.0*x_);
+            vec4 x=x_*ns.x+ns.yyyy; vec4 y=y_*ns.x+ns.yyyy; vec4 h=1.0-abs(x)-abs(y);
+            vec4 b0=vec4(x.xy,y.xy); vec4 b1=vec4(x.zw,y.zw);
+            vec4 s0=floor(b0)*2.0+1.0; vec4 s1=floor(b1)*2.0+1.0; vec4 sh=-step(h,vec4(0.0));
+            vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy; vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;
+            vec3 p0=vec3(a0.xy,h.x); vec3 p1=vec3(a0.zw,h.y); vec3 p2=vec3(a1.xy,h.z); vec3 p3=vec3(a1.zw,h.w);
+            vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));
+            p0*=norm.x; p1*=norm.y; p2*=norm.z; p3*=norm.w;
+            vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0); m=m*m;
+            return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));
+          }
+          vec3 grad4(float x){
+            x = fract(x) * 4.0;
+            vec3 c0 = vec3(0.37,0.61,1.0), c1 = vec3(0.65,0.42,1.0), c2 = vec3(1.0,0.40,0.70), c3 = vec3(1.0,0.69,0.40);
+            if (x < 1.0) return mix(c0, c1, x);
+            if (x < 2.0) return mix(c1, c2, x - 1.0);
+            if (x < 3.0) return mix(c2, c3, x - 2.0);
+            return mix(c3, c0, x - 3.0);
+          }`;
+
+        // --- starfield ---
+        const STARS = 3200;
+        {
+          const pos = new Float32Array(STARS * 3), col = new Float32Array(STARS * 3), siz = new Float32Array(STARS), ph = new Float32Array(STARS);
+          for (let i = 0; i < STARS; i++) {
+            const u = rand() * 2 - 1, th = rand() * Math.PI * 2, r = 600 + rand() * 900, s = Math.sqrt(1 - u * u);
+            pos.set([r * s * Math.cos(th), r * u, r * s * Math.sin(th)], i * 3);
+            const k = rand(); const c = k < .15 ? [0.75, 0.8, 1] : k < .25 ? [1, 0.85, 0.8] : [1, 1, 1];
+            col.set(c, i * 3); siz[i] = 1.2 + Math.pow(rand(), 6) * 5.5; ph[i] = rand() * 6.28;
+          }
+          const g = new THREE.BufferGeometry();
+          g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+          g.setAttribute('size', new THREE.BufferAttribute(siz, 1)); g.setAttribute('phase', new THREE.BufferAttribute(ph, 1));
+          var starMat = new THREE.ShaderMaterial({
+            uniforms: { uTime: { value: 0 }, uFade: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+            vertexShader: `attribute float size; attribute float phase; attribute vec3 color; uniform float uTime; varying vec3 vC; varying float vA;
+              void main(){ vC = color; vA = 0.55 + 0.45*sin(uTime*(1.3+phase*.4)+phase*7.); vec4 mv = modelViewMatrix*vec4(position,1.); gl_PointSize = size; gl_Position = projectionMatrix*mv; }`,
+            fragmentShader: `varying vec3 vC; varying float vA; uniform float uFade; void main(){ float d = length(gl_PointCoord-.5); float a = smoothstep(.5,0.,d); gl_FragColor = vec4(vC*a*vA*uFade, 1.); }`
+          });
+          scene.add(new THREE.Points(g, starMat));
+        }
+
+        // --- dust disc around the star ---
+        const DUST = 2600;
+        let dustMat;
+        {
+          const r0 = new Float32Array(DUST), a0 = new Float32Array(DUST), y0 = new Float32Array(DUST), sz = new Float32Array(DUST), hue = new Float32Array(DUST);
+          for (let i = 0; i < DUST; i++) { r0[i] = 1.6 + Math.pow(rand(), 1.6) * 10.5; a0[i] = rand() * 6.283; y0[i] = (rand() - .5) * 0.35 * (r0[i] / 6); sz[i] = 0.6 + rand() * 1.8; hue[i] = rand(); }
+          const g = new THREE.BufferGeometry();
+          g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(DUST * 3), 3));
+          g.setAttribute('r0', new THREE.BufferAttribute(r0, 1)); g.setAttribute('a0', new THREE.BufferAttribute(a0, 1));
+          g.setAttribute('y0', new THREE.BufferAttribute(y0, 1)); g.setAttribute('sz', new THREE.BufferAttribute(sz, 1)); g.setAttribute('hue', new THREE.BufferAttribute(hue, 1));
+          dustMat = new THREE.ShaderMaterial({
+            uniforms: { uTime: { value: 0 }, uAlpha: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+            vertexShader: GLSL_NOISE + `attribute float r0; attribute float a0; attribute float y0; attribute float sz; attribute float hue; uniform float uTime; varying vec3 vC; varying float vF;
+              void main(){ float a = a0 + uTime * 0.9 / pow(r0, 1.2); vec3 p = vec3(r0*sin(a), y0, r0*cos(a));
+                vec4 mv = modelViewMatrix*vec4(p,1.); gl_PointSize = clamp(sz * 260.0 / -mv.z, 1.0, 9.0); gl_Position = projectionMatrix*mv;
+                vC = mix(vec3(1.), grad4(hue*.6 + r0*.03), .75); vF = smoothstep(12.0, 4.0, r0) * 0.55; }`,
+            fragmentShader: `uniform float uAlpha; varying vec3 vC; varying float vF; void main(){ float d = length(gl_PointCoord-.5); float a = smoothstep(.5,0.,d); gl_FragColor = vec4(vC*a*vF*uAlpha,1.); }`
+          });
+          const pts = new THREE.Points(g, dustMat); pts.frustumCulled = false; scene.add(pts);
+        }
+
+        // --- star core ---
+        const starGroup = new THREE.Group(); scene.add(starGroup);
+        const coreMat = new THREE.ShaderMaterial({
+          uniforms: { uTime: { value: 0 }, uI: { value: 1 } },
+          vertexShader: 'varying vec3 vN; varying vec3 vP; varying vec3 vV; void main(){ vN = normalize(normalMatrix*normal); vP = position; vec4 mv = modelViewMatrix*vec4(position,1.); vV = -mv.xyz; gl_Position = projectionMatrix*mv; }',
+          fragmentShader: GLSL_NOISE + `uniform float uTime; uniform float uI; varying vec3 vN; varying vec3 vP; varying vec3 vV;
+            void main(){
+              float n = snoise(vP*2.6 + vec3(0., uTime*.25, uTime*.1))*.55 + snoise(vP*7.0 - vec3(uTime*.2))*.3 + snoise(vP*16.0 + uTime*.3)*.15;
+              float mu = max(dot(normalize(vN), normalize(vV)), 0.);
+              vec3 base = mix(vec3(1.0,0.93,0.97), vec3(1.0,1.0,1.0), smoothstep(-.4,.6,n));
+              base *= 0.82 + 0.28*n;
+              vec3 rim = grad4(atan(vP.y, vP.x)/6.2831 + uTime*.05 + n*.15);
+              vec3 c = mix(base, rim*1.25, pow(1.-mu, 2.2));
+              gl_FragColor = vec4(c*uI, 1.);
+            }`
+        });
+        const core = new THREE.Mesh(new THREE.SphereGeometry(1, 96, 64), coreMat); starGroup.add(core);
+
+        // corona billboard (glow + rays + anamorphic streak)
+        const CORONA = 14;
+        const coronaMat = new THREE.ShaderMaterial({
+          uniforms: { uTime: { value: 0 }, uI: { value: 1 }, uCore: { value: 2 / CORONA }, uStreak: { value: 1 } },
+          transparent: true, depthWrite: false, depthTest: true, blending: THREE.AdditiveBlending,
+          vertexShader: 'varying vec2 vU; void main(){ vU = uv*2.-1.; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+          fragmentShader: GLSL_NOISE + `uniform float uTime; uniform float uI; uniform float uCore; uniform float uStreak; varying vec2 vU;
+            void main(){
+              float r = length(vU); float a = atan(vU.y, vU.x);
+              float d = max(r - uCore, 0.) / (1. - uCore);
+              float glow = exp(-d*9.0)*1.1 + exp(-d*3.2)*0.32 + exp(-d*1.2)*0.06;
+              float rays = (0.5+0.5*sin(a*13.0 + sin(a*4.0+uTime*.4)*2.0)) * (0.5+0.5*sin(a*29.0 - uTime*.5 + 1.3));
+              rays = pow(rays, 3.0) * exp(-d*4.0) * 0.55;
+              float n = snoise(vec3(cos(a)*1.5, sin(a)*1.5, uTime*.15 - d*2.)) * .5 + .5;
+              vec3 hue = grad4(a/6.2831 + uTime*.03 + d*.35);
+              vec3 col = mix(vec3(1.0), hue, smoothstep(0.0, 0.12, d)) * (glow*(0.75+0.5*n) + rays);
+              float streak = exp(-abs(vU.y)*90.0) * exp(-abs(vU.x)*2.2) * 0.9 + exp(-abs(vU.y)*14.0)*exp(-abs(vU.x)*5.)*.08;
+              col += vec3(0.62,0.72,1.0) * streak * uStreak;
+              col *= smoothstep(uCore*0.82, uCore*1.02, r) * 0.9 + 0.1;
+              col *= 1.0 - smoothstep(0.82, 1.0, r);
+              gl_FragColor = vec4(col*uI, 1.);
+            }`
+        });
+        const corona = new THREE.Mesh(new THREE.PlaneGeometry(CORONA, CORONA), coronaMat);
+        corona.renderOrder = 5; scene.add(corona);
+
+        // lights
+        const pLight = new THREE.PointLight(0xfff1ea, 3.2, 0, 0); scene.add(pLight);
+        scene.add(new THREE.AmbientLight(0x8090ff, 0.12));
+        const rimL = new THREE.DirectionalLight(0xb59cff, 0.35); rimL.position.set(-3, 5, -2); scene.add(rimL);
+
+        // halo sprite texture
+        function haloTex(stops) {
+          const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+          const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); stops.forEach(([o, col]) => gr.addColorStop(o, col));
+          g.fillStyle = gr; g.fillRect(0, 0, 256, 256); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; return tx;
+        }
+
+        // --- orbits & planets ---
+        const PL = [
+          { R: 3.4, incl: 0.06, th0: 0.6, w: 0.045, col: '#8fb0ff' },
+          { R: 5.0, incl: -0.05, th0: 2.5, w: 0.036, col: '#c08cff' },
+          { R: 6.6, incl: 0.04, th0: 4.3, w: 0.029, col: '#ff7fbf' },
+          { R: 8.2, incl: -0.03, th0: 5.6, w: 0.024, col: '#ffb067' },
+        ];
+        const ringN = 256;
+        PL.forEach((p, i) => {
+          const pts = []; for (let k = 0; k <= ringN; k++) { const a = k / ringN * Math.PI * 2; pts.push(new THREE.Vector3(p.R * Math.sin(a), p.R * Math.cos(a) * Math.sin(p.incl), p.R * Math.cos(a) * Math.cos(p.incl))); }
+          const g = new THREE.BufferGeometry().setFromPoints(pts);
+          p.ring = new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, depthWrite: false }));
+          scene.add(p.ring);
+          p.group = new THREE.Group(); scene.add(p.group);
+          p.halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex([[0, 'rgba(255,255,255,.55)'], [0.25, p.col + '55'], [1, 'rgba(0,0,0,0)']]), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+          p.halo.scale.set(2.6, 2.6, 1); p.group.add(p.halo);
+        });
+        function planetPos(i, t) {
+          const p = PL[i], th = p.th0 + p.w * t;
+          return { v: new THREE.Vector3(p.R * Math.sin(th), p.R * Math.cos(th) * Math.sin(p.incl), p.R * Math.cos(th) * Math.cos(p.incl)), th };
+        }
+
+        // planet 1: lattice of cubes (coding)
+        const LAT = 4, latN = LAT * LAT * LAT, home = [], scat = [], spin = [];
+        const cubeMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.15, 0.15, 0.15), new THREE.MeshStandardMaterial({ metalness: 0.55, roughness: 0.22, envMapIntensity: 1.3 }), latN);
+        {
+          let k = 0; const gap = 0.2, o = (LAT - 1) * gap / 2;
+          for (let x = 0; x < LAT; x++) for (let y = 0; y < LAT; y++) for (let z = 0; z < LAT; z++) {
+            home.push(new THREE.Vector3(x * gap - o, y * gap - o, z * gap - o));
+            const u = rand() * 2 - 1, th = rand() * 6.283, s = Math.sqrt(1 - u * u), rr = 1.4 + rand() * 1.6;
+            scat.push(new THREE.Vector3(rr * s * Math.cos(th), rr * u, rr * s * Math.sin(th)));
+            spin.push(new THREE.Vector3(rand() * 6, rand() * 6, rand() * 6));
+            const accent = rand() < 0.22;
+            cubeMesh.setColorAt(k, new THREE.Color(accent ? ['#6fa0ff', '#b98aff', '#ff7fbf', '#ffb067'][k % 4] : '#d8def5'));
+            k++;
+          }
+        }
+        PL[0].group.add(cubeMesh);
+        const cubeEdges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.0, 1.0, 1.0)), new THREE.LineBasicMaterial({ color: 0x9fc0ff, transparent: true, opacity: 0.5 }));
+        PL[0].group.add(cubeEdges);
+
+        // planet 2: iridescent knot (design)
+        const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.36, 0.12, 220, 28, 2, 3), new THREE.MeshPhysicalMaterial({
+          color: 0xffffff, metalness: 0.55, roughness: 0.12, iridescence: 1, iridescenceIOR: 1.7, iridescenceThicknessRange: [120, 900], clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.6 }));
+        PL[1].group.add(knot);
+
+        // planet 3: glossy orb + radial audio bars (audio & video)
+        const glossy = (c) => new THREE.MeshPhysicalMaterial({ color: c, metalness: 0.25, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 1.4 });
+        const orb3 = new THREE.Mesh(new THREE.SphereGeometry(0.36, 64, 48), glossy(0x1b1d28)); PL[2].group.add(orb3);
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.13, 48, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })); PL[2].group.add(eye);
+        const BARS = 72;
+        const barGeo = new THREE.BoxGeometry(0.028, 1, 0.028); barGeo.translate(0, 0.5, 0);
+        const barMesh = new THREE.InstancedMesh(barGeo, new THREE.MeshBasicMaterial({ toneMapped: false }), BARS);
+        const barFace = new THREE.Group(); barFace.add(barMesh); PL[2].group.add(barFace);
+        for (let k = 0; k < BARS; k++) { const c = new THREE.Color(); const x = (k / BARS) * 4; const st = [[.37, .61, 1], [.65, .42, 1], [1, .4, .7], [1, .69, .4]]; const a = st[Math.floor(x) % 4], b = st[(Math.floor(x) + 1) % 4], f = x % 1; c.setRGB(lerp(a[0], b[0], f), lerp(a[1], b[1], f), lerp(a[2], b[2], f)); barMesh.setColorAt(k, c); }
+
+        // planet 4: orb + 24 hour ticks + progress arc (persistent mode)
+        const orb4 = new THREE.Mesh(new THREE.SphereGeometry(0.34, 64, 48), glossy(0x2a2218)); PL[3].group.add(orb4);
+        const tickGroup = new THREE.Group(); tickGroup.rotation.x = -0.55; PL[3].group.add(tickGroup);
+        const tickMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 0.16, 0.05), new THREE.MeshBasicMaterial({ toneMapped: false }), 24);
+        tickGroup.add(tickMesh);
+        {
+          const m = new THREE.Matrix4(), q = new THREE.Quaternion();
+          for (let j = 0; j < 24; j++) { const a = j / 24 * Math.PI * 2; q.setFromEuler(new THREE.Euler(Math.PI / 2, 0, -a)); m.compose(new THREE.Vector3(0.72 * Math.sin(a), 0, 0.72 * Math.cos(a)).applyAxisAngle(new THREE.Vector3(1, 0, 0), 0), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), a), new THREE.Vector3(1, 1, 1)); tickMesh.setMatrixAt(j, m); }
+        }
+        const arcPts = []; for (let k = 0; k <= 240; k++) { const a = k / 240 * Math.PI * 2; arcPts.push(new THREE.Vector3(0.9 * Math.sin(a), 0, 0.9 * Math.cos(a))); }
+        const arc = new THREE.Line(new THREE.BufferGeometry().setFromPoints(arcPts), new THREE.LineBasicMaterial({ color: 0xffd2a8, transparent: true, opacity: 0.95 }));
+        tickGroup.add(arc);
+        const moon = new THREE.Mesh(new THREE.SphereGeometry(0.045, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })); tickGroup.add(moon);
+
+        // ---------- camera shots ----------
+        const ORIGIN = new THREE.Vector3();
+        const pT = (i) => (t) => planetPos(i, t).v;
+        const pTh = (i, t) => planetPos(i, t).th;
+        // each shot returns { tgt, r, az, el, off, fov }
+        const SHOTS = [
+          { t0: 0, t1: 2.6, f: (t) => { const k = prog(t, 0, 2.6); return { tgt: ORIGIN, r: lerp(260, 150, eOut(k)), az: lerp(0.1, 0.5, k), el: 0.16, off: 0, fov: 30 }; } },
+          { t0: 2.6, t1: 5.0, f: (t) => { const k = eExpo(prog(t, 2.6, 5.0) * 0.9); return { tgt: ORIGIN, r: lerp(150, 26, k), az: lerp(0.5, 1.9, eOut(prog(t, 2.6, 5.0))), el: lerp(0.16, 0.12, k), off: lerp(0, 110, k), fov: 30 }; } },
+          { t0: 5.0, t1: 9.5, f: (t) => { const k = prog(t, 5.0, 9.5); return { tgt: ORIGIN, r: lerp(26, 21, eOut(k)), az: 1.9 + 0.5 * k, el: 0.1 + 0.04 * k, off: 140, fov: 30 }; } },
+          { t0: 9.5, t1: 13.0, f: (t) => { const k = prog(t, 9.5, 13.0); return { tgt: ORIGIN, r: lerp(40, 58, eOut(k)), az: 2.4 + 0.55 * k, el: lerp(0.42, 0.62, eIO(k)), off: 120, fov: 30 }; } },
+          { t0: 13.0, t1: 18.5, f: (t) => { const k = prog(t, 13.0, 18.5); return { tgt: pT(0)(t), r: lerp(10.5, 8.6, eOut(k)), az: pTh(0, t) + lerp(0.25, 1.15, k), el: lerp(0.22, 0.12, k), off: -10, fov: 30 }; } },
+          { t0: 18.5, t1: 23.5, f: (t) => { const k = prog(t, 18.5, 23.5); return { tgt: pT(1)(t), r: lerp(9.5, 8.2, eOut(k)), az: pTh(1, t) + lerp(-0.3, 0.75, k), el: lerp(0.28, 0.1, k), off: 70, fov: 30 }; } },
+          { t0: 23.5, t1: 28.5, f: (t) => { const k = prog(t, 23.5, 28.5); return { tgt: pT(2)(t), r: lerp(11.5, 10.2, eOut(k)), az: pTh(2, t) + lerp(-0.6, -1.2, k), el: lerp(0.16, 0.06, k), off: 70, fov: 30 }; } },
+          { t0: 28.5, t1: 33.4, f: (t) => { const k = prog(t, 28.5, 33.4); return { tgt: pT(3)(t), r: lerp(10.0, 8.4, eOut(k)), az: pTh(3, t) + lerp(-0.2, 1.9, eIO(k)), el: lerp(0.45, 0.25, k), off: 10, fov: 30 }; } },
+          { t0: 33.4, t1: 39.0, f: (t) => { const k = prog(t, 33.4, 39.0); const punch = t > 33.7 ? 1 - 0.16 * Math.exp(-(t - 33.7) * 5) * sat((t - 33.7) * 30) : 1; return { tgt: ORIGIN, r: lerp(56, 64, k) * punch, az: 3.0 + 0.9 * k, el: lerp(1.0, 0.82, k), off: 420, fov: 30 }; } },
+          { t0: 39.0, t1: 42.0, f: (t) => { const k = prog(t, 39.0, 42.0); return { tgt: ORIGIN, r: lerp(6.6, 5.8, k), az: 4.2 + 0.25 * k, el: 0.05, off: 1020, fov: 30 }; } },
+          { t0: 42.0, t1: 47.01, f: (t) => { const k = prog(t, 42.0, 47.0); return { tgt: ORIGIN, r: lerp(18, 72, eIO(k)), az: 4.45 + 1.1 * eOut(k), el: lerp(0.1, 0.5, eIO(k)), off: lerp(260, 120, k), fov: 30 }; } },
+        ];
+        const TR = [0, 0, 1.0, 1.3, 1.4, 1.3, 1.3, 1.3, 1.2, 0.9, 0.0];
+        function shotPos(s) { const ce = Math.cos(s.el); return new THREE.Vector3(s.tgt.x + s.r * ce * Math.sin(s.az), s.tgt.y + s.r * Math.sin(s.el), s.tgt.z + s.r * ce * Math.cos(s.az)); }
+        function cam(t) {
+          let i = SHOTS.findIndex((s) => t >= s.t0 && t < s.t1); if (i < 0) i = SHOTS.length - 1;
+          let s = SHOTS[i].f(t);
+          const tr = TR[i];
+          if (i > 0 && tr > 0 && t < SHOTS[i].t0 + tr) {
+            const a = SHOTS[i - 1].f(t), k = eIO(prog(t, SHOTS[i].t0, SHOTS[i].t0 + tr));
+            s = { tgt: new THREE.Vector3().lerpVectors(a.tgt, s.tgt, k), r: Math.exp(lerp(Math.log(a.r), Math.log(s.r), k)), az: a.az + angDiff(a.az, s.az) * k, el: lerp(a.el, s.el, k), off: lerp(a.off, s.off, k), fov: lerp(a.fov, s.fov, k) };
+          }
+          return s;
+        }
+
+        // ---------- per-frame state ----------
+        const tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpE = new THREE.Euler(), tmpS = new THREE.Vector3(), tmpP = new THREE.Vector3();
+        const cntEl = document.getElementById('cnt'), caret = document.getElementById('caret'), progFill = document.getElementById('progFill');
+        const hoursAt = (t) => Math.round(24 * Math.pow(prog(t, 29.4, 32.4), 1 / 0.8));
+
+        function renderAt(t) {
+          // star ignition
+          const ig = t < 2.6 ? 0 : 1;
+          const igK = prog(t, 2.6, 3.2);
+          let bump = 0; [0.3, 1.05, 1.75].forEach((h) => { if (t >= h) bump += Math.exp(-(t - h) * 5) * 0.6; });
+          const preGlow = t < 2.6 ? (0.06 + 0.2 * prog(t, 0, 2.6) + bump) : 0;
+          const starScale = ig ? eBack(igK) : 0.0001;
+          const flare = ig ? 1 + 2.2 * Math.exp(-(t - 2.6) * 2.4) : 0;
+          core.scale.setScalar(Math.max(starScale, 0.0001));
+          core.visible = ig > 0;
+          coreMat.uniforms.uTime.value = t; coreMat.uniforms.uI.value = (1.0 + (flare - 1) * 0.3) * (t > 39 && t < 42 ? 0.85 : 1);
+          coronaMat.uniforms.uTime.value = t;
+          // safety beat: hotter, reddish feel via intensity
+          coronaMat.uniforms.uI.value = ig ? flare * (t > 39 && t < 42 ? 0.55 : 1) : preGlow * 3.0;
+          coronaMat.uniforms.uCore.value = 2 / CORONA;
+          coronaMat.uniforms.uStreak.value = ig ? 0.6 + 0.6 * Math.exp(-(t - 2.6) * 1.5) : 1.2;
+          corona.scale.setScalar(ig ? (0.35 + 0.65 * eOut(igK)) * (1 + 0.6 * Math.exp(-(t - 2.6) * 3)) : 0.32 + bump * 0.2);
+
+          starMat.uniforms.uTime.value = t;
+          dustMat.uniforms.uTime.value = t;
+          dustMat.uniforms.uAlpha.value = ig ? eOut(prog(t, 2.7, 4.5)) : 0;
+
+          // orbits & planets
+          PL.forEach((p, i) => {
+            const pp = planetPos(i, t);
+            p.group.position.copy(pp.v);
+            const pop = eBack(prog(t, 10.0 + i * 0.32, 10.65 + i * 0.32));
+            p.group.scale.setScalar(Math.max(pop, 0.0001));
+            p.group.visible = pop > 0.001;
+            const draw = eIO(prog(t, 9.6 + i * 0.2, 11.2 + i * 0.2));
+            p.ring.geometry.setDrawRange(0, Math.floor(draw * ringN) + 1);
+            p.ring.visible = draw > 0;
+            const focus = [[13, 18.5], [18.5, 23.5], [23.5, 28.5], [28.5, 33.4]][i];
+            const inF = t >= focus[0] && t < focus[1];
+            p.ring.material.opacity = inF ? 0.1 : 0.16;
+            // pulse with 3x slam
+            const pulse = t > 33.7 ? 1 + 0.25 * Math.exp(-(t - 33.7 - i * 0.08) * 4) * sat((t - 33.7 - i * 0.08) * 20) : 1;
+            p.halo.scale.setScalar(2.6 * pulse);
+            p.halo.material.opacity = 0.9;
+          });
+
+          // planet 1 lattice (explode then rebuild during coding beat)
+          {
+            const g = PL[0].group;
+            g.rotation.set(0.5 + t * 0.12, t * 0.35, 0.2);
+            for (let k = 0; k < latN; k++) {
+              let a = 1;
+              if (t >= 13.15) {
+                const ex = eIO(prog(t, 13.15, 13.65));
+                const d = (home[k].x + home[k].y + home[k].z + 0.9) / 1.8; // diagonal sweep 0..1
+                const rb = eOut(prog(t, 14.1 + d * 1.2, 14.1 + d * 1.2 + 0.55));
+                a = t < 14.1 ? 1 - ex : rb;
+              }
+              tmpP.lerpVectors(scat[k], home[k], a);
+              tmpE.set(spin[k].x * (1 - a), spin[k].y * (1 - a), spin[k].z * (1 - a)); tmpQ.setFromEuler(tmpE);
+              tmpS.setScalar(0.55 + 0.45 * a);
+              tmpM.compose(tmpP, tmpQ, tmpS); cubeMesh.setMatrixAt(k, tmpM);
+            }
+            cubeMesh.instanceMatrix.needsUpdate = true;
+            const built = t < 13.15 ? 1 : (t < 15.6 ? 0 : eOut(prog(t, 15.6, 16.0)));
+            cubeEdges.material.opacity = 0.55 * built;
+            cubeEdges.scale.setScalar(1 + 0.12 * (1 - built));
+          }
+          // planet 2 knot with slam pulses
+          {
+            let s = 1; [19.6, 20.3, 21.0].forEach((h) => { if (t >= h) s += 0.16 * Math.exp(-(t - h) * 6); });
+            knot.scale.setScalar(s);
+            knot.rotation.set(t * 0.4, t * 0.55, t * 0.15);
+          }
+          // planet 3 audio ring (faces camera)
+          {
+            const act = (t > 23.6 && t < 28.6) ? 1 : 0.25;
+            for (let k = 0; k < BARS; k++) {
+              const a = k / BARS * Math.PI * 2;
+              const amp = (0.5 + 0.5 * Math.sin(t * 7.0 + k * 0.55)) * (0.5 + 0.5 * Math.sin(t * 3.1 - k * 0.23)) + 0.25 * (0.5 + 0.5 * Math.sin(t * 13 + k * 1.7));
+              const hgt = 0.04 + 0.42 * amp * act;
+              tmpP.set(0.5 * Math.cos(a), 0.5 * Math.sin(a), 0);
+              tmpE.set(0, 0, a - Math.PI / 2); tmpQ.setFromEuler(tmpE);
+              tmpS.set(1, hgt, 1);
+              tmpM.compose(tmpP, tmpQ, tmpS); barMesh.setMatrixAt(k, tmpM);
+            }
+            barMesh.instanceMatrix.needsUpdate = true;
+            eye.scale.setScalar(1 + 0.15 * Math.sin(t * 5.0));
+          }
+          // planet 4: hour ticks + arc + moon
+          {
+            const hrs = t < 29.4 ? 0 : hoursAt(t);
+            const lit = new THREE.Color(), dim = new THREE.Color(0x3a3a44);
+            for (let j = 0; j < 24; j++) {
+              if (j < hrs || t < 28.0) { const f = j / 24 * 3; const st = [[1, .69, .4], [1, .4, .7], [.65, .42, 1], [.37, .61, 1]]; const a = st[Math.floor(f)], b = st[Math.floor(f) + 1]; const ff = f % 1; lit.setRGB(lerp(a[0], b[0], ff), lerp(a[1], b[1], ff), lerp(a[2], b[2], ff)); tickMesh.setColorAt(j, lit); }
+              else tickMesh.setColorAt(j, dim);
+            }
+            tickMesh.instanceColor.needsUpdate = true;
+            const frac = t < 28.0 ? 1 : (t < 29.4 ? 0 : Math.pow(prog(t, 29.4, 32.4), 1 / 0.8));
+            arc.geometry.setDrawRange(0, Math.floor(frac * 240) + 1);
+            const ma = frac * Math.PI * 2; moon.position.set(0.9 * Math.sin(ma), 0, 0.9 * Math.cos(ma));
+            tickGroup.rotation.y = -0.4;
+            PL[3].group.rotation.y = 0;
+          }
+
+          // camera
+          const s = cam(t);
+          camera.fov = s.fov; camera.position.copy(shotPos(s)); camera.lookAt(s.tgt);
+          camera.setViewOffset(W, H, 0, -s.off, W, H);
+          camera.updateProjectionMatrix();
+          corona.quaternion.copy(camera.quaternion);
+          barFace.quaternion.copy(camera.quaternion);
+          barFace.quaternion.premultiply(tmpQ.copy(PL[2].group.quaternion).invert());
+
+          renderer.render(scene, camera);
+
+          // procedural DOM
+          progFill.style.transform = 'scaleX(' + (t / DUR).toFixed(4) + ')';
+          caret.style.opacity = (Math.floor(t * 2.6) % 2 === 0) ? 1 : 0;
+          cntEl.textContent = String(t < 29.4 ? 0 : hoursAt(t)).padStart(2, '0');
+          const wAct = sat((t - 24.9) * 3) * (1 - sat((t - 27.9) * 4));
+          for (let i = 0; i < bars.length; i++) {
+            const env = Math.sin(Math.PI * (i + .5) / bars.length);
+            const v = (0.5 + 0.5 * Math.sin(t * 9 + i * 0.7)) * (0.55 + 0.45 * Math.sin(t * 4.3 - i * 0.31)) * 0.85 + 0.15 * (0.5 + 0.5 * Math.sin(t * 17 + i * 2.1));
+            bars[i].style.transform = 'scaleY(' + (0.06 + 0.94 * v * env * wAct).toFixed(3) + ')';
+          }
+        }
+
+        // ---------- GSAP root timeline ----------
+        window.__timelines = window.__timelines || {};
+        const tl = gsap.timeline({ paused: true });
+        const clock = { _t: 0, get t() { return this._t; }, set t(v) { this._t = v; renderAt(v); } };
+        tl.fromTo(clock, { t: 0 }, { t: DUR, duration: DUR, ease: 'none' }, 0);
+
+        const BLUR_IN = { opacity: 0, filter: 'blur(22px)' };
+        const wordsIn = (sel, at, stagger = 0.08, dur = 0.9) => tl.fromTo(sel, { yPercent: 105, opacity: 0 }, { yPercent: 0, opacity: 1, duration: dur, ease: 'expo.out', stagger }, at);
+        const fadeUp = (sel, at, dur = 0.8, y = 40) => tl.fromTo(sel, { y, opacity: 0, filter: 'blur(10px)' }, { y: 0, opacity: 1, filter: 'blur(0px)', duration: dur, ease: 'power3.out' }, at);
+        const outBlur = (sel, at, dur = 0.45) => tl.to(sel, { opacity: 0, y: -50, filter: 'blur(18px)', duration: dur, ease: 'power2.in' }, at);
+        const slam = (sel, at, from = 1.7) => tl.fromTo(sel, { scale: from, opacity: 0, filter: 'blur(26px)' }, { scale: 1, opacity: 1, filter: 'blur(0px)', duration: 0.6, ease: 'expo.out' }, at);
+
+        // s1 cold open — kinetic words
+        ['#k1', '#k2', '#k3'].forEach((id, i) => slam(id, [0.3, 1.05, 1.75][i], 1.6 - i * 0.1));
+        tl.fromTo('#s1 .stack', { scale: 1 }, { scale: 1.06, duration: 2.0, ease: 'none' }, 0.3);
+        tl.to('#k1', { y: -260, opacity: 0, filter: 'blur(30px)', scale: 1.3, duration: 0.42, ease: 'power3.in' }, 2.25);
+        tl.to('#k2', { scale: 2.2, opacity: 0, filter: 'blur(36px)', duration: 0.42, ease: 'power3.in' }, 2.28);
+        tl.to('#k3', { y: 260, opacity: 0, filter: 'blur(30px)', scale: 1.3, duration: 0.42, ease: 'power3.in' }, 2.31);
+        // ignition flash
+        tl.fromTo('#flash', { opacity: 0 }, { opacity: 0.9, duration: 0.06, ease: 'none' }, 2.6);
+        tl.to('#flash', { opacity: 0, duration: 0.9, ease: 'power2.out' }, 2.66);
+
+        // s2 date
+        tl.fromTo('#s2 .date', { opacity: 0, scale: 1.25, filter: 'blur(8px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 1.3, ease: 'expo.out' }, 3.25);
+        outBlur('#s2 .date', 4.5, 0.4);
+
+        // s3 title
+        wordsIn('#s3 .gpt .wi', 5.05, 0, 1.0);
+        tl.fromTo('#s3 .astra .c', { yPercent: 40, rotationX: -95, opacity: 0, filter: 'blur(20px)', transformOrigin: '50% 100%' }, { yPercent: 0, rotationX: 0, opacity: 1, filter: 'blur(0px)', duration: 1.1, ease: 'expo.out', stagger: 0.075 }, 5.3);
+        tl.fromTo('#s3 .astra .c', { x: (i) => (i - 2) * 70 }, { x: 0, duration: 2.2, ease: 'expo.out', immediateRender: false }, 5.3);
+        fadeUp('#s3 .sub', 6.4);
+        tl.to(['#s3 .gpt', '#s3 .astra'], { y: -80, opacity: 0, filter: 'blur(24px)', duration: 0.5, ease: 'power2.in', stagger: 0.05 }, 8.9);
+        outBlur('#s3 .sub', 8.95);
+
+        // s4 what's new — 3D flip words
+        tl.fromTo('#s4 .wi', { rotationX: -90, yPercent: 60, opacity: 0, transformOrigin: '50% 100% -60px' }, { rotationX: 0, yPercent: 0, opacity: 1, duration: 0.9, ease: 'expo.out', stagger: 0.13 }, 9.75);
+        tl.fromTo('#s4 .chip', { y: 30, opacity: 0, scale: 0.9 }, { y: 0, opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(2)', stagger: 0.32 }, 10.05);
+        outBlur('#s4 .h', 12.5); outBlur('#s4 .chips', 12.55);
+
+        // s5 coding
+        fadeUp('#s5 .eyebrow', 13.35, 0.7, 20);
+        wordsIn('#s5 .h .wi', 13.45, 0.07);
+        tl.fromTo('#s5 .tw', { opacity: 0 }, { opacity: 1, duration: 0.2 }, 14.2);
+        tl.fromTo('#s5 .tw .c', { opacity: 0 }, { opacity: 1, duration: 0.01, stagger: 0.045, ease: 'none' }, 14.3);
+        tl.fromTo('#s5 .card', { y: 80, opacity: 0, scale: 0.96 }, { y: 0, opacity: 1, scale: 1, duration: 0.9, ease: 'expo.out' }, 15.6);
+        slam('#s5 .card .big', 15.75, 1.8);
+        fadeUp('#s5 .foot', 16.2, 0.6, 10);
+        outBlur(['#s5 .eyebrow', '#s5 .h', '#s5 .tw'], 18.0); outBlur(['#s5 .card', '#s5 .foot'], 18.05);
+
+        // s6 design — slam words
+        fadeUp('#s6 .eyebrow', 18.85, 0.7, 20);
+        [['#d1', 19.6], ['#d2', 20.3], ['#d3', 21.0]].forEach(([id, at]) => tl.fromTo(id, { yPercent: 110, scale: 1.25, opacity: 0, filter: 'blur(16px)' }, { yPercent: 0, scale: 1, opacity: 1, filter: 'blur(0px)', duration: 0.55, ease: 'expo.out' }, at));
+        tl.fromTo('#s6 .card', { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: 'expo.out' }, 21.3);
+        outBlur(['#s6 .eyebrow', '#s6 .h'], 23.0); outBlur('#s6 .card', 23.05);
+
+        // s7 audio & video — line masks
+        fadeUp('#s7 .eyebrow', 23.85, 0.7, 20);
+        tl.fromTo('#s7 .line .wi', { yPercent: 105 }, { yPercent: 0, duration: 0.9, ease: 'expo.out', stagger: 0.28 }, 24.0);
+        tl.fromTo('#s7 .grad', { backgroundPosition: '100% 50%' }, { backgroundPosition: '0% 50%', duration: 3.5, ease: 'none' }, 24.3);
+        fadeUp('#s7 .sub', 25.6);
+        outBlur(['#s7 .eyebrow', '#s7 .h'], 28.0); outBlur(['#s7 .wave', '#s7 .sub'], 28.05);
+
+        // s8 persistent — counter
+        fadeUp('#s8 .eyebrow', 28.85, 0.7, 20);
+        tl.fromTo('#s8 .ctr', { opacity: 0, scale: 0.85, filter: 'blur(20px)', transformOrigin: '0% 50%' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.8, ease: 'expo.out' }, 29.05);
+        tl.fromTo('#s8 .num', { scale: 1 }, { scale: 1.08, duration: 0.12, ease: 'power2.out', transformOrigin: '0% 80%' }, 32.42);
+        tl.to('#s8 .num', { scale: 1, duration: 0.5, ease: 'elastic.out(1,.4)' }, 32.54);
+        fadeUp('#s8 .sub', 30.3);
+        tl.fromTo('#s8 .chip', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'back.out(2)', stagger: 0.15 }, 31.2);
+        outBlur(['#s8 .eyebrow', '#s8 .ctr'], 32.9); outBlur(['#s8 .sub', '#s8 .chips'], 32.95);
+
+        // s9 3x
+        tl.fromTo('#x3', { scale: 3.2, opacity: 0, filter: 'blur(40px)' }, { scale: 1, opacity: 1, filter: 'blur(0px)', duration: 0.7, ease: 'expo.out' }, 33.7);
+        tl.fromTo('#x3', { backgroundPosition: '0% 50%' }, { backgroundPosition: '100% 50%', duration: 2.3, ease: 'none' }, 33.7);
+        fadeUp('#s9 .sub', 34.1);
+        tl.to('#x3', { scale: 0.6, opacity: 0, filter: 'blur(30px)', duration: 0.4, ease: 'power3.in' }, 36.0);
+        outBlur('#s9 .sub', 35.95, 0.4);
+
+        // s10 price
+        fadeUp('#s10 .eyebrow', 36.5, 0.5, 20);
+        slam('#p1', 36.7, 1.6); slam('#p2', 37.05, 1.6);
+        fadeUp('#s10 .sub', 36.95, 0.6);
+        tl.fromTo('#s10 .pill', { opacity: 0, clipPath: 'inset(0 100% 0 0 round 18px)' }, { opacity: 1, clipPath: 'inset(0 0% 0 0 round 18px)', duration: 0.6, ease: 'power3.out' }, 37.15);
+        outBlur(['#s10 .eyebrow', '#s10 .prices'], 38.6, 0.38); outBlur(['#s10 .sub', '#s10 .pill'], 38.62, 0.36);
+
+        // s11 safety
+        fadeUp('#s11 .eyebrow', 39.25, 0.6, 20);
+        wordsIn('#s11 .h .wi', 39.4, 0.22);
+        fadeUp('#s11 .sub', 40.0);
+        fadeUp('#s11 .foot', 40.4, 0.6, 10);
+        outBlur(['#s11 .eyebrow', '#s11 .h', '#s11 .sub', '#s11 .foot'], 41.55);
+
+        // s12 outro
+        tl.fromTo('#flash', { opacity: 0 }, { opacity: 0.35, duration: 0.08, ease: 'none', immediateRender: false }, 42.0);
+        tl.to('#flash', { opacity: 0, duration: 0.7, ease: 'power2.out' }, 42.08);
+        wordsIn('#s12 .gpt .wi', 42.3, 0, 1.0);
+        tl.fromTo('#s12 .astra .c', { yPercent: 40, rotationX: -95, opacity: 0, filter: 'blur(20px)', transformOrigin: '50% 100%' }, { yPercent: 0, rotationX: 0, opacity: 1, filter: 'blur(0px)', duration: 1.1, ease: 'expo.out', stagger: 0.075 }, 42.5);
+        tl.fromTo('#s12 .astra .c', { x: (i) => (i - 2) * 70 }, { x: 0, duration: 2.0, ease: 'expo.out', immediateRender: false }, 42.5);
+        fadeUp('#s12 .sub', 43.3);
+        tl.fromTo('#s12 .chip', { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'back.out(2)', stagger: 0.1 }, 43.8);
+        fadeUp('#s12 .foot', 44.5, 0.6, 10);
+        tl.fromTo('#prog', { opacity: 1 }, { opacity: 0, duration: 0.6 }, 45.6);
+        tl.fromTo('#black', { opacity: 0 }, { opacity: 1, duration: 0.85, ease: 'power2.in' }, 46.15);
+
+        window.__timelines['main'] = tl;
+        tl.seek(0);
+      })();
+    </script>
+  </body>
+</html>
