@@ -71,8 +71,12 @@
   #s7 .logo { font-weight:800; font-size:150px; letter-spacing:-.045em; line-height:1; }
   #s7 .app { font-weight:600; font-size:40px; letter-spacing:.62em; margin-right:-.62em; margin-top:18px; }
   #s7 .tag { font-weight:500; font-size:34px; color:var(--gray); margin-top:40px; }
-  #cta { display:inline-block; margin-top:56px; padding:26px 58px; border-radius:999px; background:#f5f5f7; color:#000; font-weight:600; font-size:38px; letter-spacing:-.01em; }
-  #cta span { color:#0071e3; }
+  #cta { display:inline-flex; align-items:center; gap:22px; margin-top:56px; padding:22px 52px 22px 26px; border-radius:999px; background:#f5f5f7; color:#000; font-weight:600; font-size:38px; letter-spacing:-.01em; }
+  #cta span.arr { color:#25d366; }
+  #cta .wa { width:64px; height:64px; flex:none; }
+  #cta .lbl2 { display:flex; flex-direction:column; align-items:flex-start; line-height:1.1; }
+  #cta .lbl2 small { font-size:24px; font-weight:500; color:#6e6e73; }
+  #cta .lbl2 b { font-size:42px; font-weight:700; letter-spacing:-.01em; }
 
   #flash { position:absolute; inset:0; background:#fff; opacity:0; mix-blend-mode:screen; }
   #fade { position:absolute; inset:0; background:#000; opacity:0; }
@@ -144,7 +148,7 @@
       <div class="logo" data-chars>SNOVAX</div>
       <div class="app grad" data-chars>APPAREL</div>
       <div class="tag" data-words>Sublimation Jersey Design &amp; Production</div>
-      <div id="cta">Tempah jersi anda <span>›</span></div>
+      <div id="cta"><svg class="wa" viewBox="0 0 64 64"><circle cx="32" cy="32" r="32" fill="#25d366"/><path d="M32 13a19 19 0 0 0-16.4 28.6L13 51l9.7-2.5A19 19 0 1 0 32 13z" fill="#fff"/><path d="M32 16.4a15.6 15.6 0 0 0-13.3 23.8l.4.6-1.6 5.7 5.9-1.5.6.3A15.6 15.6 0 1 0 32 16.4z" fill="#25d366"/><path d="M25.6 23.6c-.4-.9-.8-.9-1.2-.9h-1c-.3 0-.9.1-1.4.7s-1.8 1.8-1.8 4.3 1.9 5 2.1 5.3c.3.4 3.6 5.8 8.9 7.9 4.4 1.7 5.3 1.4 6.3 1.3s3-1.2 3.5-2.4.4-2.2.3-2.4-.5-.4-1-.6l-3.4-1.6c-.5-.2-.8-.3-1.2.3s-1.3 1.6-1.6 2-.6.4-1.1.1a12.8 12.8 0 0 1-6.4-5.6c-.5-.8.5-.8 1.4-2.6.2-.3.1-.6 0-.9l-1.5-3.8z" fill="#fff"/></svg><span class="lbl2"><small>Tempah jersi anda</small><b>017-977 3440</b></span><span class="arr">›</span></div>
     </div>
   </div>
   <div id="flash" class="layer"></div>
