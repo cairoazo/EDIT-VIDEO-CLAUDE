@@ -54,3 +54,37 @@ SFX disintesis dengan ffmpeg (tiada lesen diperlukan) — boleh ditukar dengan S
 ```
 cd project && npx hyperframes render -q delivery -o final.mp4
 ```
+
+---
+
+# Edit Notes — Reel "Gunung" (gaya neon hijau / hologram)
+
+Sumber: 11.0s, 464x832 → **`final/GUNUNG_FINAL_1080p.mp4`** (1080x1920, 11.0s). Projek: `gunung/`.
+
+## Transcript
+| Masa | Ayat |
+|---|---|
+| 0.76 | Mungkin selama 26 tahun ini kau hidup, kau tak perasan yang kau tumpang |
+(Selepas 4.9s hanya bunyi angin — tiada ucapan dikesan.)
+
+## Pipeline
+1. `gunung/fr/` ← frame 1080 lebar (ffmpeg). Matte orang: rembg `u2net_human_seg` → `gunung/matte/`.
+2. `tools/gunung_plate.py` → latar jadi bilik gelap hijau (grid lantai perspektif, cahaya dari atas, vignette),
+   orang kekal berwarna + rim glow hijau → `gunung/assets/plate.mp4` (dengan audio asal).
+3. `gunung/index.html` (HyperFrames) → tajuk (italic serif + Anton besar), ikon hologram SVG, sari kata perkataan demi perkataan, SFX.
+
+## Babak
+| Masa | Apa |
+|---|---|
+| 0.76 / 1.70 | "mungkin *selama*" → **26 TAHUN** (kiraan 0→26) + jam pasir hologram, boom + flash |
+| 2.84 / 2.94 | "ini kau" → **HIDUP** + jantung & garis ECG |
+| 3.32 / 3.50 | "kau *tak*" → **PERASAN** (dicoret) + mata berkelip, ding |
+| 4.12 / 4.38 | "yang *kau*" → **TUMPANG**, kekal semasa orang berjalan ke kamera |
+| 7.30 | Orang penuhi skrin = wipe semula jadi → flash + glob hologram berpusing + pin |
+| 8.85 | "jangan lupa" **FOLLOW** + kad (+) atas cincin bertingkat |
+
+## Render semula
+```
+python3 tools/gunung_plate.py 0 1        # jika ubah gaya latar, kemudian encode semula plate.mp4
+cd gunung && npx hyperframes render -q delivery -o ../final/GUNUNG_FINAL_1080p.mp4
+```

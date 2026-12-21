@@ -1,0 +1,121 @@
+{
+ "text": " Mungkin selama 26 tahun ini kau hidup, kau tak perasan yang kau tumpang",
+ "segments": [
+  {
+   "id": 0,
+   "seek": 0,
+   "start": 0.76,
+   "end": 4.88,
+   "text": " Mungkin selama 26 tahun ini kau hidup, kau tak perasan yang kau tumpang",
+   "tokens": [
+    50365,
+    376,
+    26105,
+    5851,
+    2404,
+    7551,
+    34656,
+    7408,
+    36273,
+    16253,
+    1010,
+    11,
+    36273,
+    991,
+    680,
+    40336,
+    5581,
+    36273,
+    256,
+    1420,
+    656,
+    50616
+   ],
+   "temperature": 0.0,
+   "avg_logprob": -0.15566890136055325,
+   "compression_ratio": 1.0142857142857142,
+   "no_speech_prob": 3.66988297390014e-12,
+   "words": [
+    {
+     "word": " Mungkin",
+     "start": 0.76,
+     "end": 1.36,
+     "probability": 0.8559976518154144
+    },
+    {
+     "word": " selama",
+     "start": 1.36,
+     "end": 1.7,
+     "probability": 0.98533034324646
+    },
+    {
+     "word": " 26",
+     "start": 1.7,
+     "end": 2.0,
+     "probability": 0.9684706330299377
+    },
+    {
+     "word": " tahun",
+     "start": 2.0,
+     "end": 2.68,
+     "probability": 0.997684121131897
+    },
+    {
+     "word": " ini",
+     "start": 2.68,
+     "end": 2.84,
+     "probability": 0.04889218881726265
+    },
+    {
+     "word": " kau",
+     "start": 2.84,
+     "end": 2.94,
+     "probability": 0.9805824160575867
+    },
+    {
+     "word": " hidup,",
+     "start": 2.94,
+     "end": 3.3,
+     "probability": 0.9954417645931244
+    },
+    {
+     "word": " kau",
+     "start": 3.3,
+     "end": 3.38,
+     "probability": 0.9953427314758301
+    },
+    {
+     "word": " tak",
+     "start": 3.38,
+     "end": 3.5,
+     "probability": 0.9983788728713989
+    },
+    {
+     "word": " perasan",
+     "start": 3.5,
+     "end": 3.94,
+     "probability": 0.8940952122211456
+    },
+    {
+     "word": " yang",
+     "start": 3.94,
+     "end": 4.22,
+     "probability": 0.5687790513038635
+    },
+    {
+     "word": " kau",
+     "start": 4.22,
+     "end": 4.38,
+     "probability": 0.9953765869140625
+    },
+    {
+     "word": " tumpang",
+     "start": 4.38,
+     "end": 4.88,
+     "probability": 0.41235534350077313
+    }
+   ]
+  }
+ ],
+ "language": "ms"
+}

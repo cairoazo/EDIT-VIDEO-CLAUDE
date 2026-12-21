@@ -1,0 +1,7 @@
+fr/
+matte/
+plate/
+tr/*.wav
+tr/raw.mp4
+.hyperframes/
+node_modules/
