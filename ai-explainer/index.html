@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="ms" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <script src="assets/vendor/three.min.js"></script>
+    <script src="assets/vendor/three-post.js"></script>
+    <style>
+      @font-face { font-family: "Inter"; font-weight: 400; src: url(assets/fonts/inter-latin-400-normal.woff2) format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 500; src: url(assets/fonts/inter-latin-500-normal.woff2) format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 600; src: url(assets/fonts/inter-latin-600-normal.woff2) format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 700; src: url(assets/fonts/inter-latin-700-normal.woff2) format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 800; src: url(assets/fonts/inter-latin-800-normal.woff2) format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 900; src: url(assets/fonts/inter-latin-900-normal.woff2) format("woff2"); }
+      :root {
+        --ink: #f5f5f7; --mute: #86868b;
+        --grad: linear-gradient(100deg, #48b9ff 0%, #7b6cff 34%, #d65cff 58%, #ff5f8f 80%, #ffb14a 100%);
+        --font: "Inter", -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #000; font-family: var(--font); color: var(--ink); }
+      #gl { position: absolute; inset: 0; width: 1080px; height: 1920px; display: block; }
+      #vig { position: absolute; inset: 0; pointer-events: none;
+             background: radial-gradient(120% 75% at 50% 50%, transparent 55%, rgba(0,0,0,.75) 100%),
+                         linear-gradient(180deg, rgba(0,0,0,.55) 0%, transparent 22%, transparent 70%, rgba(0,0,0,.6) 100%); }
+      .scene { position: absolute; inset: 0; }
+      .wrap { position: absolute; inset: 0; }
+      .blk { position: absolute; left: 0; right: 0; text-align: center; }
+      .ch { display: inline-block; will-change: transform, filter, opacity; }
+      .g { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; display: inline-block; padding: 0 .04em .06em; }
+      .kick { font-size: 30px; font-weight: 600; letter-spacing: .32em; color: var(--mute); text-transform: uppercase; }
+      .h1 { text-shadow: 0 0 40px rgba(0,0,0,.35); font-weight: 800; letter-spacing: -.05em; line-height: .95; }
+      .sub { font-size: 44px; font-weight: 500; color: #a1a1a6; letter-spacing: -.01em; }
+      .flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+      .black { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+
+      /* S1 */
+      #s1 .k { top: 330px; }
+      #s1 .l1 { top: 400px; font-size: 170px; }
+      #s1 .l2 { top: 540px; font-size: 360px; font-weight: 900; letter-spacing: -.06em; line-height: 1; }
+      #s1 .l3 { top: 900px; font-size: 140px; }
+      #s1 .sb { top: 1560px; }
+      /* S2 */
+      #s2 .l1 { top: 1150px; font-size: 64px; font-weight: 600; color: #a1a1a6; letter-spacing: -.02em; }
+      #s2 .swap { top: 1240px; height: 220px; }
+      #s2 .old, #s2 .new { position: absolute; left: 0; right: 0; font-size: 170px; }
+      #s2 .strike { position: absolute; left: 190px; width: 700px; top: 92px; height: 14px; border-radius: 7px; background: #ff375f; transform-origin: 0 50%; transform: scaleX(0); }
+      #s2 .words { top: 1520px; font-size: 48px; font-weight: 600; letter-spacing: -.01em; }
+      #s2 .words span { display: inline-block; margin: 0 10px; }
+      /* S3 */
+      #s3 .k { top: 300px; }
+      #s3 .cyc { top: 360px; height: 200px; }
+      #s3 .cyc > div { position: absolute; left: 0; right: 0; font-size: 150px; }
+      #s3 .row { top: 1600px; display: flex; justify-content: center; gap: 46px; font-size: 34px; font-weight: 600; color: #6e6e73; letter-spacing: .02em; }
+      #s3 .row span { position: relative; padding-top: 30px; }
+      #s3 .row span i { position: absolute; left: 50%; top: 0; width: 12px; height: 12px; margin-left: -6px; border-radius: 6px; background: #3a3a3c; }
+      /* S4 */
+      #s4 .k { top: 260px; }
+      #s4 .l1 { top: 320px; font-size: 200px; }
+      #s4 .sb { top: 560px; }
+      #s4 .list { position: absolute; left: 150px; right: 120px; top: 1220px; display: flex; flex-direction: column; gap: 34px; }
+      #s4 .it { display: flex; align-items: center; gap: 30px; font-size: 50px; font-weight: 600; letter-spacing: -.02em; }
+      #s4 .it svg { flex: none; }
+      #s4 .fin { top: 1300px; font-size: 92px; }
+      /* S5 */
+      #s5 .l1 { top: 290px; font-size: 150px; }
+      #s5 .l2 { top: 450px; font-size: 170px; }
+      #s5 .cnt { top: 1330px; font-size: 64px; font-weight: 700; letter-spacing: -.03em; }
+      #s5 .cnt .was { position: relative; color: #6e6e73; display: inline-block; }
+      #s5 .cnt .was b { position: absolute; left: -6px; right: -6px; top: 50%; height: 8px; margin-top: -2px; background: #ff375f; border-radius: 4px; transform-origin: 0 50%; transform: scaleX(0); }
+      #s5 .cnt .now { font-size: 150px; display: block; margin-top: 10px; }
+      #s5 .sb { top: 1640px; }
+      /* S6 */
+      #s6 .k { top: 230px; }
+      #s6 .st { top: 290px; font-size: 104px; line-height: 1.04; }
+      #s6 .st > div { display: block; }
+      /* S7 */
+      #s7 .l1 { top: 340px; font-size: 104px; }
+      #s7 .l2 { top: 470px; font-size: 128px; }
+      #s7 .b1 { top: 1440px; font-size: 64px; font-weight: 600; color: #a1a1a6; letter-spacing: -.02em; }
+      #s7 .b2 { top: 1530px; font-size: 84px; }
+      /* S8 */
+      #s8 .l0 { top: 380px; font-size: 64px; font-weight: 600; color: #a1a1a6; letter-spacing: -.02em; }
+      #s8 .l1 { top: 470px; font-size: 150px; }
+      #s8 .l2 { top: 620px; font-size: 190px; font-weight: 900; }
+      #s8 .pill { position: absolute; left: 50%; top: 1560px; transform: translateX(-50%); padding: 26px 52px; border-radius: 60px; border: 2px solid rgba(255,255,255,.28);
+                  background: rgba(255,255,255,.06); font-size: 40px; font-weight: 600; white-space: nowrap; letter-spacing: -.01em; }
+      #s8 .pill em { font-style: normal; color: #48b9ff; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="48" data-width="1080" data-height="1920">
+      <canvas id="gl" width="1080" height="1920"></canvas>
+      <div id="vig"></div>
+
+      <!-- S1 · Hook -->
+      <section id="s1" class="clip scene" data-start="0" data-duration="5" data-track-index="1">
+        <div class="wrap">
+          <div class="blk kick k">Disember 2026</div>
+          <div class="blk h1 l1" data-split>Dunia</div>
+          <div class="blk h1 l2"><span class="g">AI</span></div>
+          <div class="blk h1 l3" data-split>sekarang.</div>
+          <div class="blk sub sb">Apa sebenarnya yang berlaku?</div>
+        </div>
+      </section>
+
+      <!-- S2 · Bukan chatbot -->
+      <section id="s2" class="clip scene" data-start="5" data-duration="5" data-track-index="1">
+        <div class="wrap">
+          <div class="blk l1" data-split>AI bukan lagi</div>
+          <div class="blk swap">
+            <div class="old h1"><span data-split>chatbot.</span><div class="strike"></div></div>
+            <div class="new h1"><span class="g">rakan kerja.</span></div>
+          </div>
+          <div class="blk words"><span>Ia faham.</span><span>Ia rancang.</span><span class="g">Ia buat.</span></div>
+        </div>
+      </section>
+
+      <!-- S3 · Multimodal -->
+      <section id="s3" class="clip scene" data-start="10" data-duration="7" data-track-index="1">
+        <div class="wrap">
+          <div class="blk kick k">Satu model · semua deria</div>
+          <div class="blk cyc">
+            <div class="h1 w0">Baca.</div>
+            <div class="h1 w1">Lihat.</div>
+            <div class="h1 w2">Dengar.</div>
+            <div class="h1 w3">Cipta video.</div>
+            <div class="h1 w4"><span class="g">Serentak.</span></div>
+          </div>
+          <div class="blk row"><span><i></i>Teks</span><span><i></i>Imej</span><span><i></i>Audio</span><span><i></i>Video</span></div>
+        </div>
+      </section>
+
+      <!-- S4 · Ejen AI -->
+      <section id="s4" class="clip scene" data-start="17" data-duration="8" data-track-index="1">
+        <div class="wrap">
+          <div class="blk kick k">Trend terbesar</div>
+          <div class="blk h1 l1"><span data-split>Ejen</span> <span class="g ai">AI.</span></div>
+          <div class="blk sub sb">AI yang guna tools sendiri.</div>
+          <div class="list">
+            <div class="it"><svg width="56" height="56" viewBox="0 0 56 56"><circle cx="28" cy="28" r="26" fill="none" stroke="#30d158" stroke-width="3" /><path d="M16 29 L25 37 L41 20" fill="none" stroke="#30d158" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></svg>Cari &amp; baca web</div>
+            <div class="it"><svg width="56" height="56" viewBox="0 0 56 56"><circle cx="28" cy="28" r="26" fill="none" stroke="#30d158" stroke-width="3" /><path d="M16 29 L25 37 L41 20" fill="none" stroke="#30d158" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></svg>Tulis &amp; jalankan kod</div>
+            <div class="it"><svg width="56" height="56" viewBox="0 0 56 56"><circle cx="28" cy="28" r="26" fill="none" stroke="#30d158" stroke-width="3" /><path d="M16 29 L25 37 L41 20" fill="none" stroke="#30d158" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></svg>Isi borang, hantar email</div>
+            <div class="it"><svg width="56" height="56" viewBox="0 0 56 56"><circle cx="28" cy="28" r="26" fill="none" stroke="#30d158" stroke-width="3" /><path d="M16 29 L25 37 L41 20" fill="none" stroke="#30d158" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></svg>Siapkan tugasan penuh</div>
+          </div>
+          <div class="blk h1 fin"><div class="f1" data-split>Bukan jawab soalan.</div><div class="f2"><span class="g">Siapkan kerja.</span></div></div>
+        </div>
+      </section>
+
+      <!-- S5 · Coding -->
+      <section id="s5" class="clip scene" data-start="25" data-duration="6.5" data-track-index="1">
+        <div class="wrap">
+          <div class="blk h1 l1" data-split>Taip idea.</div>
+          <div class="blk h1 l2"><span class="g">Dapat app.</span></div>
+          <div class="blk cnt"><span class="was">Berminggu-minggu<b></b></span><span class="now h1"><span class="g">Beberapa jam.</span></span></div>
+          <div class="blk sub sb">“Vibe coding” — sesiapa boleh bina.</div>
+        </div>
+      </section>
+
+      <!-- S6 · Di mana-mana -->
+      <section id="s6" class="clip scene" data-start="31.5" data-duration="7" data-track-index="1">
+        <div class="wrap">
+          <div class="blk kick k">AI ada di mana-mana</div>
+          <div class="blk h1 st">
+            <div class="a" data-split>Di cloud.</div>
+            <div class="b" data-split>Open-source.</div>
+            <div class="c" data-split>Dalam</div>
+            <div class="d"><span class="g">telefon kau.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- S7 · Impak -->
+      <section id="s7" class="clip scene" data-start="38.5" data-duration="5.5" data-track-index="1">
+        <div class="wrap">
+          <div class="blk h1 l1" data-split>Kerja tak hilang.</div>
+          <div class="blk h1 l2"><span data-split>Kerja</span> <span class="g">berubah.</span></div>
+          <div class="blk b1" data-split>Yang pandai guna AI</div>
+          <div class="blk h1 b2"><span data-split>akan pergi</span> <span class="g">lebih jauh.</span></div>
+        </div>
+      </section>
+
+      <!-- S8 · Penutup -->
+      <section id="s8" class="clip scene" data-start="44" data-duration="4" data-track-index="1">
+        <div class="wrap">
+          <div class="blk l0" data-split>Jadi soalannya,</div>
+          <div class="blk h1 l1" data-split>kau dah mula</div>
+          <div class="blk h1 l2"><span class="g">guna AI?</span></div>
+          <div class="pill">Follow untuk <em>Part 2</em> →</div>
+        </div>
+      </section>
+
+      <div class="flash" id="flash"></div>
+      <div class="black" id="black"></div>
+
+      <audio id="music" src="assets/sfx/music.wav" data-start="0" data-duration="48" data-volume="0.5" data-fade-out="1.8" data-track-index="5"></audio>
+      <audio id="fx_boom1" src="assets/sfx/boom.wav" data-start="1.0" data-duration="0.6" data-volume="0.6" data-track-index="6"></audio>
+      <audio id="fx_w1" src="assets/sfx/whoosh.wav" data-start="4.35" data-duration="0.45" data-volume="0.45" data-track-index="7"></audio>
+      <audio id="fx_c1" src="assets/sfx/click.wav" data-start="6.6" data-duration="0.05" data-volume="0.4" data-track-index="8"></audio>
+      <audio id="fx_p1" src="assets/sfx/pop.wav" data-start="7.3" data-duration="0.12" data-volume="0.45" data-track-index="6"></audio>
+      <audio id="fx_w2" src="assets/sfx/whoosh.wav" data-start="9.6" data-duration="0.45" data-volume="0.45" data-track-index="7"></audio>
+      <audio id="fx_p2" src="assets/sfx/pop.wav" data-start="10.9" data-duration="0.12" data-volume="0.4" data-track-index="8"></audio>
+      <audio id="fx_p3" src="assets/sfx/pop.wav" data-start="12.0" data-duration="0.12" data-volume="0.4" data-track-index="6"></audio>
+      <audio id="fx_p4" src="assets/sfx/pop.wav" data-start="13.1" data-duration="0.12" data-volume="0.4" data-track-index="8"></audio>
+      <audio id="fx_p5" src="assets/sfx/pop.wav" data-start="14.2" data-duration="0.12" data-volume="0.4" data-track-index="6"></audio>
+      <audio id="fx_d1" src="assets/sfx/ding.wav" data-start="15.3" data-duration="0.8" data-volume="0.35" data-track-index="8"></audio>
+      <audio id="fx_w3" src="assets/sfx/whoosh.wav" data-start="16.6" data-duration="0.45" data-volume="0.45" data-track-index="7"></audio>
+      <audio id="fx_c2" src="assets/sfx/click.wav" data-start="19.4" data-duration="0.05" data-volume="0.45" data-track-index="6"></audio>
+      <audio id="fx_c3" src="assets/sfx/click.wav" data-start="20.1" data-duration="0.05" data-volume="0.45" data-track-index="8"></audio>
+      <audio id="fx_c4" src="assets/sfx/click.wav" data-start="20.8" data-duration="0.05" data-volume="0.45" data-track-index="6"></audio>
+      <audio id="fx_c5" src="assets/sfx/click.wav" data-start="21.5" data-duration="0.05" data-volume="0.45" data-track-index="8"></audio>
+      <audio id="fx_p6" src="assets/sfx/pop.wav" data-start="23.85" data-duration="0.12" data-volume="0.45" data-track-index="6"></audio>
+      <audio id="fx_w4" src="assets/sfx/whoosh.wav" data-start="24.7" data-duration="0.45" data-volume="0.45" data-track-index="7"></audio>
+      <audio id="fx_p7" src="assets/sfx/pop.wav" data-start="26.4" data-duration="0.12" data-volume="0.45" data-track-index="8"></audio>
+      <audio id="fx_c6" src="assets/sfx/click.wav" data-start="27.6" data-duration="0.05" data-volume="0.45" data-track-index="6"></audio>
+      <audio id="fx_d2" src="assets/sfx/ding.wav" data-start="28.2" data-duration="0.8" data-volume="0.3" data-track-index="8"></audio>
+      <audio id="fx_w5" src="assets/sfx/whoosh.wav" data-start="31.1" data-duration="0.45" data-volume="0.45" data-track-index="7"></audio>
+      <audio id="fx_c7" src="assets/sfx/click.wav" data-start="32.4" data-duration="0.05" data-volume="0.45" data-track-index="6"></audio>
+      <audio id="fx_c8" src="assets/sfx/click.wav" data-start="33.2" data-duration="0.05" data-volume="0.45" data-track-index="8"></audio>
+      <audio id="fx_p8" src="assets/sfx/pop.wav" data-start="34.0" data-duration="0.12" data-volume="0.45" data-track-index="6"></audio>
+      <audio id="fx_w6" src="assets/sfx/whoosh.wav" data-start="36.3" data-duration="0.45" data-volume="0.5" data-track-index="7"></audio>
+      <audio id="fx_boom2" src="assets/sfx/boom.wav" data-start="38.3" data-duration="0.6" data-volume="0.55" data-track-index="8"></audio>
+      <audio id="fx_p9" src="assets/sfx/pop.wav" data-start="40.0" data-duration="0.12" data-volume="0.45" data-track-index="6"></audio>
+      <audio id="fx_w7" src="assets/sfx/whoosh.wav" data-start="43.6" data-duration="0.45" data-volume="0.45" data-track-index="7"></audio>
+      <audio id="fx_d3" src="assets/sfx/ding.wav" data-start="45.3" data-duration="0.8" data-volume="0.4" data-track-index="8"></audio>
+    </div>
+
+    <script>
+      /* ============================================================
+         THREE.JS WORLD — everything is a pure function of time t
+         ============================================================ */
+      const DUR = 48;
+      const W = 1080, H = 1920;
+      const canvas = document.getElementById("gl");
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: false });
+      renderer.setPixelRatio(1);
+      renderer.setSize(W, H, false);
+      renderer.setClearColor(0x000000, 1);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      const scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x000000, 0.006);
+      const camera = new THREE.PerspectiveCamera(35, W / H, 0.1, 1200);
+      const composer = new THREE.EffectComposer(renderer);
+      composer.addPass(new THREE.RenderPass(scene, camera));
+      const bloom = new THREE.UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), 0.8, 0.55, 0.32);
+      composer.addPass(bloom);
+
+      // deterministic PRNG
+      function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+      const rnd = mulberry32(20261221);
+      const gauss = () => { let u = 0, v = 0; while (u === 0) u = rnd(); v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+      const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+      const sstep = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+      const win = (t, a, b, c, d) => sstep(a, b, t) * (1 - sstep(c, d, t));
+      const lerp = (a, b, k) => a + (b - a) * k;
+      const PAL = [new THREE.Color("#48b9ff"), new THREE.Color("#7b6cff"), new THREE.Color("#d65cff"), new THREE.Color("#ff5f8f"), new THREE.Color("#ffb14a")];
+      const palAt = (k) => { k = clamp(k, 0, 0.9999) * (PAL.length - 1); const i = Math.floor(k); return PAL[i].clone().lerp(PAL[i + 1], k - i); };
+
+      // generic glowing point cloud (shader driven by uTime)
+      const PT_VS = `
+        uniform float uTime; uniform float uSize; uniform float uAmp; uniform float uPulse;
+        attribute float aRand; attribute vec3 aColor;
+        varying vec3 vColor; varying float vA;
+        void main(){
+          vec3 p = position;
+          float n = sin(p.x*0.9 + uTime*1.1) * cos(p.y*1.2 - uTime*0.8) * sin(p.z*0.8 + uTime*0.6);
+          p *= 1.0 + uAmp*n + uPulse*0.12*sin(aRand*6.2831 + uTime*2.6);
+          vec4 mv = modelViewMatrix * vec4(p, 1.0);
+          gl_PointSize = min(uSize * (0.55 + aRand) * (320.0 / -mv.z), 26.0);
+          gl_Position = projectionMatrix * mv;
+          vColor = aColor; vA = 0.65 + 0.35*sin(aRand*40.0 + uTime*1.7);
+        }`;
+      const PT_FS = `
+        uniform float uOpacity; varying vec3 vColor; varying float vA;
+        void main(){
+          vec2 c = gl_PointCoord - 0.5; float d = length(c);
+          float a = smoothstep(0.5, 0.0, d); a *= a;
+          gl_FragColor = vec4(vColor, a * uOpacity * vA);
+        }`;
+      function makePoints(pos, col, size, amp) {
+        const g = new THREE.BufferGeometry();
+        const n = pos.length / 3, r = new Float32Array(n);
+        for (let i = 0; i < n; i++) r[i] = rnd();
+        g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(pos), 3));
+        g.setAttribute("aColor", new THREE.BufferAttribute(new Float32Array(col), 3));
+        g.setAttribute("aRand", new THREE.BufferAttribute(r, 1));
+        const m = new THREE.ShaderMaterial({
+          uniforms: { uTime: { value: 0 }, uSize: { value: size }, uAmp: { value: amp }, uPulse: { value: 0 }, uOpacity: { value: 1 } },
+          vertexShader: PT_VS, fragmentShader: PT_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+        });
+        const p = new THREE.Points(g, m); p.frustumCulled = false; return p;
+      }
+      function spriteTex(stops) {
+        const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d");
+        const gr = x.createRadialGradient(128, 128, 0, 128, 128, 128); stops.forEach(([o, s]) => gr.addColorStop(o, s));
+        x.fillStyle = gr; x.fillRect(0, 0, 256, 256); return new THREE.CanvasTexture(c);
+      }
+
+      /* ---------- stars ---------- */
+      {
+        const pos = [], col = [];
+        for (let i = 0; i < 3200; i++) {
+          const u = rnd() * 2 - 1, th = rnd() * Math.PI * 2, r = 90 + rnd() * 320, s = Math.sqrt(1 - u * u);
+          pos.push(r * s * Math.cos(th), r * u, r * s * Math.sin(th));
+          const c = new THREE.Color().setHSL(0.58 + rnd() * 0.2, 0.5, 0.55 + rnd() * 0.3); col.push(c.r, c.g, c.b);
+        }
+        var stars = makePoints(pos, col, 2.2, 0); scene.add(stars);
+      }
+
+      /* ---------- core: the "AI mind" ---------- */
+      const core = new THREE.Group(); scene.add(core);
+      {
+        const pos = [], col = [], N = 4200, R = 4;
+        for (let i = 0; i < N; i++) {
+          const y = 1 - (i / (N - 1)) * 2, rr = Math.sqrt(1 - y * y), th = i * 2.399963;
+          const j = 1 + gauss() * 0.04;
+          pos.push(Math.cos(th) * rr * R * j, y * R * j, Math.sin(th) * rr * R * j);
+          const c = palAt((y + 1) / 2 * 0.85 + rnd() * 0.15); col.push(c.r, c.g, c.b);
+        }
+        // inner swarm
+        for (let i = 0; i < 1400; i++) {
+          const u = rnd() * 2 - 1, th = rnd() * Math.PI * 2, r = Math.cbrt(rnd()) * 3.2, s = Math.sqrt(1 - u * u);
+          pos.push(r * s * Math.cos(th), r * u, r * s * Math.sin(th));
+          const c = palAt(rnd()); col.push(c.r * 1.2, c.g * 1.2, c.b * 1.2);
+        }
+        var coreCloud = makePoints(pos, col, 0.55, 0.1); core.add(coreCloud);
+      }
+      const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: spriteTex([[0, "rgba(160,140,255,0.9)"], [0.25, "rgba(120,90,255,0.35)"], [0.6, "rgba(255,80,160,0.08)"], [1, "rgba(0,0,0,0)"]]), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+      glow.scale.set(20, 20, 1); core.add(glow);
+      const ico = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(5.3, 1)), new THREE.LineBasicMaterial({ color: 0x9fb4ff, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false }));
+      core.add(ico);
+      const rings = [];
+      [[7.2, 0.35, 0x48b9ff], [8.6, -0.5, 0xd65cff], [10.4, 0.15, 0xffb14a]].forEach(([r, tilt, c], i) => {
+        const g = new THREE.BufferGeometry().setFromPoints(new THREE.Path().absarc(0, 0, r, 0, Math.PI * 2).getPoints(256));
+        const l = new THREE.LineLoop(g, new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
+        l.rotation.x = Math.PI / 2 + tilt; l.rotation.y = i * 0.7;
+        // a satellite bead
+        const bead = makePoints([r, 0, 0], [1, 1, 1], 9, 0); l.add(bead); l.userData = { r, bead, speed: 0.35 - i * 0.08 };
+        core.add(l); rings.push(l);
+      });
+
+      /* ---------- galaxy (finale) ---------- */
+      {
+        const pos = [], col = [];
+        for (let i = 0; i < 9000; i++) {
+          const arm = i % 3, r = 6 + Math.pow(rnd(), 1.6) * 55;
+          const a = arm * (Math.PI * 2 / 3) + r * 0.16 + gauss() * 0.22;
+          pos.push(Math.cos(a) * r, gauss() * (1.4 - r / 60), Math.sin(a) * r);
+          const c = palAt(clamp(1 - r / 55, 0, 1)); col.push(c.r, c.g, c.b);
+        }
+        var galaxy = makePoints(pos, col, 1.5, 0.02); scene.add(galaxy);
+      }
+
+      /* ---------- multimodal cards ---------- */
+      const cardDefs = [["Teks", "text"], ["Imej", "image"], ["Audio", "audio"], ["Video", "video"]];
+      const cards = [];
+      function drawCard(cv, label, kind, hue) {
+        const x = cv.getContext("2d"), w = cv.width, h = cv.height;
+        x.clearRect(0, 0, w, h);
+        const rr = (X, Y, Wd, Ht, R) => { x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + Wd, Y, X + Wd, Y + Ht, R); x.arcTo(X + Wd, Y + Ht, X, Y + Ht, R); x.arcTo(X, Y + Ht, X, Y, R); x.arcTo(X, Y, X + Wd, Y, R); x.closePath(); };
+        const bg = x.createLinearGradient(0, 0, w, h); bg.addColorStop(0, "rgba(255,255,255,0.16)"); bg.addColorStop(1, "rgba(255,255,255,0.04)");
+        rr(6, 6, w - 12, h - 12, 56); x.fillStyle = bg; x.fill();
+        const bd = x.createLinearGradient(0, 0, w, h); bd.addColorStop(0, "rgba(255,255,255,0.55)"); bd.addColorStop(1, "rgba(255,255,255,0.08)");
+        x.lineWidth = 4; x.strokeStyle = bd; x.stroke();
+        const g = x.createLinearGradient(130, 140, 380, 390); g.addColorStop(0, "#48b9ff"); g.addColorStop(0.5, "#b65cff"); g.addColorStop(1, "#ff5f8f");
+        x.strokeStyle = g; x.fillStyle = g; x.lineWidth = 16; x.lineCap = "round"; x.lineJoin = "round";
+        const cx = w / 2, cy = 270;
+        if (kind === "text") { x.font = "800 190px Inter, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("Aa", cx, cy + 6); }
+        if (kind === "image") { rr(cx - 120, cy - 95, 240, 190, 28); x.stroke(); x.beginPath(); x.arc(cx + 50, cy - 35, 22, 0, 7); x.fill(); x.beginPath(); x.moveTo(cx - 105, cy + 80); x.lineTo(cx - 30, cy - 5); x.lineTo(cx + 25, cy + 50); x.lineTo(cx + 60, cy + 20); x.lineTo(cx + 105, cy + 80); x.stroke(); }
+        if (kind === "audio") { [40, 90, 150, 100, 170, 80, 120, 50].forEach((hh, i) => { const X = cx - 140 + i * 40; x.beginPath(); x.moveTo(X, cy - hh / 2); x.lineTo(X, cy + hh / 2); x.stroke(); }); }
+        if (kind === "video") { rr(cx - 125, cy - 95, 250, 190, 34); x.stroke(); x.beginPath(); x.moveTo(cx - 30, cy - 48); x.lineTo(cx + 52, cy); x.lineTo(cx - 30, cy + 48); x.closePath(); x.fill(); }
+        x.fillStyle = "#f5f5f7"; x.font = "700 70px Inter, sans-serif"; x.textAlign = "center"; x.textBaseline = "alphabetic"; x.fillText(label, cx, h - 90);
+      }
+      cardDefs.forEach(([label, kind], i) => {
+        const cv = document.createElement("canvas"); cv.width = 512; cv.height = 640; drawCard(cv, label, kind);
+        const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4;
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 4), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+        m.userData = { cv, tex, label, kind }; scene.add(m); cards.push(m);
+      });
+
+      /* ---------- agent network ---------- */
+      const net = new THREE.Group(); scene.add(net);
+      const nodes = [];
+      {
+        const N = 80;
+        for (let i = 0; i < N; i++) {
+          const y = 1 - (i / (N - 1)) * 2, rr = Math.sqrt(1 - y * y), th = i * 2.399963, R = 9 + rnd() * 6;
+          nodes.push(new THREE.Vector3(Math.cos(th) * rr * R, y * R * 0.85, Math.sin(th) * rr * R));
+        }
+        const col = []; nodes.forEach((p, i) => { const c = palAt(i / N); col.push(c.r, c.g, c.b); });
+        var nodePts = makePoints(nodes.flatMap((v) => [v.x, v.y, v.z]), col.map((v) => v * 1.4), 5, 0); net.add(nodePts);
+        const edges = [], seen = new Set();
+        nodes.forEach((a, i) => {
+          nodes.map((b, j) => [j, a.distanceToSquared(b)]).filter(([j]) => j !== i).sort((p, q) => p[1] - q[1]).slice(0, 3).forEach(([j]) => {
+            const k = i < j ? i + "_" + j : j + "_" + i; if (!seen.has(k)) { seen.add(k); edges.push([i, j]); }
+          });
+        });
+        // spokes to the core
+        for (let i = 0; i < N; i += 5) edges.push([i, -1]);
+        var EDGES = edges;
+        const lp = [];
+        edges.forEach(([i, j]) => { const a = nodes[i], b = j < 0 ? new THREE.Vector3() : nodes[j]; lp.push(a.x, a.y, a.z, b.x, b.y, b.z); });
+        const lg = new THREE.BufferGeometry(); lg.setAttribute("position", new THREE.Float32BufferAttribute(lp, 3));
+        var netLines = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0x7aa8ff, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
+        net.add(netLines);
+        const PN = 90, pp = new Float32Array(PN * 3), pc = [];
+        var pulseMeta = [];
+        for (let i = 0; i < PN; i++) { pulseMeta.push({ e: Math.floor(rnd() * edges.length), o: rnd(), s: 0.45 + rnd() * 0.9 }); const c = palAt(rnd()); pc.push(c.r * 1.6 + 0.3, c.g * 1.6 + 0.3, c.b * 1.6 + 0.3); }
+        var pulses = makePoints(Array.from(pp), pc, 4.5, 0); net.add(pulses);
+      }
+
+      /* ---------- code panels ---------- */
+      const CODE = [
+        [["k", "const "], ["v", "app"], ["p", " = "], ["k", "await "], ["f", "ai.build"], ["p", "({"]],
+        [["p", "  idea: "], ["s", "'app kedai kopi'"], ["p", ","]],
+        [["p", "  features: ["], ["s", "'menu'"], ["p", ", "], ["s", "'order'"], ["p", "],"]],
+        [["p", "  bayar: "], ["k", "true"]],
+        [["p", "});"]],
+        [["f", "deploy"], ["p", "(app); "], ["c", "// siap ✓"]],
+      ];
+      const TOK = { k: "#ff7ab6", v: "#f5f5f7", p: "#c7c7cc", f: "#7cc4ff", s: "#ffcf70", c: "#6ee7a8" };
+      const panels = [];
+      function drawPanel(cv, seed) {
+        const x = cv.getContext("2d"), w = cv.width, h = cv.height;
+        x.clearRect(0, 0, w, h);
+        x.beginPath(); x.roundRect ? x.roundRect(4, 4, w - 8, h - 8, 30) : x.rect(4, 4, w - 8, h - 8);
+        x.fillStyle = "rgba(18,20,30,0.92)"; x.fill(); x.lineWidth = 3; x.strokeStyle = "rgba(255,255,255,0.22)"; x.stroke();
+        ["#ff5f57", "#febc2e", "#28c840"].forEach((c, i) => { x.beginPath(); x.arc(44 + i * 34, 42, 10, 0, 7); x.fillStyle = c; x.fill(); });
+        x.font = "500 30px Menlo, 'DejaVu Sans Mono', monospace"; x.textBaseline = "top";
+        for (let li = 0; li < CODE.length; li++) {
+          const line = CODE[(li + seed) % CODE.length]; let X = 40; const Y = 90 + li * 56;
+          x.fillStyle = "#4a4a55"; x.fillText(String(li + 1), 14, Y); X = 56;
+          line.forEach(([t, s]) => { x.fillStyle = TOK[t]; x.fillText(s, X, Y); X += x.measureText(s).width; });
+        }
+      }
+      for (let i = 0; i < 8; i++) {
+        const cv = document.createElement("canvas"); cv.width = 768; cv.height = 440; drawPanel(cv, i % 3);
+        const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4;
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.67), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+        m.userData = { cv, seed: i % 3, tex, a: i * (Math.PI * 2 / 8), y: Math.sin(i * 1.9) * 4.2, r: 12 + (i % 2) * 3 };
+        scene.add(m); panels.push(m);
+      }
+
+      /* ---------- phone ---------- */
+      const phone = new THREE.Group(); scene.add(phone);
+      scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+      const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(6, 8, 10); scene.add(key);
+      const rim = new THREE.PointLight(0x7b6cff, 3, 40); rim.position.set(-6, 4, -6); scene.add(rim);
+      const PW = 4.3, PH = 8.9, PD = 0.36;
+      function rrShape(w, h, r) { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; }
+      {
+        const bg = new THREE.ExtrudeGeometry(rrShape(PW, PH, 0.75), { depth: PD, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 4, curveSegments: 24 });
+        bg.translate(0, 0, -PD / 2);
+        phone.add(new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ color: 0x2a2a30, metalness: 0.85, roughness: 0.28 })));
+        const sg = new THREE.ShapeGeometry(rrShape(PW - 0.3, PH - 0.3, 0.6), 24);
+        const uv = sg.attributes.uv, ps = sg.attributes.position;
+        for (let i = 0; i < uv.count; i++) uv.setXY(i, (ps.getX(i) + (PW - 0.3) / 2) / (PW - 0.3), (ps.getY(i) + (PH - 0.3) / 2) / (PH - 0.3));
+        const cv = document.createElement("canvas"); cv.width = 600; cv.height = 1240;
+        var screenTex = new THREE.CanvasTexture(cv); screenTex.encoding = THREE.sRGBEncoding; screenTex.anisotropy = 4;
+        var screenMat = new THREE.MeshBasicMaterial({ map: screenTex, toneMapped: false });
+        const scr = new THREE.Mesh(sg, screenMat); scr.position.z = PD / 2 + 0.065; phone.add(scr);
+        phone.userData.cv = cv;
+        // dynamic island
+        const isl = new THREE.Mesh(new THREE.ShapeGeometry(rrShape(1.1, 0.32, 0.16), 12), new THREE.MeshBasicMaterial({ color: 0x000000 }));
+        isl.position.set(0, PH / 2 - 0.55, PD / 2 + 0.07); phone.add(isl);
+      }
+      function drawScreen() {
+        const cv = phone.userData.cv, x = cv.getContext("2d"), w = cv.width, h = cv.height;
+        const bg = x.createLinearGradient(0, 0, 0, h); bg.addColorStop(0, "#0b0b14"); bg.addColorStop(1, "#14081c"); x.fillStyle = bg; x.fillRect(0, 0, w, h);
+        x.fillStyle = "#f5f5f7"; x.font = "600 30px Inter, sans-serif"; x.textAlign = "left"; x.fillText("9:41", 48, 62);
+        const orb = x.createRadialGradient(w / 2, 470, 10, w / 2, 470, 240);
+        orb.addColorStop(0, "rgba(255,255,255,1)"); orb.addColorStop(0.18, "rgba(150,170,255,0.95)"); orb.addColorStop(0.45, "rgba(180,90,255,0.6)"); orb.addColorStop(0.75, "rgba(255,90,150,0.18)"); orb.addColorStop(1, "rgba(0,0,0,0)");
+        x.fillStyle = orb; x.fillRect(0, 200, w, 560);
+        x.textAlign = "center"; x.fillStyle = "#f5f5f7"; x.font = "700 52px Inter, sans-serif"; x.fillText("Hai. Nak buat apa", w / 2, 820); x.fillText("hari ini?", w / 2, 884);
+        const pill = (y, t) => { x.beginPath(); x.roundRect ? x.roundRect(60, y, w - 120, 84, 42) : x.rect(60, y, w - 120, 84); x.fillStyle = "rgba(255,255,255,0.09)"; x.fill(); x.fillStyle = "#c7c7cc"; x.font = "500 30px Inter, sans-serif"; x.fillText(t, w / 2, y + 53); };
+        pill(960, "Ringkaskan email aku"); pill(1066, "Rancang trip ke Langkawi");
+      }
+      drawScreen();
+
+      /* ---------- camera path ---------- */
+      // [time, radius, azimuth°, elevation°, targetX, targetY, targetZ, ease]
+      const K = [
+        [0.0, 150, -40, 28, 0, 0, 0, "io"],
+        [4.6, 24, 12, 6, 0, 0, 0, "o"],
+        [9.9, 19, 68, 0, 0, 0, 0, "io"],
+        [11.0, 30, 95, 30, 0, 0, 0, "io"],
+        [16.8, 27, 205, 16, 0, 0, 0, "l"],
+        [18.2, 38, 230, 8, 0, 0, 0, "io"],
+        [24.9, 24, 300, -4, 0, 0, 0, "io"],
+        [26.0, 30, 330, 6, 0, 0, 0, "io"],
+        [31.4, 26, 405, 10, 0, 2.5, 0, "l"],
+        [34.6, 23, 382, 10, 0, 2.6, 0, "io"],
+        [35.9, 21, 364, 4, 0, 2.2, 0, "io"],
+        [38.4, 2.6, 360, 0, 0, 0.3, 0, "i"],
+        [38.5, 12, 380, 12, 0, 0, 0, "l"],
+        [43.8, 44, 430, 24, 0, 0, 0, "o"],
+        [48.0, 32, 465, 12, 0, 0, 0, "io"],
+      ];
+      const EASE = { l: (k) => k, io: (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2), o: (k) => 1 - Math.pow(1 - k, 4), i: (k) => k * k * k };
+      function camAt(t) {
+        let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++;
+        const a = K[i], b = K[i + 1], k = EASE[b[7]](clamp((t - a[0]) / (b[0] - a[0]), 0, 1));
+        const v = [1, 2, 3, 4, 5, 6].map((j) => lerp(a[j], b[j], k));
+        return v;
+      }
+      const tgt = new THREE.Vector3();
+
+      /* ---------- render at absolute time ---------- */
+      function renderAt(t) {
+        const [r, az, el, tx, ty, tz] = camAt(t);
+        const A = az * Math.PI / 180, E = el * Math.PI / 180;
+        tgt.set(tx, ty, tz);
+        // subtle handheld float
+        const fx = Math.sin(t * 0.7) * 0.08, fy = Math.cos(t * 0.53) * 0.06;
+        camera.position.set(tx + r * Math.cos(E) * Math.sin(A) + fx, ty + r * Math.sin(E) + fy, tz + r * Math.cos(E) * Math.cos(A));
+        camera.lookAt(tgt);
+        camera.updateMatrixWorld();
+
+        // global uniforms
+        [stars, coreCloud, galaxy, nodePts, pulses].forEach((p) => (p.material.uniforms.uTime.value = t));
+        stars.rotation.y = t * 0.01;
+
+        // core visibility: shrink away for phone, back for finale
+        const coreVis = 1 - win(t, 31.4, 32.4, 38.4, 38.6);
+        const coreScale = lerp(0.001, 1, coreVis) * (1 + 0.05 * Math.sin(t * 2.2)) * (t > 38.5 ? 1 + 0.4 * sstep(44, 47, t) : 1);
+        core.scale.setScalar(coreScale);
+        core.visible = coreScale > 0.01;
+        core.rotation.y = t * 0.18; core.rotation.z = Math.sin(t * 0.2) * 0.1;
+        coreCloud.material.uniforms.uPulse.value = 0.6 + 0.8 * win(t, 0.9, 1.3, 2.0, 3.5) + 1.2 * win(t, 45.1, 45.4, 46, 47.5);
+        coreCloud.material.uniforms.uAmp.value = 0.1 + 0.15 * win(t, 17, 18, 24, 25);
+        glow.material.opacity = 0.75 + 0.25 * Math.sin(t * 1.3);
+        ico.rotation.y = -t * 0.25; ico.rotation.x = t * 0.11;
+        rings.forEach((l, i) => {
+          const u = l.userData, a = t * u.speed * 2 + i;
+          u.bead.position.set(Math.cos(a) * u.r, Math.sin(a) * u.r, 0);
+          l.material.opacity = 0.5 * (1 - 0.8 * win(t, 17, 18, 24.5, 25.5));
+        });
+
+        // stars fade a touch when close
+        stars.material.uniforms.uOpacity.value = 0.9;
+
+        // galaxy: finale + faint backdrop in hook
+        const gv = Math.max(win(t, 38.4, 39.4, 60, 61), 0.35 * win(t, -1, 0, 3.5, 4.6));
+        galaxy.visible = gv > 0.001; galaxy.material.uniforms.uOpacity.value = gv;
+        galaxy.rotation.y = -t * 0.06; galaxy.rotation.x = 0.25;
+
+        // cards
+        const cv = win(t, 10.1, 11.0, 16.5, 17.3);
+        const HL = [10.9, 12.0, 13.1, 14.2];
+        cards.forEach((m, i) => {
+          m.visible = cv > 0.001;
+          if (!m.visible) return;
+          const a = i * Math.PI / 2 + t * 0.45, R = 9.2 * lerp(0.4, 1, cv);
+          m.position.set(Math.cos(a) * R, Math.sin(t * 0.9 + i) * 0.7, Math.sin(a) * R);
+          m.lookAt(camera.position);
+          const hl = Math.max(win(t, HL[i], HL[i] + 0.25, HL[i] + 0.9, HL[i] + 1.15), win(t, 15.3, 15.55, 16.5, 17));
+          m.scale.setScalar(lerp(0.6, 1, cv) * (1 + 0.28 * hl));
+          m.material.opacity = cv * (0.55 + 0.45 * hl) * sstep(9, 16, m.position.distanceTo(camera.position));
+          m.material.color.setScalar(0.75 + 0.9 * hl);
+        });
+
+        // network
+        const nv = win(t, 17.0, 18.0, 24.6, 25.5);
+        net.visible = nv > 0.001;
+        if (net.visible) {
+          net.scale.setScalar(lerp(0.3, 1, sstep(17, 18.4, t)));
+          net.rotation.y = t * 0.08;
+          nodePts.material.uniforms.uOpacity.value = nv;
+          netLines.material.opacity = 0.28 * nv;
+          pulses.material.uniforms.uOpacity.value = nv;
+          const pa = pulses.geometry.attributes.position;
+          pulseMeta.forEach((p, i) => {
+            const [a, b] = EDGES[p.e]; const A3 = nodes[a], B3 = b < 0 ? null : nodes[b];
+            const f = (t * p.s + p.o) % 1;
+            const bx = B3 ? B3.x : 0, by = B3 ? B3.y : 0, bz = B3 ? B3.z : 0;
+            const dir = i % 2 ? f : 1 - f;
+            pa.setXYZ(i, lerp(A3.x, bx, dir), lerp(A3.y, by, dir), lerp(A3.z, bz, dir));
+          });
+          pa.needsUpdate = true;
+        }
+
+        // code panels
+        const pv = win(t, 25.0, 26.0, 31.0, 31.8);
+        panels.forEach((m, i) => {
+          m.visible = pv > 0.001; if (!m.visible) return;
+          const u = m.userData, a = u.a + t * 0.12, R = u.r * lerp(0.5, 1, pv);
+          m.position.set(Math.cos(a) * R, u.y + Math.sin(t * 0.8 + i) * 0.3, Math.sin(a) * R);
+          m.lookAt(camera.position);
+          m.material.opacity = pv * 0.95 * sstep(14, 22, m.position.distanceTo(camera.position));
+          m.scale.setScalar(lerp(0.7, 1, pv));
+        });
+
+        // phone
+        const phv = win(t, 31.6, 32.8, 38.45, 38.5);
+        phone.visible = phv > 0.001;
+        if (phone.visible) {
+          const e = sstep(31.6, 33.2, t);
+          phone.scale.setScalar(lerp(0.4, 1, e));
+          phone.rotation.y = lerp(-2.4, 0, EASE.o(clamp((t - 31.6) / 2.0, 0, 1))) + Math.sin(t * 0.6) * 0.05 * (1 - sstep(35.5, 36.5, t));
+          phone.rotation.x = Math.sin(t * 0.5) * 0.04 * (1 - sstep(35.5, 36.5, t));
+          phone.position.y = lerp(-6, 0, e);
+          const boost = 1 + 2.6 * sstep(37.3, 38.4, t);
+          screenMat.color.setScalar(boost);
+        }
+
+        bloom.strength = 1.0 + 0.6 * win(t, 0.9, 1.1, 1.6, 2.6) + 1.2 * sstep(37.4, 38.4, t) * (t < 38.5 ? 1 : 0) + 0.3 * win(t, 45.2, 45.5, 46, 47);
+        composer.render();
+      }
+      window.__renderAt = renderAt;
+
+      /* ============================================================
+         KINETIC TYPOGRAPHY TIMELINE
+         ============================================================ */
+      document.querySelectorAll("[data-split]").forEach((el) => {
+        const txt = el.textContent; el.textContent = "";
+        for (const c of txt) { const s = document.createElement("span"); s.className = "ch"; s.textContent = c === " " ? "\u00a0" : c; el.appendChild(s); }
+      });
+
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const X = { expo: "expo.out", p4: "power4.out" };
+
+      const rise = (sel, t, o = {}) => tl.fromTo(sel, { yPercent: o.y ?? 70, opacity: 0, filter: `blur(${o.b ?? 18}px)` }, { yPercent: 0, opacity: 1, filter: "blur(0px)", duration: o.d ?? 0.9, stagger: o.s ?? 0.035, ease: X.expo }, t);
+      const zoomIn = (sel, t, o = {}) => tl.fromTo(sel, { scale: o.from ?? 1.5, opacity: 0, filter: `blur(${o.b ?? 30}px)` }, { scale: 1, opacity: 1, filter: "blur(0px)", duration: o.d ?? 1.0, ease: X.expo }, t);
+      const fadeUp = (sel, t, o = {}) => tl.fromTo(sel, { y: o.y ?? 30, opacity: 0 }, { y: 0, opacity: o.to ?? 1, duration: o.d ?? 0.7, ease: X.p4, stagger: o.s ?? 0 }, t);
+      const out = (sel, t, o = {}) => tl.fromTo(sel, { opacity: 1, filter: "blur(0px)", y: 0 }, { opacity: 0, filter: `blur(${o.b ?? 16}px)`, y: o.y ?? -50, duration: o.d ?? 0.5, ease: "power2.in", immediateRender: false }, t);
+
+      /* --- the 3D driver: one linear tween whose update renders the world --- */
+      const clock = { t: 0 };
+      tl.to(clock, { t: DUR, duration: DUR, ease: "none", onUpdate: () => renderAt(clock.t) }, 0);
+
+      // S1 · Hook (0–5)
+      tl.fromTo("#s1 .k", { opacity: 0, y: 24, scale: 1.12 }, { opacity: 1, y: 0, scale: 1, duration: 1.4, ease: X.expo }, 0.15);
+      rise("#s1 .l1 .ch", 0.35, { s: 0.05 });
+      zoomIn("#s1 .l2 .g", 1.0, { from: 2.2, b: 40, d: 1.1 });
+      rise("#s1 .l3 .ch", 1.7, { s: 0.04 });
+      fadeUp("#s1 .sb", 2.6, { to: 1 });
+      tl.fromTo("#s1 .l2", { y: 0 }, { y: -12, duration: 3, ease: "sine.inOut" }, 1.6);
+      tl.fromTo("#s1 .l1", { scale: 1 }, { scale: 1.05, duration: 2.8, ease: "sine.out" }, 1.4);
+      out("#s1 .wrap", 4.3, { y: -80, b: 24 });
+
+      // S2 · Bukan chatbot (5–10)
+      rise("#s2 .l1 .ch", 5.15, { s: 0.025, d: 0.7 });
+      rise("#s2 .old .ch", 5.5, { s: 0.04 });
+      tl.fromTo("#s2 .strike", { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "power3.inOut" }, 6.5);
+      tl.fromTo("#s2 .old", { yPercent: 0, opacity: 1, filter: "blur(0px)" }, { yPercent: 60, opacity: 0, filter: "blur(14px)", duration: 0.5, ease: "power3.in", immediateRender: false }, 7.15);
+      tl.fromTo("#s2 .new", { yPercent: -70, opacity: 0, scale: 1.15, filter: "blur(20px)" }, { yPercent: 0, opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.9, ease: X.expo }, 7.5);
+      fadeUp("#s2 .words span", 8.1, { s: 0.42, y: 24 });
+      out("#s2 .wrap", 9.55);
+
+      // S3 · Multimodal (10–17)
+      tl.fromTo("#s3 .k", { opacity: 0, y: 24, scale: 1.12 }, { opacity: 1, y: 0, scale: 1, duration: 1.2, ease: X.expo }, 10.2);
+      const WT = [10.9, 12.0, 13.1, 14.2, 15.3];
+      WT.forEach((t, i) => {
+        tl.fromTo(`#s3 .w${i}`, { yPercent: 80, opacity: 0, filter: "blur(16px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", duration: 0.6, ease: X.expo }, t);
+        if (i < 4) tl.fromTo(`#s3 .w${i}`, { yPercent: 0, opacity: 1, filter: "blur(0px)" }, { yPercent: -70, opacity: 0, filter: "blur(16px)", duration: 0.35, ease: "power2.in", immediateRender: false }, WT[i + 1] - 0.3);
+        if (i < 4) {
+          tl.fromTo(`#s3 .row span:nth-child(${i + 1})`, { color: "#6e6e73" }, { color: "#f5f5f7", duration: 0.3 }, t);
+          tl.fromTo(`#s3 .row span:nth-child(${i + 1}) i`, { scale: 1, backgroundColor: "#3a3a3c" }, { scale: 1.4, backgroundColor: ["#48b9ff", "#7b6cff", "#d65cff", "#ff5f8f"][i], duration: 0.4, ease: "back.out(3)" }, t);
+        }
+      });
+      tl.fromTo("#s3 .w4", { scale: 1 }, { scale: 1.08, duration: 1.2, ease: "sine.out" }, 15.4);
+      fadeUp("#s3 .row", 10.6, { y: 20 });
+      out("#s3 .wrap", 16.55);
+
+      // S4 · Ejen AI (17–25)
+      tl.fromTo("#s4 .k", { opacity: 0, y: 24, scale: 1.12 }, { opacity: 1, y: 0, scale: 1, duration: 1.2, ease: X.expo }, 17.2);
+      rise("#s4 .l1 .ch", 17.4, { s: 0.06 });
+      zoomIn("#s4 .ai", 17.75, { from: 1.8 });
+      fadeUp("#s4 .sb", 18.5);
+      [19.4, 20.1, 20.8, 21.5].forEach((t, i) => {
+        const it = `#s4 .it:nth-child(${i + 1})`;
+        tl.fromTo(it, { x: 80, opacity: 0, filter: "blur(10px)" }, { x: 0, opacity: 1, filter: "blur(0px)", duration: 0.6, ease: X.expo }, t - 0.25);
+        tl.fromTo(`${it} path`, { strokeDasharray: 40, strokeDashoffset: 40 }, { strokeDashoffset: 0, duration: 0.3, ease: "power2.out" }, t);
+        tl.fromTo(`${it} svg`, { scale: 0.6 }, { scale: 1, duration: 0.5, ease: "back.out(3)" }, t);
+      });
+      tl.fromTo("#s4 .list", { opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(14px)", y: -40, duration: 0.45, ease: "power2.in", immediateRender: false }, 22.4);
+      rise("#s4 .f1 .ch", 22.7, { s: 0.022, d: 0.7 });
+      tl.fromTo("#s4 .f1", { opacity: 1 }, { opacity: 0.4, duration: 0.4, immediateRender: false }, 23.85);
+      zoomIn("#s4 .f2 .g", 23.85, { from: 1.6 });
+      out("#s4 .wrap", 24.65);
+
+      // S5 · Coding (25–31.5)
+      rise("#s5 .l1 .ch", 25.3, { s: 0.045 });
+      tl.fromTo("#s5 .l2 .g", { scale: 0.4, opacity: 0, filter: "blur(30px)" }, { scale: 1, opacity: 1, filter: "blur(0px)", duration: 0.9, ease: "back.out(1.6)" }, 26.35);
+      fadeUp("#s5 .cnt .was", 27.0);
+      tl.fromTo("#s5 .cnt .was b", { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "power3.inOut" }, 27.55);
+      tl.fromTo("#s5 .cnt .was", { opacity: 1 }, { opacity: 0.45, duration: 0.4, immediateRender: false }, 27.9);
+      zoomIn("#s5 .cnt .now .g", 28.1, { from: 1.7 });
+      fadeUp("#s5 .sb", 29.0);
+      out("#s5 .wrap", 30.95);
+
+      // S6 · Di mana-mana (31.5–38.5)
+      tl.fromTo("#s6 .k", { opacity: 0, y: 24, scale: 1.12 }, { opacity: 1, y: 0, scale: 1, duration: 1.2, ease: X.expo }, 31.7);
+      rise("#s6 .a .ch", 32.3, { s: 0.035 });
+      rise("#s6 .b .ch", 33.1, { s: 0.03 });
+      tl.fromTo("#s6 .a", { opacity: 1 }, { opacity: 0.35, duration: 0.5, immediateRender: false }, 33.1);
+      rise("#s6 .c .ch", 33.9, { s: 0.04 });
+      tl.fromTo("#s6 .b", { opacity: 1 }, { opacity: 0.35, duration: 0.5, immediateRender: false }, 33.9);
+      zoomIn("#s6 .d .g", 34.1, { from: 1.5 });
+      out("#s6 .wrap", 35.6, { y: -120, b: 24, d: 0.7 });
+      tl.fromTo("#flash", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.in" }, 37.95);
+      tl.fromTo("#flash", { opacity: 1 }, { opacity: 0, duration: 0.9, ease: "power2.out", immediateRender: false }, 38.5);
+
+      // S7 · Impak (38.5–44)
+      rise("#s7 .l1 .ch", 38.85, { s: 0.03 });
+      tl.fromTo("#s7 .l1", { opacity: 1 }, { opacity: 0.4, duration: 0.5, immediateRender: false }, 39.9);
+      rise("#s7 .l2 .ch", 40.0, { s: 0.05 });
+      zoomIn("#s7 .l2 .g", 40.25, { from: 1.6 });
+      rise("#s7 .b1 .ch", 41.5, { s: 0.02, d: 0.7 });
+      rise("#s7 .b2 .ch", 41.95, { s: 0.03, d: 0.7 });
+      zoomIn("#s7 .b2 .g", 42.3, { from: 1.4, d: 0.8 });
+      out("#s7 .wrap", 43.55);
+
+      // S8 · Penutup (44–48)
+      rise("#s8 .l0 .ch", 44.1, { s: 0.02, d: 0.7 });
+      rise("#s8 .l1 .ch", 44.55, { s: 0.035 });
+      zoomIn("#s8 .l2 .g", 45.25, { from: 2.0, b: 36 });
+      tl.fromTo("#s8 .pill", { opacity: 0, y: 40, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "back.out(2)" }, 45.55);
+      tl.fromTo("#black", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power1.in" }, 47.6);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+      renderAt(0);
+      // redraw canvas textures once the webfont is ready
+      if (document.fonts && document.fonts.load) {
+        Promise.all([document.fonts.load('800 190px Inter'), document.fonts.load('700 70px Inter'), document.fonts.load('600 30px Inter'), document.fonts.load('500 30px Inter')]).then(() => {
+          cards.forEach((m) => { drawCard(m.userData.cv, m.userData.label, m.userData.kind); m.userData.tex.needsUpdate = true; });
+          drawScreen(); screenTex.needsUpdate = true;
+          renderAt(tl.time());
+        });
+      }
+    </script>
+  </body>
+</html>
