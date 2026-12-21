@@ -3,3 +3,8 @@ node_modules/
 *.final.mp4
 
 .hyperframes/
+
+# jersey-commercial
+jersey-commercial/renders/seg/
+jersey-commercial/renders/stills/
+jersey-commercial/renders/*.wav

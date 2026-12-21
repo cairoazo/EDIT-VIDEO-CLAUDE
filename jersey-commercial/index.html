@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNOVAX — Beyond the Limits</title>
+<meta name="claude:search" content="A 30-second vertical 9:16 cinematic sports jersey commercial for SNOVAX Apparel, rendered live in the browser with Three.js and GSAP. A video player with play, pause, replay, scrubbing, sound and scene chips plays six chapters: a sunrise drone flight over misty mountains, extreme fabric macro, an athlete pulling on the jersey, a group hike along a ridge, a summit victory orbit and a dark studio product reveal. It resembles a Nike or The North Face outdoor campaign film.">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./assets/vendor/three.module.min.js",
+    "three/addons/": "./assets/vendor/addons/"
+  }
+}
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="id"><img src="assets/images/snovax-mark.png" alt=""><b>SNOVAX</b><span>Beyond the Limits</span></div>
+  <div class="spec">30 s · 9:16 · 1080×1920 · 30 fps</div>
+</header>
+
+<main class="player">
+  <div class="stage" id="stage">
+    <canvas id="gl" aria-label="SNOVAX Beyond the Limits commercial"></canvas>
+    <div class="type" id="type" aria-hidden="true"></div>
+    <button class="sound" id="sound" type="button" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      Tap for sound
+    </button>
+    <div class="loader" id="loader">
+      <img src="assets/images/snovax-mark.png" alt="">
+      <div class="lbar"><i id="lprog"></i></div>
+      <p id="lmsg">Preparing the commercial…</p>
+    </div>
+    <div class="error" id="err" hidden>
+      <b>3D preview unavailable</b>
+      <p id="errmsg">This browser could not start WebGL. Try a recent Chrome, Edge, Safari or Firefox with hardware acceleration on.</p>
+      <div class="fallback"><img src="assets/textures/jersey-front.jpg" alt="Jersey front"><img src="assets/textures/jersey-back.jpg" alt="Jersey back"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="scrub" id="scrub" role="slider" tabindex="0" aria-label="Timeline" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0">
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <div class="ticks" id="ticks"></div>
+      <div class="head" id="head"></div>
+    </div>
+    <div class="row">
+      <button id="play" type="button" aria-label="Play">
+        <svg class="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>
+        <svg class="i-pause" viewBox="0 0 24 24"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>
+      </button>
+      <button id="replay" type="button" aria-label="Replay from the start">
+        <svg viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 1-6.6 4.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M4 4v6h6z"/></svg>
+      </button>
+      <span class="time" id="time">00:00.0 <em>/ 00:30.0</em></span>
+      <span class="now" id="now">The Journey</span>
+      <span class="grow"></span>
+      <button id="mute" type="button" aria-label="Mute">
+        <svg class="i-on" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg class="i-off" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <input id="vol" type="range" min="0" max="1" step="0.01" value="0.85" aria-label="Volume">
+      <button id="fs" type="button" aria-label="Fullscreen">
+        <svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <label class="loop"><input type="checkbox" id="loop"> Loop the selected scene</label>
+  </div>
+</main>
+
+<script src="assets/vendor/gsap.min.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
