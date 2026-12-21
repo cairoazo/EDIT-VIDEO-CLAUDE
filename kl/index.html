@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="ms" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Montserrat"; font-weight: 600; src: url(assets/fonts/montserrat-latin-600-normal.woff2) format("woff2"); }
+      @font-face { font-family: "Montserrat"; font-weight: 800; src: url(assets/fonts/montserrat-latin-800-normal.woff2) format("woff2"); }
+      @font-face { font-family: "Montserrat"; font-weight: 900; src: url(assets/fonts/montserrat-latin-900-normal.woff2) format("woff2"); }
+      :root { --red:#e2231a; --blue:#1f4fbf; --y:#ffcc00; --ink:#fff; --font-display:"Montserrat",sans-serif; }
+      * { margin:0; padding:0; box-sizing:border-box; }
+      html, body { width:1080px; height:1920px; overflow:hidden; background:#0b1030; }
+      #root { position:relative; width:1080px; height:1920px; overflow:hidden; font-family:var(--font-display); color:#fff; background:#0b1030; }
+      .scene { position:absolute; inset:0; overflow:hidden; }
+      .bg { position:absolute; inset:0; }
+      .txt { position:absolute; top:200px; left:90px; right:150px; z-index:3; }
+      .chip { display:inline-flex; align-items:center; gap:16px; padding:12px 26px 12px 16px; border-radius:40px; background:rgba(0,0,0,.35); font-weight:800; font-size:30px; letter-spacing:.12em; }
+      .chip b { background:var(--y); color:#111; border-radius:28px; padding:6px 16px; letter-spacing:.04em; }
+      .title { margin-top:26px; font-size:104px; font-weight:900; line-height:.98; letter-spacing:-.035em; text-transform:uppercase; }
+      .ln { display:block; overflow:hidden; padding-bottom:6px; }
+      .ln > span { display:block; }
+      .hl { color:var(--y); }
+      .sub { margin-top:22px; font-size:38px; font-weight:600; opacity:.92; }
+      .art { position:absolute; left:0; top:680px; width:1080px; height:1240px; }
+      .t-lbl { font: 900 40px var(--font-display); letter-spacing:.06em; }
+      .t-sm { font: 800 30px var(--font-display); }
+      .bub { font: 900 38px var(--font-display); }
+      #intro .txt, #outro .txt { top:260px; }
+      .kicker { font-size:32px; font-weight:800; letter-spacing:.32em; color:var(--y); }
+      .big { margin-top:24px; font-size:132px; font-weight:900; line-height:.92; letter-spacing:-.045em; text-transform:uppercase; }
+      .flag { display:flex; gap:14px; margin-top:40px; }
+      .flag b { width:96px; height:16px; border-radius:8px; display:block; }
+      #bar { position:absolute; left:90px; right:150px; top:130px; height:8px; background:rgba(255,255,255,.18); border-radius:4px; z-index:20; overflow:hidden; }
+      #barFill { width:100%; height:100%; background:linear-gradient(90deg,var(--blue),var(--red),var(--y)); transform-origin:0 50%; transform:scaleX(0); }
+      .wipe { position:absolute; top:0; left:0; width:1080px; height:1920px; z-index:50; }
+      .flash { position:absolute; inset:0; background:#fff; opacity:0; z-index:4; pointer-events:none; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="39" data-width="1080" data-height="1920">
+
+      <!-- shared symbols -->
+      <svg width="0" height="0" style="position:absolute">
+        <defs>
+          <symbol id="skyline" viewBox="0 0 1080 700">
+            <rect x="0" y="420" width="110" height="280"/><rect x="120" y="330" width="95" height="370"/>
+            <rect x="225" y="470" width="120" height="230"/><rect x="300" y="380" width="70" height="320"/>
+            <path d="M395 700 V300 H405 V250 H415 V205 H425 V165 H433 V130 L440 30 L447 130 H455 V165 H465 V205 H475 V250 H485 V300 V700 Z"/>
+            <path d="M595 700 V300 H605 V250 H615 V205 H625 V165 H633 V130 L640 30 L647 130 H655 V165 H665 V205 H675 V250 H685 V300 V700 Z"/>
+            <rect x="485" y="440" width="110" height="14"/><polygon points="485,520 540,454 548,454 493,520"/><polygon points="595,520 540,454 532,454 587,520"/>
+            <rect x="500" y="560" width="80" height="140"/>
+            <rect x="700" y="400" width="90" height="300"/><rect x="760" y="500" width="110" height="200"/>
+            <rect x="893" y="250" width="14" height="450"/><path d="M886 700 L893 600 H907 L914 700Z"/>
+            <ellipse cx="900" cy="235" rx="46" ry="26"/><rect x="880" y="198" width="40" height="18" rx="6"/><rect x="898" y="90" width="4" height="115"/>
+            <rect x="950" y="440" width="130" height="260"/><rect x="0" y="640" width="1080" height="60"/>
+          </symbol>
+          <pattern id="win" width="22" height="30" patternUnits="userSpaceOnUse"><rect x="7" y="8" width="8" height="12" rx="1"/></pattern>
+          <symbol id="car" viewBox="0 0 180 100">
+            <rect x="35" y="2" width="105" height="46" rx="16"/><rect x="0" y="30" width="180" height="50" rx="18"/>
+            <rect x="45" y="10" width="40" height="26" rx="6" fill="#cfe9ff"/><rect x="92" y="10" width="40" height="26" rx="6" fill="#cfe9ff"/>
+            <circle cx="40" cy="80" r="17" fill="#15161c"/><circle cx="140" cy="80" r="17" fill="#15161c"/>
+            <circle cx="40" cy="80" r="6" fill="#9aa0ad"/><circle cx="140" cy="80" r="6" fill="#9aa0ad"/>
+            <rect x="170" y="44" width="10" height="12" rx="3" fill="#ffe36b"/><rect x="0" y="42" width="9" height="16" rx="3" fill="#ff2a2a"/>
+          </symbol>
+        </defs>
+      </svg>
+
+      <div id="bar"><div id="barFill"></div></div>
+
+      <!-- INTRO -->
+      <section id="intro" class="clip scene" data-start="0" data-duration="4" data-track-index="1">
+        <div class="bg" style="background:linear-gradient(#0b1030 0%,#2a2366 40%,#c2577a 72%,#ffb36b 100%)"></div>
+        <svg class="art" viewBox="0 0 1080 1240" style="top:680px">
+          <circle class="i-sun" cx="540" cy="760" r="170" fill="#ffd36b"/>
+          <circle class="i-sun" cx="540" cy="760" r="240" fill="#ffd36b" opacity=".18"/>
+          <g class="i-sky"><use href="#skyline" x="0" y="540" width="1080" height="700" fill="#141236"/></g>
+          <g class="i-win" opacity="0"><use href="#skyline" x="0" y="540" width="1080" height="700" fill="url(#win)" style="color:#ffd66b"/></g>
+        </svg>
+        <div class="txt">
+          <div class="kicker">SEHARI DI</div>
+          <h1 class="big"><span class="ln"><span>Kuala</span></span><span class="ln"><span class="hl">Lumpur</span></span></h1>
+          <div class="sub">Hidup di kota raya Malaysia</div>
+          <div class="flag"><b style="background:#1f4fbf"></b><b style="background:#e2231a"></b><b style="background:#fff"></b><b style="background:#ffcc00"></b></div>
+        </div>
+      </section>
+
+      <!-- SC1 TRAFFIC -->
+      <section id="sc1" class="clip scene" data-start="4" data-duration="5" data-track-index="1">
+        <div class="bg" style="background:linear-gradient(#5a6fd6 0%,#b48bd6 45%,#ffb36b 100%)"></div>
+        <svg class="art" viewBox="0 0 1080 1240">
+          <circle cx="800" cy="260" r="110" fill="#ffe08a"/>
+          <use href="#skyline" x="0" y="0" width="1080" height="650" fill="#7c6bb5" opacity=".75"/>
+          <rect x="0" y="620" width="1080" height="26" fill="#3a3f5c"/>
+          <rect x="120" y="646" width="30" height="260" fill="#3a3f5c"/><rect x="420" y="646" width="30" height="260" fill="#3a3f5c"/>
+          <rect x="720" y="646" width="30" height="260" fill="#3a3f5c"/><rect x="1000" y="646" width="30" height="260" fill="#3a3f5c"/>
+          <g class="s1-train">
+            <g><rect x="0" y="520" width="300" height="96" rx="24" fill="#f4f4f6"/><rect x="0" y="584" width="300" height="12" fill="#1f4fbf"/><rect x="0" y="598" width="300" height="6" fill="#e2231a"/>
+              <rect x="22" y="536" width="60" height="38" rx="8" fill="#2b3550"/><rect x="96" y="536" width="60" height="38" rx="8" fill="#2b3550"/><rect x="170" y="536" width="60" height="38" rx="8" fill="#2b3550"/><rect x="244" y="536" width="40" height="38" rx="8" fill="#2b3550"/></g>
+            <g transform="translate(310,0)"><rect x="0" y="520" width="300" height="96" rx="24" fill="#f4f4f6"/><rect x="0" y="584" width="300" height="12" fill="#1f4fbf"/><rect x="0" y="598" width="300" height="6" fill="#e2231a"/>
+              <rect x="22" y="536" width="60" height="38" rx="8" fill="#2b3550"/><rect x="96" y="536" width="60" height="38" rx="8" fill="#2b3550"/><rect x="170" y="536" width="60" height="38" rx="8" fill="#2b3550"/><rect x="244" y="536" width="40" height="38" rx="8" fill="#2b3550"/></g>
+            <g transform="translate(620,0)"><path d="M0 520 H250 Q310 530 320 600 V616 H0 Z" fill="#f4f4f6"/><rect x="0" y="584" width="318" height="12" fill="#1f4fbf"/><rect x="0" y="598" width="320" height="6" fill="#e2231a"/>
+              <rect x="22" y="536" width="60" height="38" rx="8" fill="#2b3550"/><rect x="96" y="536" width="60" height="38" rx="8" fill="#2b3550"/><path d="M170 536 H250 Q285 545 292 574 H170Z" fill="#2b3550"/></g>
+          </g>
+          <rect x="0" y="900" width="1080" height="340" fill="#2b2e3a"/>
+          <rect x="0" y="900" width="1080" height="10" fill="#e6e6e6"/>
+          <line x1="0" y1="1070" x2="1080" y2="1070" stroke="#f2f2f2" stroke-width="8" stroke-dasharray="46 34"/>
+          <g class="s1-l1">
+            <use href="#car" x="-160" y="945" width="180" height="100" fill="#e2231a"/><use href="#car" x="40" y="945" width="180" height="100" fill="#f2f2f2"/>
+            <use href="#car" x="240" y="945" width="180" height="100" fill="#ffcc00"/><use href="#car" x="440" y="945" width="180" height="100" fill="#3a8be8"/>
+            <use href="#car" x="640" y="945" width="180" height="100" fill="#2fae6b"/><use href="#car" x="840" y="945" width="180" height="100" fill="#ff7a2f"/>
+          </g>
+          <g class="s1-l2">
+            <use href="#car" x="-60" y="1110" width="180" height="100" fill="#8b5cf6"/><use href="#car" x="140" y="1110" width="180" height="100" fill="#f2f2f2"/>
+            <use href="#car" x="340" y="1110" width="180" height="100" fill="#e2231a"/><use href="#car" x="540" y="1110" width="180" height="100" fill="#14b8a6"/>
+            <use href="#car" x="740" y="1110" width="180" height="100" fill="#ffcc00"/><use href="#car" x="940" y="1110" width="180" height="100" fill="#3a8be8"/>
+          </g>
+          <g class="s1-horn" transform="translate(640,770)"><g class="pop" data-o="50 150"><path d="M0 0 H300 Q330 0 330 30 V80 Q330 110 300 110 H90 L50 150 L56 110 H30 Q0 110 0 80 Z" fill="#fff"/><text x="165" y="72" text-anchor="middle" class="bub" fill="#e2231a">PON! PON!</text></g></g>
+        </svg>
+        <div class="txt">
+          <div class="chip"><b>06:30</b>PAGI</div>
+          <h2 class="title"><span class="ln"><span>Jam</span></span><span class="ln"><span class="hl">Pagi</span></span></h2>
+          <div class="sub">Keluar awal pun, tetap sangkut.</div>
+        </div>
+      </section>
+
+      <!-- SC2 MAMAK -->
+      <section id="sc2" class="clip scene" data-start="9" data-duration="5" data-track-index="1">
+        <div class="bg" style="background:linear-gradient(#f29b4b,#d9662f)"></div>
+        <svg class="art" viewBox="0 0 1080 1240">
+          <g class="s2-sign"><rect x="140" y="0" width="800" height="110" rx="18" fill="#17703a"/><rect x="152" y="12" width="776" height="86" rx="12" fill="none" stroke="#ffcc00" stroke-width="4"/>
+            <text x="540" y="72" text-anchor="middle" class="t-lbl" fill="#fff">RESTORAN MAMAK · 24 JAM</text></g>
+          <g class="s2-bub" transform="translate(60,150)"><g class="pop" data-o="90 160"><path d="M0 0 H470 Q500 0 500 30 V90 Q500 120 470 120 H120 L80 160 L90 120 H30 Q0 120 0 90 Z" fill="#fff"/><text x="250" y="76" text-anchor="middle" class="bub" fill="#d9662f">TEH TARIK SATU!</text></g></g>
+          <rect class="s2-stream" x="672" y="300" width="18" height="420" rx="9" fill="#c8804a"/>
+          <g class="s2-mug"><g transform="translate(700,300) rotate(-38)"><rect x="-10" y="-150" width="120" height="150" rx="12" fill="#cfd8e2"/><rect x="-10" y="-150" width="120" height="22" rx="10" fill="#e9eef3"/>
+            <path d="M110 -120 q40 0 40 40 q0 40 -40 40" fill="none" stroke="#cfd8e2" stroke-width="16"/></g></g>
+          <g transform="translate(600,640)">
+            <clipPath id="glassClip"><path d="M0 0 L160 0 L145 250 L15 250Z"/></clipPath>
+            <g clip-path="url(#glassClip)"><rect class="s2-tea" x="0" y="0" width="160" height="250" fill="#c8804a"/><rect class="s2-foam" x="0" y="0" width="160" height="30" fill="#f2dcc0"/></g>
+            <path d="M0 0 L160 0 L145 250 L15 250Z" fill="rgba(255,255,255,.18)" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+          </g>
+          <rect x="0" y="900" width="1080" height="340" fill="#8a5a33"/><rect x="0" y="880" width="1080" height="34" fill="#b97b47"/>
+          <g transform="translate(260,1010)">
+            <ellipse rx="200" ry="70" fill="#fff"/><ellipse rx="150" ry="48" fill="#e7b465"/>
+            <ellipse rx="110" ry="34" fill="none" stroke="#c98b3e" stroke-width="6"/><ellipse rx="70" ry="22" fill="none" stroke="#c98b3e" stroke-width="6"/><ellipse rx="30" ry="10" fill="none" stroke="#c98b3e" stroke-width="6"/>
+            <ellipse cx="150" cy="-30" rx="55" ry="22" fill="#fff"/><ellipse cx="150" cy="-32" rx="44" ry="15" fill="#d98c2b"/>
+            <text y="120" text-anchor="middle" class="t-sm" fill="#fff">ROTI CANAI</text>
+          </g>
+          <g transform="translate(810,1010)">
+            <ellipse rx="200" ry="70" fill="#fff"/><ellipse rx="165" ry="56" fill="#2e8b3d"/>
+            <ellipse cx="-20" cy="-30" rx="80" ry="55" fill="#fffaf0"/><ellipse cx="80" cy="5" rx="52" ry="22" fill="#c8241b"/>
+            <ellipse cx="-105" cy="15" rx="36" ry="20" fill="#fff"/><circle cx="-105" cy="14" r="12" fill="#ffb400"/>
+            <ellipse cx="20" cy="32" rx="26" ry="10" fill="#9be37a"/><ellipse cx="60" cy="38" rx="26" ry="10" fill="#9be37a"/>
+            <ellipse cx="-40" cy="38" rx="9" ry="6" fill="#a8652e"/><ellipse cx="-22" cy="44" rx="9" ry="6" fill="#a8652e"/><ellipse cx="-56" cy="46" rx="9" ry="6" fill="#a8652e"/>
+            <text y="120" text-anchor="middle" class="t-sm" fill="#fff">NASI LEMAK</text>
+          </g>
+          <g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".8">
+            <path class="s2-steam" d="M230 930 q-20 -30 0 -60 q20 -30 0 -60"/><path class="s2-steam" d="M290 930 q-20 -30 0 -60 q20 -30 0 -60"/>
+            <path class="s2-steam" d="M790 920 q-20 -30 0 -60 q20 -30 0 -60"/><path class="s2-steam" d="M850 920 q-20 -30 0 -60 q20 -30 0 -60"/>
+          </g>
+        </svg>
+        <div class="txt">
+          <div class="chip"><b>07:45</b>SARAPAN</div>
+          <h2 class="title"><span class="ln"><span>Lepak</span></span><span class="ln"><span class="hl">Mamak</span></span></h2>
+          <div class="sub">Roti canai, nasi lemak, teh tarik.</div>
+        </div>
+      </section>
+
+      <!-- SC3 OFFICE -->
+      <section id="sc3" class="clip scene" data-start="14" data-duration="5" data-track-index="1">
+        <div class="bg" style="background:linear-gradient(#24406e,#1a2a4a)"></div>
+        <svg class="art" viewBox="0 0 1080 1240">
+          <rect x="90" y="0" width="900" height="540" rx="22" fill="#9fd0ff"/>
+          <svg x="90" y="0" width="900" height="540" viewBox="0 0 900 540"><use href="#skyline" x="-90" y="40" width="1080" height="560" fill="#6aa2d8"/></svg>
+          <rect x="90" y="0" width="900" height="540" rx="22" fill="none" stroke="#e8eef6" stroke-width="18"/>
+          <line x1="540" y1="0" x2="540" y2="540" stroke="#e8eef6" stroke-width="12"/>
+          <g class="s3-note" data-o="540 110"><rect x="230" y="60" width="620" height="100" rx="20" fill="#fff"/><rect x="258" y="88" width="62" height="44" rx="6" fill="#1f4fbf"/><path d="M258 92 L289 116 L320 92" fill="none" stroke="#fff" stroke-width="5"/>
+            <text x="345" y="123" class="t-sm" fill="#1a2a4a">Emel baru (27)</text></g>
+          <g class="s3-note" data-o="540 230"><rect x="230" y="180" width="620" height="100" rx="20" fill="#fff"/><circle cx="289" cy="230" r="26" fill="#ffcc00"/><path d="M289 214 V232 H302" fill="none" stroke="#1a2a4a" stroke-width="5"/>
+            <text x="345" y="243" class="t-sm" fill="#1a2a4a">Mesyuarat · 2:00 ptg</text></g>
+          <g class="s3-note" data-o="540 350"><rect x="230" y="300" width="620" height="100" rx="20" fill="#e2231a"/><text x="289" y="365" text-anchor="middle" class="t-lbl" fill="#fff">!</text>
+            <text x="345" y="363" class="t-sm" fill="#fff">DEADLINE HARI INI</text></g>
+          <g transform="translate(180,700)"><circle r="92" fill="#fff" stroke="#e2231a" stroke-width="12"/>
+            <g fill="#1a2a4a"><rect x="-3" y="-80" width="6" height="16"/><rect x="-3" y="64" width="6" height="16"/><rect x="64" y="-3" width="16" height="6"/><rect x="-80" y="-3" width="16" height="6"/></g>
+            <rect class="s3-hr" x="-5" y="-48" width="10" height="56" rx="5" fill="#1a2a4a"/><rect class="s3-mn" x="-3.5" y="-72" width="7" height="80" rx="3.5" fill="#e2231a"/><circle r="9" fill="#1a2a4a"/></g>
+          <rect x="0" y="930" width="1080" height="310" fill="#5b3e2e"/><rect x="0" y="910" width="1080" height="30" fill="#7a5640"/>
+          <g transform="translate(330,560)">
+            <rect x="0" y="0" width="420" height="290" rx="16" fill="#202434"/><rect x="16" y="16" width="388" height="250" rx="6" fill="#f5f7fb"/>
+            <rect class="s3-b" x="50" y="80" width="46" height="160" fill="#1f4fbf"/><rect class="s3-b" x="120" y="80" width="46" height="160" fill="#e2231a"/><rect class="s3-b" x="190" y="80" width="46" height="160" fill="#ffcc00"/>
+            <rect class="s3-b" x="260" y="80" width="46" height="160" fill="#1f4fbf"/><rect class="s3-b" x="330" y="80" width="46" height="160" fill="#2fae6b"/>
+            <path d="M-40 290 H460 L480 340 H-60 Z" fill="#c9ced9"/>
+          </g>
+          <g transform="translate(900,820)"><rect x="-50" y="0" width="100" height="110" rx="14" fill="#fff"/><path d="M50 25 q38 0 38 30 q0 30 -38 30" fill="none" stroke="#fff" stroke-width="12"/>
+            <text y="70" text-anchor="middle" class="t-sm" fill="#5b3e2e">x3</text>
+            <g fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".8"><path class="s3-steam" d="M-15 -10 q-14 -24 0 -48 q14 -24 0 -48"/><path class="s3-steam" d="M20 -10 q-14 -24 0 -48 q14 -24 0 -48"/></g></g>
+        </svg>
+        <div class="txt">
+          <div class="chip"><b>09:00</b>PEJABAT</div>
+          <h2 class="title"><span class="ln"><span>Kejar</span></span><span class="ln"><span class="hl">Deadline</span></span></h2>
+          <div class="sub">Emel, mesyuarat, kopi ketiga.</div>
+        </div>
+      </section>
+
+      <!-- SC4 RAIN -->
+      <section id="sc4" class="clip scene" data-start="19" data-duration="5" data-track-index="1">
+        <div class="bg" style="background:linear-gradient(#2b3344,#3c475e)"></div>
+        <svg class="art" viewBox="0 0 1080 1240">
+          <path class="s4-bolt" d="M820 -40 L760 120 L810 120 L740 300 L860 90 L805 90 L860 -40Z" fill="#fff6b0" opacity="0"/>
+          <use href="#skyline" x="0" y="80" width="1080" height="650" fill="#465170"/>
+          <rect x="0" y="720" width="1080" height="520" fill="#252b38"/>
+          <g fill="#6f7ea3" opacity=".35"><rect x="120" y="760" width="18" height="160"/><rect x="430" y="760" width="22" height="200"/><rect x="630" y="760" width="22" height="200"/><rect x="890" y="760" width="16" height="170"/></g>
+          <g class="s4-ripples" fill="none" stroke="#9fb1d8" stroke-width="5">
+            <ellipse class="s4-r" cx="230" cy="1010" rx="70" ry="16"/><ellipse class="s4-r" cx="860" cy="1060" rx="70" ry="16"/><ellipse class="s4-r" cx="560" cy="1130" rx="70" ry="16"/>
+          </g>
+          <g transform="translate(540,620)">
+            <g class="s4-person">
+              <rect x="-50" y="190" width="30" height="130" rx="12" fill="#1a1d29"/><rect x="5" y="190" width="30" height="130" rx="12" fill="#1a1d29"/>
+              <rect x="-62" y="60" width="110" height="160" rx="36" fill="#2f6fd6"/>
+              <circle cx="-6" cy="22" r="40" fill="#c98a5e"/><path d="M-46 14 Q-40 -26 -6 -22 Q30 -26 34 14 Q20 -4 -6 -4 Q-30 -4 -46 14Z" fill="#1a1d29"/>
+              <rect x="34" y="96" width="44" height="54" rx="10" fill="#ffcc00"/>
+            </g>
+            <g class="s4-umb">
+              <rect x="-4" y="-150" width="8" height="250" fill="#2a2a2a"/><path d="M4 100 q0 26 -22 26" fill="none" stroke="#2a2a2a" stroke-width="8"/>
+              <path d="M-230 -130 A230 190 0 0 1 230 -130 Q172 -162 115 -130 Q57 -162 0 -130 Q-57 -162 -115 -130 Q-172 -162 -230 -130Z" fill="#e2231a"/>
+              <path d="M0 -320 Q-60 -240 -115 -130 M0 -320 Q60 -240 115 -130" fill="none" stroke="#a5140e" stroke-width="5"/>
+              <rect x="-4" y="-340" width="8" height="24" fill="#2a2a2a"/>
+            </g>
+          </g>
+          <g class="s4-rain1" stroke="#c9d6f2" stroke-width="4" stroke-linecap="round" opacity=".7"></g>
+          <g class="s4-rain2" stroke="#e5ecfb" stroke-width="3" stroke-linecap="round" opacity=".45"></g>
+        </svg>
+        <div class="flash" id="s4flash"></div>
+        <div class="txt">
+          <div class="chip"><b>17:00</b>BALIK KERJA</div>
+          <h2 class="title"><span class="ln"><span>Hujan</span></span><span class="ln"><span class="hl">Pukul 5</span></span></h2>
+          <div class="sub">Tepat masa. Setiap. Hari.</div>
+        </div>
+      </section>
+
+      <!-- SC5 NIGHT MARKET -->
+      <section id="sc5" class="clip scene" data-start="24" data-duration="5" data-track-index="1">
+        <div class="bg" style="background:linear-gradient(#120b2e,#2b1a55)"></div>
+        <svg class="art" viewBox="0 0 1080 1240">
+          <use href="#skyline" x="0" y="-60" width="1080" height="650" fill="#22184a"/>
+          <use href="#skyline" x="0" y="-60" width="1080" height="650" fill="url(#win)" style="color:#ffd66b" opacity=".35"/>
+          <path d="M0 80 Q540 440 1080 80" fill="none" stroke="#5c4c86" stroke-width="5"/>
+          <g class="s5-lan">
+            <g transform="translate(108,112)"><g class="lan"><line y2="34" stroke="#5c4c86" stroke-width="4"/><circle cy="74" r="56" fill="#ff5a3c" opacity=".25"/><ellipse cy="74" rx="30" ry="38" fill="#e2231a"/><rect x="-14" y="30" width="28" height="8" fill="#ffcc00"/><rect x="-14" y="110" width="28" height="8" fill="#ffcc00"/></g></g>
+            <g transform="translate(281,149)"><g class="lan"><line y2="34" stroke="#5c4c86" stroke-width="4"/><circle cy="74" r="56" fill="#ff5a3c" opacity=".25"/><ellipse cy="74" rx="30" ry="38" fill="#e2231a"/><rect x="-14" y="30" width="28" height="8" fill="#ffcc00"/><rect x="-14" y="110" width="28" height="8" fill="#ffcc00"/></g></g>
+            <g transform="translate(454,168)"><g class="lan"><line y2="34" stroke="#5c4c86" stroke-width="4"/><circle cy="74" r="56" fill="#ff5a3c" opacity=".25"/><ellipse cy="74" rx="30" ry="38" fill="#e2231a"/><rect x="-14" y="30" width="28" height="8" fill="#ffcc00"/><rect x="-14" y="110" width="28" height="8" fill="#ffcc00"/></g></g>
+            <g transform="translate(626,168)"><g class="lan"><line y2="34" stroke="#5c4c86" stroke-width="4"/><circle cy="74" r="56" fill="#ff5a3c" opacity=".25"/><ellipse cy="74" rx="30" ry="38" fill="#e2231a"/><rect x="-14" y="30" width="28" height="8" fill="#ffcc00"/><rect x="-14" y="110" width="28" height="8" fill="#ffcc00"/></g></g>
+            <g transform="translate(799,149)"><g class="lan"><line y2="34" stroke="#5c4c86" stroke-width="4"/><circle cy="74" r="56" fill="#ff5a3c" opacity=".25"/><ellipse cy="74" rx="30" ry="38" fill="#e2231a"/><rect x="-14" y="30" width="28" height="8" fill="#ffcc00"/><rect x="-14" y="110" width="28" height="8" fill="#ffcc00"/></g></g>
+            <g transform="translate(972,112)"><g class="lan"><line y2="34" stroke="#5c4c86" stroke-width="4"/><circle cy="74" r="56" fill="#ff5a3c" opacity=".25"/><ellipse cy="74" rx="30" ry="38" fill="#e2231a"/><rect x="-14" y="30" width="28" height="8" fill="#ffcc00"/><rect x="-14" y="110" width="28" height="8" fill="#ffcc00"/></g></g>
+          </g>
+          <defs>
+            <pattern id="strR" width="80" height="10" patternUnits="userSpaceOnUse"><rect width="40" height="10" fill="#e2231a"/><rect x="40" width="40" height="10" fill="#fff"/></pattern>
+            <pattern id="strB" width="80" height="10" patternUnits="userSpaceOnUse"><rect width="40" height="10" fill="#1f4fbf"/><rect x="40" width="40" height="10" fill="#fff"/></pattern>
+            <pattern id="strY" width="80" height="10" patternUnits="userSpaceOnUse"><rect width="40" height="10" fill="#ffcc00"/><rect x="40" width="40" height="10" fill="#fff"/></pattern>
+          </defs>
+          <g class="s5-stall">
+            <rect x="50" y="430" width="300" height="70" rx="12" fill="#ffcc00"/><text x="200" y="481" text-anchor="middle" class="t-lbl" fill="#2b1a55">SATAY</text>
+            <rect x="60" y="500" width="12" height="260" fill="#3b2a1a"/><rect x="328" y="500" width="12" height="260" fill="#3b2a1a"/>
+            <path d="M40 520 H360 L380 600 Q360 630 340 600 Q320 630 300 600 Q280 630 260 600 Q240 630 220 600 Q200 630 180 600 Q160 630 140 600 Q120 630 100 600 Q80 630 60 600 Q40 630 20 600 Z" fill="url(#strR)"/>
+            <rect x="30" y="760" width="340" height="150" rx="8" fill="#6b3f22"/>
+            <rect x="70" y="720" width="260" height="40" rx="6" fill="#333"/><rect class="s5-ember" x="80" y="728" width="240" height="18" rx="6" fill="#ff7a1a"/>
+            <g stroke="#d7b27a" stroke-width="5"><line x1="100" y1="690" x2="100" y2="740"/><line x1="150" y1="690" x2="150" y2="740"/><line x1="200" y1="690" x2="200" y2="740"/><line x1="250" y1="690" x2="250" y2="740"/><line x1="300" y1="690" x2="300" y2="740"/></g>
+            <g fill="#8a3b1c"><rect x="88" y="690" width="24" height="34" rx="8"/><rect x="138" y="690" width="24" height="34" rx="8"/><rect x="188" y="690" width="24" height="34" rx="8"/><rect x="238" y="690" width="24" height="34" rx="8"/><rect x="288" y="690" width="24" height="34" rx="8"/></g>
+          </g>
+          <g class="s5-stall">
+            <rect x="390" y="430" width="300" height="70" rx="12" fill="#fff"/><text x="540" y="481" text-anchor="middle" class="t-lbl" fill="#1f4fbf">CENDOL</text>
+            <rect x="400" y="500" width="12" height="260" fill="#3b2a1a"/><rect x="668" y="500" width="12" height="260" fill="#3b2a1a"/>
+            <path d="M380 520 H700 L720 600 Q700 630 680 600 Q660 630 640 600 Q620 630 600 600 Q580 630 560 600 Q540 630 520 600 Q500 630 480 600 Q460 630 440 600 Q420 630 400 600 Q380 630 360 600 Z" fill="url(#strB)"/>
+            <rect x="370" y="760" width="340" height="150" rx="8" fill="#6b3f22"/>
+            <path d="M470 700 H610 L590 760 H490 Z" fill="#fff"/><ellipse cx="540" cy="700" rx="70" ry="16" fill="#f4e7c8"/>
+            <g fill="#3fbf5a"><rect x="500" y="690" width="22" height="8" rx="4"/><rect x="535" y="696" width="22" height="8" rx="4"/><rect x="560" y="688" width="22" height="8" rx="4"/></g><ellipse cx="540" cy="702" rx="26" ry="6" fill="#7a4a24"/>
+          </g>
+          <g class="s5-stall">
+            <rect x="730" y="430" width="300" height="70" rx="12" fill="#e2231a"/><text x="880" y="481" text-anchor="middle" class="t-sm" fill="#fff">APAM BALIK</text>
+            <rect x="740" y="500" width="12" height="260" fill="#3b2a1a"/><rect x="1008" y="500" width="12" height="260" fill="#3b2a1a"/>
+            <path d="M720 520 H1040 L1060 600 Q1040 630 1020 600 Q1000 630 980 600 Q960 630 940 600 Q920 630 900 600 Q880 630 860 600 Q840 630 820 600 Q800 630 780 600 Q760 630 740 600 Q720 630 700 600 Z" fill="url(#strY)"/>
+            <rect x="710" y="760" width="340" height="150" rx="8" fill="#6b3f22"/>
+            <path d="M800 760 A80 80 0 0 1 960 760 Z" fill="#e6a43a"/><path d="M820 760 A60 60 0 0 1 940 760" fill="none" stroke="#c47e1e" stroke-width="6"/>
+          </g>
+          <g class="s5-smoke" fill="#d9d4e8"></g>
+          <rect x="0" y="910" width="1080" height="330" fill="#1a1236"/>
+          <g class="s5-crowd1" fill="#0c0820">
+            <circle cx="120" cy="980" r="42"/><rect x="62" y="1020" width="116" height="240" rx="50"/>
+            <circle cx="420" cy="1000" r="38"/><rect x="368" y="1036" width="104" height="220" rx="46"/>
+          </g>
+          <g class="s5-crowd2" fill="#0c0820">
+            <circle cx="700" cy="990" r="40"/><rect x="645" y="1028" width="110" height="230" rx="48"/>
+            <circle cx="960" cy="1005" r="36"/><rect x="910" y="1040" width="100" height="210" rx="44"/>
+          </g>
+        </svg>
+        <div class="txt">
+          <div class="chip"><b>20:00</b>MALAM</div>
+          <h2 class="title"><span class="ln"><span>Pasar</span></span><span class="ln"><span class="hl">Malam</span></span></h2>
+          <div class="sub">Kota yang tak pernah tidur.</div>
+        </div>
+      </section>
+
+      <!-- SC6 CULTURE -->
+      <section id="sc6" class="clip scene" data-start="29" data-duration="5" data-track-index="1">
+        <div class="bg" style="background:linear-gradient(#1f8f8a,#13615e)"></div>
+        <svg class="art" viewBox="0 0 1080 1240">
+          <g class="s6-b">
+            <rect x="60" y="430" width="26" height="470" fill="#f4efe2"/><path d="M52 440 Q73 380 94 440Z" fill="#e9b53b"/>
+            <rect x="354" y="430" width="26" height="470" fill="#f4efe2"/><path d="M346 440 Q367 380 388 440Z" fill="#e9b53b"/>
+            <rect x="100" y="600" width="240" height="300" fill="#f4efe2"/>
+            <path d="M120 605 Q120 440 220 400 Q320 440 320 605Z" fill="#e9b53b"/><rect x="217" y="350" width="6" height="52" fill="#e9b53b"/>
+            <path d="M214 350 a10 10 0 1 0 12 -10 a8 8 0 1 1 -12 10Z" fill="#e9b53b"/>
+            <g fill="#2e7d6b"><path d="M140 900 V770 Q140 730 170 730 Q200 730 200 770 V900Z"/><path d="M240 900 V770 Q240 730 270 730 Q300 730 300 770 V900Z"/></g>
+          </g>
+          <g class="s6-b">
+            <rect x="430" y="690" width="220" height="210" fill="#c8241b"/><rect x="505" y="780" width="70" height="120" rx="6" fill="#7a120c"/>
+            <path d="M395 700 Q410 668 450 660 H630 Q670 668 685 700 Q640 686 540 686 Q440 686 395 700Z" fill="#1f6b4a"/>
+            <rect x="465" y="560" width="150" height="110" fill="#c8241b"/>
+            <path d="M425 570 Q440 540 480 532 H600 Q640 540 655 570 Q610 556 540 556 Q470 556 425 570Z" fill="#1f6b4a"/>
+            <path d="M490 530 Q540 470 590 530Z" fill="#ffcc00"/>
+            <ellipse cx="455" cy="740" rx="16" ry="20" fill="#ffcc00"/><ellipse cx="625" cy="740" rx="16" ry="20" fill="#ffcc00"/>
+          </g>
+          <g class="s6-b">
+            <path d="M710 900 L730 820 H1010 L1030 900Z" fill="#f28c28"/>
+            <path d="M730 820 L750 750 H990 L1010 820Z" fill="#e94f8a"/>
+            <path d="M750 750 L770 680 H970 L990 750Z" fill="#3fa0d9"/>
+            <path d="M770 680 L790 610 H950 L970 680Z" fill="#f4c430"/>
+            <path d="M790 610 L810 540 H930 L950 610Z" fill="#5cb85c"/>
+            <path d="M810 540 Q870 470 930 540Z" fill="#e2231a"/>
+            <g fill="#ffcc00"><circle cx="840" cy="500" r="10"/><circle cx="870" cy="480" r="12"/><circle cx="900" cy="500" r="10"/></g>
+            <path d="M840 900 V850 Q840 820 870 820 Q900 820 900 850 V900Z" fill="#7a3d12"/>
+          </g>
+          <rect x="0" y="900" width="1080" height="340" fill="#0f4a47"/>
+          <g transform="translate(60,170)" class="s6-q"><g class="pop" data-o="150 150"><path d="M0 0 H300 Q320 0 320 20 V90 Q320 110 300 110 H170 L150 150 L130 110 H20 Q0 110 0 90 V20 Q0 0 20 0Z" fill="#fff"/><text x="160" y="70" text-anchor="middle" class="bub" fill="#13615e">Selamat!</text></g></g>
+          <g transform="translate(395,290)" class="s6-q"><g class="pop" data-o="145 150"><path d="M0 0 H270 Q290 0 290 20 V90 Q290 110 270 110 H165 L145 150 L125 110 H20 Q0 110 0 90 V20 Q0 0 20 0Z" fill="#ffcc00"/><text x="145" y="70" text-anchor="middle" class="bub" fill="#7a120c">Ni hao!</text></g></g>
+          <g transform="translate(700,190)" class="s6-q"><g class="pop" data-o="175 150"><path d="M0 0 H330 Q350 0 350 20 V90 Q350 110 330 110 H195 L175 150 L155 110 H20 Q0 110 0 90 V20 Q0 0 20 0Z" fill="#fff"/><text x="175" y="70" text-anchor="middle" class="bub" fill="#e94f8a">Vanakkam!</text></g></g>
+          <g transform="translate(540,1000)" class="s6-q"><g class="pop" data-o="0 110"><rect x="-300" y="-20" width="600" height="130" rx="65" fill="#e2231a"/><text y="66" text-anchor="middle" class="t-lbl" style="font-size:52px" fill="#fff">"Dah makan?"</text></g></g>
+        </svg>
+        <div class="txt">
+          <div class="chip"><b>SETIAP HARI</b>KITA</div>
+          <h2 class="title"><span class="ln"><span>Satu Kota,</span></span><span class="ln"><span class="hl">Ramai Budaya</span></span></h2>
+          <div class="sub">Melayu, Cina, India — semua orang KL.</div>
+        </div>
+      </section>
+
+      <!-- OUTRO -->
+      <section id="outro" class="clip scene" data-start="34" data-duration="5" data-track-index="1">
+        <div class="bg" style="background:linear-gradient(#050818 0%,#0e1a44 60%,#2a2366 100%)"></div>
+        <svg class="art" viewBox="0 0 1080 1240">
+          <g class="o-fw"></g>
+          <use href="#skyline" x="0" y="540" width="1080" height="700" fill="#0a0f2a"/>
+          <use class="o-win" href="#skyline" x="0" y="540" width="1080" height="700" fill="url(#win)" style="color:#ffd66b"/>
+          <g class="o-glow" fill="none" stroke="#cfe3ff" stroke-width="3" opacity="0">
+            <svg x="0" y="540" width="1080" height="700" viewBox="0 0 1080 700">
+              <path d="M395 700 V300 H405 V250 H415 V205 H425 V165 H433 V130 L440 30 L447 130 H455 V165 H465 V205 H475 V250 H485 V300 V700"/>
+              <path d="M595 700 V300 H605 V250 H615 V205 H625 V165 H633 V130 L640 30 L647 130 H655 V165 H665 V205 H675 V250 H685 V300 V700"/>
+            </svg>
+          </g>
+        </svg>
+        <div class="txt">
+          <div class="kicker">KUALA LUMPUR</div>
+          <h1 class="big" style="font-size:96px"><span class="ln"><span>Sesak.</span></span><span class="ln"><span>Panas.</span></span><span class="ln"><span>Mahal.</span></span></h1>
+          <div class="big o-hl" style="font-size:96px;margin-top:18px"><span class="ln"><span class="hl">Tapi inilah</span></span><span class="ln"><span class="hl">rumah kita.</span></span></div>
+          <div class="flag"><b style="background:#1f4fbf"></b><b style="background:#e2231a"></b><b style="background:#fff"></b><b style="background:#ffcc00"></b></div>
+        </div>
+      </section>
+
+      <div class="wipe" style="background:#1f4fbf"></div>
+      <div class="wipe" style="background:#e2231a"></div>
+      <div class="wipe" style="background:#ffcc00"></div>
+
+      <audio id="music" src="assets/sfx/music.wav" data-start="0" data-duration="39" data-volume="0.5" data-fade-out="2" data-track-index="5"></audio>
+      <audio id="fx0" src="assets/sfx/boom.wav" data-start="0.1" data-duration="0.6" data-volume="0.6" data-track-index="6"></audio>
+      <audio id="fx1" src="assets/sfx/whoosh.wav" data-start="3.7" data-duration="0.45" data-volume="0.45" data-track-index="7"></audio>
+      <audio id="fx2" src="assets/sfx/horn.wav" data-start="6.6" data-duration="0.55" data-volume="0.35" data-track-index="8"></audio>
+      <audio id="fx3" src="assets/sfx/whoosh.wav" data-start="8.7" data-duration="0.45" data-volume="0.45" data-track-index="6"></audio>
+      <audio id="fx4" src="assets/sfx/pop.wav" data-start="9.9" data-duration="0.3" data-volume="0.5" data-track-index="7"></audio>
+      <audio id="fx5" src="assets/sfx/whoosh.wav" data-start="13.7" data-duration="0.45" data-volume="0.45" data-track-index="8"></audio>
+      <audio id="fx6" src="assets/sfx/click.wav" data-start="14.9" data-duration="0.05" data-volume="0.4" data-track-index="6"></audio>
+      <audio id="fx7" src="assets/sfx/click.wav" data-start="15.25" data-duration="0.05" data-volume="0.4" data-track-index="7"></audio>
+      <audio id="fx8" src="assets/sfx/click.wav" data-start="15.6" data-duration="0.05" data-volume="0.4" data-track-index="8"></audio>
+      <audio id="fx9" src="assets/sfx/whoosh.wav" data-start="18.7" data-duration="0.45" data-volume="0.45" data-track-index="6"></audio>
+      <audio id="fx10" src="assets/sfx/rain.wav" data-start="19" data-duration="5.2" data-volume="0.4" data-track-index="9"></audio>
+      <audio id="fx11" src="assets/sfx/boom.wav" data-start="20.2" data-duration="0.6" data-volume="0.7" data-track-index="7"></audio>
+      <audio id="fx12" src="assets/sfx/whoosh.wav" data-start="23.7" data-duration="0.45" data-volume="0.45" data-track-index="8"></audio>
+      <audio id="fx13" src="assets/sfx/whoosh.wav" data-start="28.7" data-duration="0.45" data-volume="0.45" data-track-index="6"></audio>
+      <audio id="fx14" src="assets/sfx/pop.wav" data-start="30.0" data-duration="0.3" data-volume="0.5" data-track-index="7"></audio>
+      <audio id="fx15" src="assets/sfx/pop.wav" data-start="30.4" data-duration="0.3" data-volume="0.5" data-track-index="8"></audio>
+      <audio id="fx16" src="assets/sfx/pop.wav" data-start="30.8" data-duration="0.3" data-volume="0.5" data-track-index="6"></audio>
+      <audio id="fx17" src="assets/sfx/ding.wav" data-start="31.6" data-duration="0.8" data-volume="0.5" data-track-index="7"></audio>
+      <audio id="fx18" src="assets/sfx/whoosh.wav" data-start="33.7" data-duration="0.45" data-volume="0.45" data-track-index="8"></audio>
+      <audio id="fx19" src="assets/sfx/ding.wav" data-start="36.0" data-duration="0.8" data-volume="0.55" data-track-index="6"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const NS = "http://www.w3.org/2000/svg";
+      const mk = (parent, tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+
+      // deterministic rain: one 1240-high tile repeated twice
+      const rainTile = (sel, n, seed, len) => { const g = document.querySelector(sel);
+        for (let rep = 0; rep < 2; rep++) for (let i = 0; i < n; i++) {
+          const x = (i * 137 + seed * 53) % 1120 - 20, y = ((i * 263 + seed * 97) % 1240) - rep * 1240;
+          mk(g, "line", { x1: x, y1: y, x2: x - 14, y2: y + len + (i * 7) % 30 });
+        } };
+      rainTile(".s4-rain1", 70, 1, 60); rainTile(".s4-rain2", 60, 2, 40);
+      // smoke puffs
+      const smoke = document.querySelector(".s5-smoke");
+      for (let i = 0; i < 8; i++) mk(smoke, "circle", { class: "puff", cx: 110 + (i * 37) % 200, cy: 690, r: 26 + (i % 3) * 8, opacity: 0 });
+      // fireworks
+      const fw = document.querySelector(".o-fw"), FW = [[250, 300, "#ffcc00"], [800, 220, "#e2231a"], [560, 380, "#7ab8ff"], [900, 420, "#ffcc00"], [170, 470, "#e2231a"]];
+      FW.forEach(([cx, cy, c], k) => { const g = mk(mk(fw, "g", { transform: `translate(${cx},${cy})` }), "g", { class: "burst b" + k });
+        for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2;
+          mk(g, "line", { x1: Math.cos(a) * 20, y1: Math.sin(a) * 20, x2: Math.cos(a) * 110, y2: Math.sin(a) * 110, stroke: c, "stroke-width": 7, "stroke-linecap": "round" }); }
+        mk(g, "circle", { r: 14, fill: c }); });
+
+      gsap.set(".wipe", { xPercent: -101 });
+      // progress bar
+      tl.fromTo("#barFill", { scaleX: 0 }, { scaleX: 1, duration: 39, ease: "none" }, 0);
+
+      // shared scene entrance
+      const enter = (id, s) => {
+        tl.fromTo(`#${id} .chip`, { x: -100, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "expo.out" }, s + 0.25);
+        tl.fromTo(`#${id} .title .ln > span`, { yPercent: 110 }, { yPercent: 0, duration: 0.55, stagger: 0.12, ease: "power4.out" }, s + 0.35);
+        tl.fromTo(`#${id} .sub`, { y: 30, opacity: 0 }, { y: 0, opacity: 0.92, duration: 0.45, ease: "power3.out" }, s + 0.75);
+        tl.fromTo(`#${id} .art`, { scale: 1.0 }, { scale: 1.05, duration: 5, ease: "none", transformOrigin: "50% 40%" }, s);
+      };
+      const popIn = (sel, t, st) => document.querySelectorAll(sel).forEach((el, i) =>
+        tl.fromTo(el, { scale: 0, opacity: 0, svgOrigin: el.dataset.o }, { scale: 1, opacity: 1, svgOrigin: el.dataset.o, duration: 0.45, ease: "back.out(2.2)" }, t + i * (st || 0)));
+
+      // INTRO
+      tl.fromTo(".i-sun", { y: 260 }, { y: 0, duration: 3.4, ease: "power2.out" }, 0);
+      tl.fromTo("#intro .bg", { filter: "brightness(.55)" }, { filter: "brightness(1)", duration: 3.4, ease: "power1.out" }, 0);
+      tl.fromTo(".i-sky", { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: "power3.out" }, 0.1);
+      tl.to(".i-win", { opacity: 0.55, duration: 0.4 }, 0.6); tl.to(".i-win", { opacity: 0, duration: 1.4 }, 2.0);
+      tl.fromTo("#intro .kicker", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4 }, 0.3);
+      tl.fromTo("#intro .big .ln > span", { yPercent: 110 }, { yPercent: 0, duration: 0.6, stagger: 0.14, ease: "power4.out" }, 0.4);
+      tl.fromTo("#intro .sub", { opacity: 0 }, { opacity: 0.92, duration: 0.4 }, 1.0);
+      tl.fromTo("#intro .flag b", { scaleX: 0, transformOrigin: "0 50%" }, { scaleX: 1, duration: 0.35, stagger: 0.08 }, 1.2);
+
+      // SC1 traffic (4-9)
+      enter("sc1", 4);
+      tl.fromTo(".s1-train", { x: -1000 }, { x: 1150, duration: 4.2, ease: "none" }, 4.3);
+      tl.fromTo(".s1-l1", { x: 0 }, { x: 40, duration: 0.8, ease: "power1.inOut", repeat: 5, yoyo: false }, 4.2);
+      tl.fromTo(".s1-l2", { x: 0 }, { x: 70, duration: 4.6, ease: "steps(6)" }, 4.2);
+      tl.fromTo(".s1-l1", { y: 0 }, { y: -3, duration: 0.12, repeat: 35, yoyo: true, ease: "sine.inOut" }, 4.2);
+      popIn(".s1-horn .pop", 6.6);
+      tl.to(".s1-horn .pop", { scale: 1.12, svgOrigin: "50 150", duration: 0.12, yoyo: true, repeat: 3 }, 7.05);
+
+      // SC2 mamak (9-14)
+      enter("sc2", 9);
+      tl.fromTo(".s2-sign", { y: -60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "back.out(1.8)" }, 9.2);
+      popIn(".s2-bub .pop", 9.9);
+      tl.fromTo(".s2-mug", { y: 260 }, { y: 0, duration: 0.9, ease: "power2.inOut", yoyo: true, repeat: 3 }, 10.2);
+      tl.fromTo(".s2-stream", { scaleY: 0.35, transformOrigin: "50% 100%" }, { scaleY: 1, duration: 0.9, ease: "power2.inOut", yoyo: true, repeat: 3 }, 10.2);
+      tl.fromTo(".s2-stream", { opacity: 0 }, { opacity: 1, duration: 0.15 }, 10.15);
+      tl.fromTo(".s2-tea", { y: 230 }, { y: 60, duration: 3.4, ease: "power1.out" }, 10.3);
+      tl.fromTo(".s2-foam", { y: 230 }, { y: 32, duration: 3.4, ease: "power1.out" }, 10.3);
+      tl.fromTo(".s2-steam", { y: 20, opacity: 0 }, { y: -30, opacity: 0.8, duration: 1.1, stagger: 0.25, repeat: 2, ease: "sine.out" }, 9.6);
+
+      // SC3 office (14-19)
+      enter("sc3", 14);
+      popIn(".s3-note", 14.9, 0.35);
+      tl.fromTo(".s3-hr", { rotation: 270, svgOrigin: "0 0" }, { rotation: 510, svgOrigin: "0 0", duration: 4.4, ease: "power1.inOut" }, 14.3);
+      tl.fromTo(".s3-mn", { rotation: 0, svgOrigin: "0 0" }, { rotation: 2880, svgOrigin: "0 0", duration: 4.4, ease: "power1.inOut" }, 14.3);
+      tl.fromTo(".s3-b", { scaleY: 0.1, transformOrigin: "50% 100%" }, { scaleY: (i) => [0.45, 0.8, 0.6, 1, 0.75][i], duration: 0.6, stagger: 0.12, ease: "back.out(1.6)" }, 15.0);
+      tl.fromTo(".s3-steam", { y: 10, opacity: 0 }, { y: -20, opacity: 0.8, duration: 1, stagger: 0.3, repeat: 3, ease: "sine.out" }, 14.4);
+      tl.to(".s3-note", { x: (i) => [-6, 6, -8][i], duration: 0.06, repeat: 9, yoyo: true }, 17.2);
+
+      // SC4 rain (19-24)
+      enter("sc4", 19);
+      tl.fromTo(".s4-rain1", { y: 0 }, { y: 1240, duration: 0.55, repeat: 9, ease: "none" }, 19);
+      tl.fromTo(".s4-rain2", { y: 0 }, { y: 1240, duration: 0.8, repeat: 6, ease: "none" }, 19);
+      tl.fromTo(".s4-r", { scale: 0.2, opacity: 1, transformOrigin: "50% 50%" }, { scale: 1.4, opacity: 0, duration: 0.7, stagger: 0.23, repeat: 6, ease: "power1.out" }, 19.1);
+      gsap.set(".s4-umb", { svgOrigin: "0 100" });
+      tl.fromTo(".s4-umb", { y: -500, rotation: -25 }, { y: 0, rotation: 0, duration: 0.6, ease: "back.out(1.4)" }, 19.5);
+      tl.to(".s4-umb", { rotation: 4, duration: 0.5, yoyo: true, repeat: 5, ease: "sine.inOut" }, 20.1);
+      tl.fromTo(".s4-person", { y: 0 }, { y: -6, duration: 0.25, yoyo: true, repeat: 15, ease: "sine.inOut" }, 19.2);
+      tl.fromTo("#s4flash", { opacity: 0 }, { keyframes: [{ opacity: 0.85, duration: 0.05 }, { opacity: 0.1, duration: 0.08 }, { opacity: 0.6, duration: 0.05 }, { opacity: 0, duration: 0.35 }] }, 20.15);
+      tl.fromTo(".s4-bolt", { opacity: 0 }, { keyframes: [{ opacity: 1, duration: 0.05 }, { opacity: 0.2, duration: 0.08 }, { opacity: 1, duration: 0.05 }, { opacity: 0, duration: 0.3 }] }, 20.15);
+      tl.fromTo("#sc4 .art", { x: 0 }, { x: 12, duration: 0.05, yoyo: true, repeat: 7 }, 20.2);
+
+      // SC5 night market (24-29)
+      enter("sc5", 24);
+      tl.fromTo(".s5-lan .lan", { scale: 0, opacity: 0, svgOrigin: "0 0" }, { scale: 1, opacity: 1, svgOrigin: "0 0", duration: 0.4, stagger: 0.08, ease: "back.out(2)" }, 24.2);
+      tl.fromTo(".s5-lan .lan", { rotation: -8 }, { rotation: 8, svgOrigin: "0 0", duration: 0.9, yoyo: true, repeat: 4, ease: "sine.inOut", stagger: 0.1 }, 24.7);
+      tl.fromTo(".s5-stall", { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, stagger: 0.15, ease: "back.out(1.5)" }, 24.4);
+      tl.fromTo(".s5-ember", { opacity: 0.6 }, { opacity: 1, duration: 0.2, yoyo: true, repeat: 19 }, 24.5);
+      tl.fromTo(".puff", { y: 0, scale: 0.6, opacity: 0, transformOrigin: "50% 50%" }, { keyframes: [{ opacity: 0.7, y: -60, scale: 1, duration: 0.5 }, { opacity: 0, y: -300, scale: 2.2, duration: 1.3 }], stagger: { each: 0.25, repeat: 1 } }, 25.0);
+      tl.fromTo(".s5-crowd1", { x: -80 }, { x: 60, duration: 5, ease: "none" }, 24);
+      tl.fromTo(".s5-crowd2", { x: 60 }, { x: -60, duration: 5, ease: "none" }, 24);
+      tl.fromTo(".s5-crowd1, .s5-crowd2", { y: 0 }, { y: -8, duration: 0.3, yoyo: true, repeat: 15, ease: "sine.inOut" }, 24);
+
+      // SC6 culture (29-34)
+      enter("sc6", 29);
+      tl.fromTo(".s6-b", { y: 200, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, stagger: 0.18, ease: "back.out(1.4)" }, 29.3);
+      popIn(".s6-q .pop", 29.95, 0.4);
+      tl.to(".s6-q:nth-of-type(-n+3) .pop", { y: -10, duration: 0.6, yoyo: true, repeat: 3, ease: "sine.inOut" }, 31.4);
+
+      // OUTRO (34-39)
+      tl.fromTo("#outro .art", { y: 140 }, { y: 0, duration: 1.2, ease: "power3.out" }, 34);
+      tl.fromTo(".o-win", { opacity: 0 }, { opacity: 0.9, duration: 0.8 }, 34.4);
+      tl.to(".o-win", { opacity: 0.55, duration: 0.25, yoyo: true, repeat: 9, ease: "sine.inOut" }, 35.2);
+      tl.fromTo(".o-glow", { opacity: 0 }, { opacity: 1, duration: 0.6 }, 35.0);
+      FW.forEach((f, k) => { const t = 35.4 + k * 0.55;
+        tl.fromTo(`.b${k}`, { scale: 0, opacity: 1, svgOrigin: "0 0" }, { scale: 1, svgOrigin: "0 0", duration: 0.7, ease: "expo.out" }, t);
+        tl.to(`.b${k}`, { opacity: 0, duration: 0.6 }, t + 0.6); });
+      tl.fromTo("#outro .kicker", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4 }, 34.3);
+      tl.fromTo("#outro .big .ln > span", { yPercent: 110 }, { yPercent: 0, duration: 0.5, stagger: 0.32, ease: "power4.out" }, 34.5);
+      tl.fromTo("#outro .o-hl", { scale: 1.15, transformOrigin: "0 50%" }, { scale: 1, duration: 0.5, ease: "power3.out" }, 35.9);
+      tl.fromTo("#outro .flag b", { scaleX: 0, transformOrigin: "0 50%" }, { scaleX: 1, duration: 0.35, stagger: 0.08 }, 36.6);
+
+      // wipes at each cut
+      [4, 9, 14, 19, 24, 29, 34].forEach((c) =>
+        tl.fromTo(".wipe", { xPercent: -101 }, { xPercent: 101, duration: 0.6, stagger: 0.06, ease: "power3.inOut", immediateRender: false }, c - 0.34));
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
