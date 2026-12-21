@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<title>SNOVAX APPAREL — Keynote Explainer</title>
+<script src="assets/js/gsap.min.js"></script>
+<script type="importmap">{ "imports": { "three": "./assets/js/three.module.min.js" } }</script>
+<style>
+  @font-face { font-family: Inter; font-weight: 400; src: url(assets/fonts/inter-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family: Inter; font-weight: 500; src: url(assets/fonts/inter-latin-500-normal.woff2) format("woff2"); }
+  @font-face { font-family: Inter; font-weight: 600; src: url(assets/fonts/inter-latin-600-normal.woff2) format("woff2"); }
+  @font-face { font-family: Inter; font-weight: 700; src: url(assets/fonts/inter-latin-700-normal.woff2) format("woff2"); }
+  @font-face { font-family: Inter; font-weight: 800; src: url(assets/fonts/inter-latin-800-normal.woff2) format("woff2"); }
+  @font-face { font-family: Inter; font-weight: 900; src: url(assets/fonts/inter-latin-900-normal.woff2) format("woff2"); }
+  :root { --c:#00b8f0; --m:#ff2e88; --y:#ffd400; --gray:#86868b; --grad: linear-gradient(95deg, #39d0ff 0%, #8f7bff 38%, #ff2e88 68%, #ffb800 100%); }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { width:1080px; height:1920px; overflow:hidden; background:#000; }
+  body { font-family: Inter, -apple-system, "SF Pro Display", sans-serif; color:#f5f5f7; -webkit-font-smoothing: antialiased; }
+  #stage { position:relative; width:1080px; height:1920px; overflow:hidden; background:#000; }
+  canvas#gl { position:absolute; inset:0; width:1080px; height:1920px; display:block; }
+  .layer { position:absolute; inset:0; pointer-events:none; }
+  .sec { position:absolute; left:0; right:0; text-align:center; }
+  .grad { background: var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .gray { color: var(--gray); }
+  .mask { display:inline-block; overflow:hidden; vertical-align:top; padding: 0 .04em .14em; margin-bottom:-.14em; }
+  .mask > span { display:inline-block; will-change: transform, filter, opacity; }
+  .ch { display:inline-block; will-change: transform, filter, opacity; }
+  .h1 { font-weight:700; font-size:104px; line-height:1.04; letter-spacing:-.035em; }
+  .h2 { font-weight:600; font-size:44px; line-height:1.2; letter-spacing:-.01em; }
+  .kick { font-weight:600; font-size:30px; letter-spacing:.32em; text-transform:uppercase; }
+
+  /* S1 intro */
+  #s1 { top:0; bottom:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  #s1 .pre { font-weight:500; font-size:42px; color:var(--gray); letter-spacing:-.01em; }
+  #s1 .logo { font-weight:800; font-size:210px; letter-spacing:-.045em; line-height:1; margin-top:26px; }
+  #s1 .app { font-weight:600; font-size:54px; letter-spacing:.62em; margin-top:22px; margin-right:-.62em; }
+  #s1 .line { width:520px; height:3px; margin-top:54px; background:var(--grad); transform-origin:50% 50%; border-radius:2px; }
+
+  /* S2 */
+  #s2 { top:250px; }
+  /* S3 */
+  #s3top { top:240px; }
+  #s3 { top:1330px; height:300px; }
+  #s3 .slam { position:absolute; left:0; right:0; font-weight:800; font-size:150px; letter-spacing:-.05em; line-height:1; }
+  #s3sub { top:1560px; }
+  /* S4 */
+  #s4 { top:200px; }
+  #s4 .h1 { font-size:96px; }
+  #sw { position:absolute; top:1640px; left:0; right:0; display:flex; justify-content:center; gap:44px; }
+  #sw .dot { width:58px; height:58px; border-radius:50%; position:relative; }
+  #sw .dot::after { content:""; position:absolute; inset:-11px; border-radius:50%; border:3px solid #f5f5f7; opacity:var(--on,0); transform:scale(calc(.8 + .2*var(--on,0))); }
+  #swl { position:absolute; top:1740px; left:0; right:0; text-align:center; font-weight:500; font-size:32px; color:var(--gray); }
+  /* S5 */
+  #s5 { top:220px; }
+  #steps { position:absolute; top:1440px; left:0; right:0; height:260px; }
+  .step { position:absolute; left:0; right:0; text-align:center; }
+  .step .n { font-weight:800; font-size:44px; letter-spacing:.08em; display:block; }
+  .step .t { font-weight:700; font-size:118px; letter-spacing:-.045em; line-height:1.05; display:block; }
+  .step .d { font-weight:500; font-size:36px; color:var(--gray); display:block; margin-top:10px; }
+  #prog { position:absolute; top:1775px; left:240px; right:240px; display:flex; gap:16px; }
+  #prog i { flex:1; height:6px; border-radius:3px; background:rgba(255,255,255,.16); overflow:hidden; position:relative; }
+  #prog i b { position:absolute; inset:0; background:var(--grad); transform-origin:0 50%; transform:scaleX(0); }
+  /* S6 */
+  #s6top { top:230px; }
+  #slot { position:absolute; top:1400px; left:0; right:0; height:230px; overflow:hidden; }
+  #slot .sz { position:absolute; left:0; right:0; text-align:center; font-weight:800; font-size:200px; letter-spacing:-.05em; line-height:230px; }
+  #s6sub { top:1660px; }
+  /* S7 */
+  #s7 { top:1270px; }
+  #s7 .logo { font-weight:800; font-size:150px; letter-spacing:-.045em; line-height:1; }
+  #s7 .app { font-weight:600; font-size:40px; letter-spacing:.62em; margin-right:-.62em; margin-top:18px; }
+  #s7 .tag { font-weight:500; font-size:34px; color:var(--gray); margin-top:40px; }
+  #cta { display:inline-block; margin-top:56px; padding:26px 58px; border-radius:999px; background:#f5f5f7; color:#000; font-weight:600; font-size:38px; letter-spacing:-.01em; }
+  #cta span { color:#0071e3; }
+
+  #flash { position:absolute; inset:0; background:#fff; opacity:0; mix-blend-mode:screen; }
+  #fade { position:absolute; inset:0; background:#000; opacity:0; }
+  #scrimB { background: linear-gradient(to top, rgba(0,0,0,.92) 0%, rgba(0,0,0,.75) 26%, rgba(0,0,0,0) 48%); opacity:0; }
+  #scrimT { background: linear-gradient(to bottom, rgba(0,0,0,.85) 0%, rgba(0,0,0,.5) 14%, rgba(0,0,0,0) 26%); opacity:0; }
+  #vig { position:absolute; inset:0; background: radial-gradient(130% 80% at 50% 50%, transparent 55%, rgba(0,0,0,.65) 100%); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" width="1080" height="1920"></canvas>
+  <div id="vig" class="layer"></div>
+  <div id="scrimB" class="layer"></div><div id="scrimT" class="layer"></div>
+  <div class="layer" id="type">
+    <!-- S1 -->
+    <div id="s1" class="sec">
+      <div class="pre"><span class="mask"><span>Memperkenalkan</span></span></div>
+      <div class="logo" data-chars>SNOVAX</div>
+      <div class="app grad" data-chars>APPAREL</div>
+      <div class="line"></div>
+    </div>
+    <!-- S2 -->
+    <div id="s2" class="sec">
+      <div class="h1" data-words>Jersi sublimation.</div>
+      <div class="h1 grad" data-words>Direka untuk menang.</div>
+    </div>
+    <!-- S3 -->
+    <div id="s3top" class="sec"><div class="kick gray" data-chars>Teknologi Sublimation</div></div>
+    <div id="s3" class="sec">
+      <div class="slam" data-chars>Tak pudar.</div>
+      <div class="slam" data-chars>Tak merekah.</div>
+      <div class="slam grad" data-chars>Tak luntur.</div>
+    </div>
+    <div id="s3sub" class="sec h2 gray" data-words>Dakwat meresap terus ke dalam fabrik.</div>
+    <!-- S4 -->
+    <div id="s4" class="sec">
+      <div class="h1" data-words>Warna anda.</div>
+      <div class="h1" data-words>Design anda.</div>
+      <div class="h1 grad" data-words>Identiti pasukan.</div>
+    </div>
+    <div id="sw">
+      <div class="dot" style="background:conic-gradient(#00b8f0,#ff2e88,#ffd400,#00b8f0)"></div>
+      <div class="dot" style="background:#e0202e"></div>
+      <div class="dot" style="background:#1446d8"></div>
+      <div class="dot" style="background:#18c06a"></div>
+    </div>
+    <div id="swl"><span class="lbl">Full custom. Tanpa had warna.</span></div>
+    <!-- S5 -->
+    <div id="s5" class="sec">
+      <div class="h1" data-words>Dari idea</div>
+      <div class="h1 grad" data-words>ke jersi siap.</div>
+    </div>
+    <div id="steps">
+      <div class="step"><span class="n grad">01</span><span class="t">Design</span><span class="d">Konsep, vector &amp; template panel</span></div>
+      <div class="step"><span class="n grad">02</span><span class="t">Print</span><span class="d">Cetak pada kertas transfer</span></div>
+      <div class="step"><span class="n grad">03</span><span class="t">Heat Press</span><span class="d">Suhu, masa &amp; tekanan terkawal</span></div>
+      <div class="step"><span class="n grad">04</span><span class="t">Jahit &amp; QC</span><span class="d">Cantum, kemas &amp; semak</span></div>
+    </div>
+    <div id="prog"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+    <!-- S6 -->
+    <div id="s6top" class="sec">
+      <div class="h1" data-words>Satu design.</div>
+      <div class="h1 grad" data-words>Semua saiz.</div>
+    </div>
+    <div id="slot"></div>
+    <div id="s6sub" class="sec h2 gray" data-words>Untuk pasukan, kelab &amp; korporat.</div>
+    <!-- S7 -->
+    <div id="s7" class="sec">
+      <div class="logo" data-chars>SNOVAX</div>
+      <div class="app grad" data-chars>APPAREL</div>
+      <div class="tag" data-words>Sublimation Jersey Design &amp; Production</div>
+      <div id="cta">Tempah jersi anda <span>›</span></div>
+    </div>
+  </div>
+  <div id="flash" class="layer"></div>
+  <div id="fade" class="layer"></div>
+</div>
+
+<script type="module">
+import * as THREE from "three";
+import { RoomEnvironment } from "./assets/js/RoomEnvironment.js";
+
+const W = 1080, H = 1920, DURATION = 36;
+window.DURATION = DURATION;
+
+// ---------- helpers ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = {
+  linear: t => t,
+  io: t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
+  o: t => 1 - Math.pow(1 - t, 3),
+  expo: t => t === 1 ? 1 : 1 - Math.pow(2, -10 * t),
+  ioexpo: t => t === 0 ? 0 : t === 1 ? 1 : t < .5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2,
+  sine: t => -(Math.cos(Math.PI * t) - 1) / 2,
+};
+// keyframe track: [[t, value, easeName], ...] ease applies to the segment ending at that key
+function track(keys) {
+  return t => {
+    if (t <= keys[0][0]) return keys[0][1];
+    for (let i = 1; i < keys.length; i++) {
+      const [t1, v1, e] = keys[i];
+      if (t <= t1) {
+        const [t0, v0] = keys[i - 1];
+        const k = (ease[e || "io"])((t - t0) / (t1 - t0));
+        return Array.isArray(v0) ? v0.map((x, j) => lerp(x, v1[j], k)) : lerp(v0, v1, k);
+      }
+    }
+    return keys[keys.length - 1][1];
+  };
+}
+function rng(seed) { return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+
+// ---------- jersey outline (svg coords 400 x 440, y down) ----------
+function outline() {
+  const pts = [];
+  const line = (a, b) => { const n = Math.max(2, Math.ceil(Math.hypot(b[0]-a[0], b[1]-a[1]) / 2)); for (let i = 0; i < n; i++) { const t = i / n; pts.push([lerp(a[0], b[0], t), lerp(a[1], b[1], t)]); } };
+  const quad = (a, c, b) => { const n = 40; for (let i = 0; i < n; i++) { const t = i / n, u = 1 - t; pts.push([u*u*a[0] + 2*u*t*c[0] + t*t*b[0], u*u*a[1] + 2*u*t*c[1] + t*t*b[1]]); } };
+  quad([160, 16], [200, 58], [240, 16]);      // collar
+  line([240, 16], [278, 26]);                 // shoulder
+  quad([278, 26], [340, 46], [384, 96]);      // sleeve top
+  line([384, 96], [344, 180]);                // cuff
+  quad([344, 180], [318, 164], [300, 154]);   // underarm
+  quad([300, 154], [312, 290], [302, 428]);   // side
+  quad([302, 428], [200, 440], [98, 428]);    // hem
+  quad([98, 428], [88, 290], [100, 154]);     // side L
+  quad([100, 154], [82, 164], [56, 180]);
+  line([56, 180], [16, 96]);
+  quad([16, 96], [60, 46], [122, 26]);
+  line([122, 26], [160, 16]);
+  return pts;
+}
+const OUT = outline();
+function inside(x, y) {
+  let c = false;
+  for (let i = 0, j = OUT.length - 1; i < OUT.length; j = i++) {
+    const [xi, yi] = OUT[i], [xj, yj] = OUT[j];
+    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) c = !c;
+  }
+  return c;
+}
+function closest(x, y) {
+  let best = 1e9, bx = 0, by = 0;
+  for (let i = 0, j = OUT.length - 1; i < OUT.length; j = i++) {
+    const [ax, ay] = OUT[j], [cx, cy] = OUT[i];
+    const dx = cx - ax, dy = cy - ay, l2 = dx*dx + dy*dy || 1;
+    const t = clamp(((x - ax) * dx + (y - ay) * dy) / l2);
+    const px = ax + dx * t, py = ay + dy * t, d = (x - px) ** 2 + (y - py) ** 2;
+    if (d < best) { best = d; bx = px; by = py; }
+  }
+  return [Math.sqrt(best), bx, by];
+}
+// inflated garment: front & back shells, seam at z=0
+function buildShell(step, back) {
+  const nx = Math.ceil(404 / step) + 1, ny = Math.ceil(444 / step) + 1;
+  const pos = [], uv = [], idx = [], ins = [];
+  const R = 34, HGT = 0.2;
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    let x = -2 + i * step, y = -2 + j * step;
+    const isIn = inside(x, y);
+    let [d, cx, cy] = closest(x, y);
+    if (!isIn) { x = cx; y = cy; d = 0; }
+    ins.push(isIn);
+    const s = clamp(d / R);
+    let z = HGT * Math.sqrt(1 - (1 - s) * (1 - s));
+    // soft fabric folds
+    const fold = 0.035 * s * (Math.sin(x * .045 + y * .018) * .6 + Math.sin(-x * .02 + y * .05 + 1.3) * .4)
+               + 0.05 * s * Math.exp(-(((x - 112) ** 2) / 900 + ((y - 200) ** 2) / 4000)) * Math.sin(y * .09)
+               + 0.05 * s * Math.exp(-(((x - 288) ** 2) / 900 + ((y - 200) ** 2) / 4000)) * Math.sin(y * .09 + 1);
+    z += fold;
+    if (back) z = -z * 0.92;
+    pos.push((x - 200) / 100, -(y - 222) / 100, z);
+    uv.push(back ? 1 - x / 400 : x / 400, 1 - y / 440);
+  }
+  for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
+    if (ins[a] || ins[b] || ins[c]) back ? idx.push(a, b, c) : idx.push(a, c, b);
+    if (ins[b] || ins[d] || ins[c]) back ? idx.push(b, d, c) : idx.push(b, c, d);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+// ---------- jersey artwork ----------
+const TEX = 2048;
+const PAL = {
+  brand: { base: "#0a0b12", c1: "#00b8f0", c2: "#ff2e88", c3: "#ffd400", trim: "#00b8f0", ink: "#ffffff", dots: "#ff2e88" },
+  red:   { base: "#c4141f", c1: "#ff4b3a", c2: "#111111", c3: "#ffffff", trim: "#111111", ink: "#ffffff", dots: "#ffffff" },
+  blue:  { base: "#0d2a9e", c1: "#2f6bff", c2: "#ffd400", c3: "#ffffff", trim: "#ffd400", ink: "#ffffff", dots: "#ffd400" },
+  green: { base: "#08120d", c1: "#18c06a", c2: "#b6ff3b", c3: "#ffffff", trim: "#18c06a", ink: "#ffffff", dots: "#18c06a" },
+  blank: { base: "#cfd3dc", blank: true },
+};
+function mkCanvas() { const c = document.createElement("canvas"); c.width = c.height = TEX; return c; }
+function svgSpace(ctx) { ctx.setTransform(TEX / 400, 0, 0, TEX / 440, 0, 0); }
+function drawDesign(p, side) {
+  const cv = mkCanvas(), ctx = cv.getContext("2d");
+  svgSpace(ctx);
+  ctx.fillStyle = p.base; ctx.fillRect(0, 0, 400, 440);
+  if (p.blank) {
+    ctx.strokeStyle = "rgba(0,0,0,.10)"; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(108, 150); ctx.lineTo(100, 425); ctx.moveTo(292, 150); ctx.lineTo(300, 425); ctx.stroke();
+    ctx.setLineDash([]);
+    return cv;
+  }
+  const r = rng(side === "front" ? 7 : 11);
+  // background gradient sheen
+  const g = ctx.createLinearGradient(0, 0, 400, 440);
+  g.addColorStop(0, "rgba(255,255,255,.06)"); g.addColorStop(.5, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(0,0,0,.25)");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 400, 440);
+  // geometric mountain shards
+  ctx.globalAlpha = .9;
+  const shard = (pts, col, a) => { ctx.globalAlpha = a; ctx.fillStyle = col; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.fill(); };
+  shard([[0, 440], [0, 330], [90, 250], [170, 340], [240, 280], [400, 400], [400, 440]], p.c1, .22);
+  shard([[0, 440], [0, 380], [120, 300], [210, 380], [300, 320], [400, 420], [400, 440]], p.c1, .35);
+  // diagonal speed bands
+  const band = (o, w, col, a) => shard([[-40, 330 + o], [440, 90 + o], [440, 90 + o + w], [-40, 330 + o + w]], col, a);
+  band(0, 26, p.c1, .95); band(34, 10, p.c2, .95); band(52, 4, p.c3, .95); band(-60, 3, p.c3, .5); band(-46, 6, p.c2, .55);
+  // halftone dots
+  ctx.globalAlpha = 1; ctx.fillStyle = p.dots;
+  for (let y = 6; y < 440; y += 9) for (let x = 6; x < 400; x += 9) {
+    const k = clamp((x * .7 + (440 - y) * .3 - 160) / 160);
+    const rr = 3.2 * k * k;
+    if (rr > .25 && y < 300 - x * .55 + 120 && y > 40) { ctx.globalAlpha = .55; ctx.beginPath(); ctx.arc(x + (y % 18 ? 4.5 : 0), y, rr, 0, 7); ctx.fill(); }
+  }
+  // pinstripes
+  ctx.globalAlpha = .08; ctx.strokeStyle = "#fff"; ctx.lineWidth = .6;
+  for (let x = -440; x < 400; x += 7) { ctx.beginPath(); ctx.moveTo(x, 440); ctx.lineTo(x + 440, 0); ctx.stroke(); }
+  // tiny triangles confetti
+  for (let i = 0; i < 26; i++) { const x = r() * 400, y = 60 + r() * 300, s = 3 + r() * 8; shard([[x, y], [x + s, y + s * 1.6], [x - s, y + s * 1.4]], [p.c1, p.c2, p.c3][i % 3], .45); }
+  ctx.globalAlpha = 1;
+  // trims: collar, cuffs, side panels, hem
+  ctx.lineCap = "round"; ctx.strokeStyle = p.trim; ctx.lineWidth = 9;
+  ctx.beginPath(); ctx.moveTo(160, 16); ctx.quadraticCurveTo(200, side === "front" ? 58 : 30, 240, 16); ctx.stroke();
+  ctx.lineWidth = 7; ctx.strokeStyle = p.c2;
+  ctx.beginPath(); ctx.moveTo(380, 104); ctx.lineTo(344, 176); ctx.moveTo(20, 104); ctx.lineTo(56, 176); ctx.stroke();
+  ctx.lineWidth = 3; ctx.strokeStyle = p.c3;
+  ctx.beginPath(); ctx.moveTo(370, 100); ctx.lineTo(336, 170); ctx.moveTo(30, 100); ctx.lineTo(64, 170); ctx.stroke();
+  ctx.fillStyle = p.trim; ctx.globalAlpha = .9;
+  ctx.fillRect(296, 150, 14, 290); ctx.fillRect(90, 150, 14, 290);
+  ctx.globalAlpha = 1; ctx.fillStyle = p.c2; ctx.fillRect(0, 424, 400, 16);
+  // branding
+  ctx.fillStyle = p.ink; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+  if (side === "front") {
+    ctx.font = "900 15px Inter"; ctx.textAlign = "left"; ctx.fillText("SNOVAX", 128, 96);
+    // emblem
+    ctx.save(); ctx.translate(262, 88);
+    ctx.strokeStyle = p.ink; ctx.lineWidth = 2.4; ctx.beginPath();
+    for (let i = 0; i < 6; i++) { const a = Math.PI / 6 + i * Math.PI / 3; ctx.lineTo(Math.cos(a) * 15, Math.sin(a) * 15); } ctx.closePath(); ctx.stroke();
+    ctx.font = "900 17px Inter"; ctx.textAlign = "center"; ctx.fillText("S", 0, 6.5); ctx.restore();
+    // chest sponsor
+    ctx.textAlign = "center"; ctx.font = "900 italic 52px Inter";
+    ctx.save(); ctx.translate(200, 196); ctx.transform(1, 0, -.18, 1, 0, 0);
+    ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillText("SNOVAX", 3, 3);
+    ctx.fillStyle = p.ink; ctx.fillText("SNOVAX", 0, 0); ctx.restore();
+    ctx.font = "700 11px Inter"; ctx.fillStyle = p.c1 === "#00b8f0" ? "#ffd400" : p.c3; ctx.fillText("A P P A R E L", 200, 214);
+    ctx.font = "900 34px Inter"; ctx.fillStyle = p.ink; ctx.fillText("10", 200, 268);
+  } else {
+    ctx.font = "800 24px Inter"; ctx.fillText("S N O V A X", 200, 92);
+    ctx.font = "900 150px Inter";
+    ctx.lineWidth = 8; ctx.strokeStyle = p.c2; ctx.lineJoin = "round"; ctx.strokeText("10", 200, 250);
+    ctx.fillStyle = p.ink; ctx.fillText("10", 200, 250);
+    ctx.font = "700 12px Inter"; ctx.fillStyle = p.ink; ctx.globalAlpha = .7; ctx.fillText("SUBLIMATION JERSEY", 200, 290); ctx.globalAlpha = 1;
+  }
+  return cv;
+}
+// mesh-fabric bump tile
+function weave() {
+  const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d");
+  x.fillStyle = "#fff"; x.fillRect(0, 0, 64, 64); x.fillStyle = "#555";
+  for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { x.beginPath(); x.ellipse(8 + i * 16 + (j % 2) * 8, 8 + j * 16, 4.2, 3.2, 0, 0, 7); x.fill(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(70, 77); t.anisotropy = 4; return t;
+}
+function radial(stops, size = 512) {
+  const c = document.createElement("canvas"); c.width = c.height = size; const x = c.getContext("2d");
+  const g = x.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  stops.forEach(([o, col]) => g.addColorStop(o, col)); x.fillStyle = g; x.fillRect(0, 0, size, size);
+  return new THREE.CanvasTexture(c);
+}
+
+// ---------- three.js scene ----------
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("gl"), antialias: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
+renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x000000);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.35;
+const camera = new THREE.PerspectiveCamera(30, W / H, 0.05, 200);
+
+await document.fonts.load("900 40px Inter"); await document.fonts.load("800 40px Inter"); await document.fonts.load("700 40px Inter"); await document.fonts.load("italic 900 40px Inter");
+await document.fonts.ready;
+
+const designs = {};
+for (const k of Object.keys(PAL)) designs[k] = { front: drawDesign(PAL[k], "front"), back: drawDesign(PAL[k], "back") };
+const live = { front: mkCanvas(), back: mkCanvas() };
+const texFront = new THREE.CanvasTexture(live.front), texBack = new THREE.CanvasTexture(live.back);
+for (const t of [texFront, texBack]) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; }
+const bump = weave();
+const fabric = map => new THREE.MeshPhysicalMaterial({ map, roughness: .72, metalness: 0, sheen: .35, sheenRoughness: .5, sheenColor: new THREE.Color(0x9aa4b8), bumpMap: bump, bumpScale: 1.1, emissive: new THREE.Color(0xff5a00), emissiveIntensity: 0 });
+const matF = fabric(texFront), matB = fabric(texBack);
+
+const jersey = new THREE.Group(); scene.add(jersey);
+const pivot = new THREE.Group(); jersey.add(pivot);
+const meshF = new THREE.Mesh(buildShell(2, false), matF);
+const meshB = new THREE.Mesh(buildShell(2, true), matB);
+pivot.add(meshF, meshB);
+// collar rib
+const collarCurve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.4, 2.06, 0), new THREE.Vector3(0, 1.62, .06), new THREE.Vector3(.4, 2.06, 0));
+const collar = new THREE.Mesh(new THREE.TubeGeometry(collarCurve, 64, .045, 12, false), new THREE.MeshPhysicalMaterial({ color: 0x00b8f0, roughness: .5, sheen: 1, sheenColor: new THREE.Color(0xffffff) }));
+pivot.add(collar);
+// wireframe "design" overlay
+const wireMat = new THREE.MeshBasicMaterial({ color: 0x1a5cff, wireframe: true, transparent: true, opacity: 0, depthWrite: false });
+const wireF = new THREE.Mesh(buildShell(9, false), wireMat), wireB = new THREE.Mesh(buildShell(9, true), wireMat);
+wireF.scale.setScalar(1.004); wireB.scale.setScalar(1.004);
+pivot.add(wireF, wireB);
+
+// lights
+scene.add(new THREE.AmbientLight(0xffffff, .05));
+const key = new THREE.SpotLight(0xffffff, 0, 30, .55, .7, 1.2); key.position.set(3, 7, 9); key.target = jersey; scene.add(key);
+const fill = new THREE.DirectionalLight(0xbfd4ff, 0); fill.position.set(-6, 2, 5); scene.add(fill);
+const rimC = new THREE.SpotLight(0x00b8f0, 0, 25, .6, .5, 1); rimC.position.set(-5, 3, -5); rimC.target = jersey; scene.add(rimC);
+const rimM = new THREE.SpotLight(0xff2e88, 0, 25, .6, .5, 1); rimM.position.set(5, 1, -5); rimM.target = jersey; scene.add(rimM);
+const heat = new THREE.PointLight(0xff6a00, 0, 12, 1.5); heat.position.set(0, 0, 3); scene.add(heat);
+
+// backdrop glow + floor
+const glowMat = new THREE.SpriteMaterial({ map: radial([[0, "rgba(80,120,255,.55)"], [.35, "rgba(140,60,200,.18)"], [1, "rgba(0,0,0,0)"]]), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
+const glow = new THREE.Sprite(glowMat); glow.scale.set(16, 16, 1); glow.position.set(0, .2, -4); scene.add(glow);
+const floorMat = new THREE.MeshBasicMaterial({ map: radial([[0, "rgba(255,255,255,.22)"], [.25, "rgba(120,160,255,.08)"], [1, "rgba(0,0,0,0)"]]), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), floorMat); floor.rotation.x = -Math.PI / 2; floor.position.y = -3.1; scene.add(floor);
+const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+const ring = new THREE.Mesh(new THREE.RingGeometry(2.6, 2.63, 160), ringMat); ring.rotation.x = -Math.PI / 2; ring.position.y = -3.08; scene.add(ring);
+
+// particles (CMYK dust)
+const PN = 900, pr = rng(42), pPos = new Float32Array(PN * 3), pCol = new Float32Array(PN * 3), pBase = [];
+const cmyk = [new THREE.Color(0x00b8f0), new THREE.Color(0xff2e88), new THREE.Color(0xffd400), new THREE.Color(0xffffff)];
+for (let i = 0; i < PN; i++) {
+  const rad = 3 + pr() * 14, a = pr() * Math.PI * 2;
+  pBase.push([Math.cos(a) * rad, (pr() - .5) * 22, Math.sin(a) * rad - 2, pr() * 6.28, .2 + pr() * .6]);
+  const c = cmyk[i % 4]; pCol.set([c.r, c.g, c.b], i * 3);
+}
+const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3)); pGeo.setAttribute("color", new THREE.BufferAttribute(pCol, 3));
+const pMat = new THREE.PointsMaterial({ size: .06, map: radial([[0, "rgba(255,255,255,1)"], [.4, "rgba(255,255,255,.5)"], [1, "rgba(255,255,255,0)"]], 64), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 });
+scene.add(new THREE.Points(pGeo, pMat));
+
+// ---------- texture state ----------
+// colorway & print wipes: [start, end, from, to, dir]  dir: 1 bottom->top, -1 top->bottom
+const WIPES = [
+  [15.55, 16.15, "brand", "red", 1], [16.85, 17.45, "red", "blue", 1], [18.15, 18.75, "blue", "green", 1], [19.45, 20.05, "green", "brand", 1],
+  [20.55, 21.05, "brand", "blank", 1], [22.45, 23.55, "blank", "brand", -1],
+];
+function texState(t) {
+  let cur = "brand";
+  for (const [s, e, a, b, dir] of WIPES) { if (t < s) return { a: cur, b: cur, p: 0, dir }; if (t < e) return { a, b, p: ease.io((t - s) / (e - s)), dir }; cur = b; }
+  return { a: cur, b: cur, p: 0, dir: 1 };
+}
+let lastKey = "";
+function composeTex(t) {
+  const st = texState(t), k = `${st.a}|${st.b}|${st.p.toFixed(4)}`;
+  if (k === lastKey) return; lastKey = k;
+  for (const side of ["front", "back"]) {
+    const ctx = live[side].getContext("2d"); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(designs[st.a][side], 0, 0);
+    if (st.p > 0) {
+      const yEdge = st.dir > 0 ? TEX * (1 - st.p * 1.1) + TEX * .05 : TEX * (st.p * 1.1) - TEX * .05;
+      ctx.save(); ctx.beginPath();
+      st.dir > 0 ? ctx.rect(0, yEdge, TEX, TEX) : ctx.rect(0, 0, TEX, yEdge);
+      ctx.clip(); ctx.drawImage(designs[st.b][side], 0, 0); ctx.restore();
+      const g = ctx.createLinearGradient(0, yEdge - 60, 0, yEdge + 60);
+      g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(.5, st.dir > 0 ? "rgba(200,240,255,.95)" : "rgba(255,120,200,.95)"); g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g; ctx.fillRect(0, yEdge - 60, TEX, 120);
+    }
+  }
+  texFront.needsUpdate = texBack.needsUpdate = true;
+  const pal = PAL[st.p > .5 ? st.b : st.a];
+  collar.material.color.set(pal.blank ? "#d8d9de" : pal.trim);
+}
+
+// ---------- camera & object choreography ----------
+const camAz = track([[0, -150], [4.0, -150], [9.0, 0, "ioexpo"], [9.6, 4], [14.4, -22, "io"], [20.2, -14], [21.0, 24], [26.0, 38, "sine"], [26.8, 0], [30.2, 6, "sine"], [36, -28, "io"]]);
+const camEl = track([[0, 38], [4.0, 38], [9.0, 4, "ioexpo"], [9.6, 2], [14.4, -6, "io"], [20.2, 4], [21.0, 10], [26.0, 6], [26.8, 2], [30.2, 2], [36, 14, "io"]]);
+const camDist = track([[0, 46], [4.0, 46], [9.0, 15.5, "ioexpo"], [9.6, 15], [10.6, 4.4, "ioexpo"], [14.0, 3.4, "sine"], [14.6, 15.2, "ioexpo"], [20.2, 15.6], [21.0, 17.5], [26.0, 17.0], [26.8, 17.6], [30.2, 17.2], [33.0, 19.5, "io"], [36, 21]]);
+const camTY = track([[0, .2], [9.0, .55, "ioexpo"], [9.6, .55], [10.6, .9, "ioexpo"], [14.0, 1.0], [14.6, .75, "ioexpo"], [20.2, .75], [21.0, -.1], [26.0, -.1], [26.8, -.05], [30.2, -.05], [33.0, -2.2, "io"], [36, -2.4]]);
+const camTX = track([[0, 0], [9.6, 0], [10.6, .35, "ioexpo"], [14.0, .1], [14.6, 0, "ioexpo"]]);
+const rotY = track([[0, 0], [15.0, 0], [20.2, Math.PI * 2, "io"], [20.6, Math.PI * 2], [26.0, Math.PI * 2 + .35, "sine"], [26.8, Math.PI * 2], [33.0, Math.PI * 2 + .3], [36, Math.PI * 2 + .3]]);
+const lightUp = track([[0, 0], [4.0, 0], [5.0, .25, "o"], [7.2, 1, "io"]]);
+const rimUp = track([[0, 0], [3.8, 0], [5.2, 1, "o"]]);
+const wireOn = track([[0, 0], [20.9, 0], [21.3, 1, "o"], [22.4, 1], [23.3, 0, "io"]]);
+const heatOn = t => (t > 23.5 && t < 25.0) ? Math.pow(Math.sin(Math.PI * (t - 23.5) / 1.5), 2) : 0;
+function sizeFactor(t) {
+  if (t < 26.6) return 1;
+  if (t < 26.9) return lerp(1, .9, ease.io((t - 26.6) / .3));
+  if (t < 28.8) return lerp(.9, 1.08, ease.io((t - 26.9) / 1.9));
+  if (t < 29.8) return lerp(1.08, 1, ease.io((t - 28.8) / 1));
+  return 1;
+}
+
+const tgt = new THREE.Vector3();
+function render3D(t) {
+  composeTex(t);
+  const az = THREE.MathUtils.degToRad(camAz(t)), el = THREE.MathUtils.degToRad(camEl(t)), d = camDist(t);
+  tgt.set(camTX(t), camTY(t), 0);
+  camera.position.set(tgt.x + d * Math.cos(el) * Math.sin(az), tgt.y + d * Math.sin(el), d * Math.cos(el) * Math.cos(az));
+  camera.lookAt(tgt);
+  camera.rotation.z += THREE.MathUtils.degToRad(track([[0, 0], [4, -8], [9, 0, "ioexpo"]])(t));
+
+  jersey.rotation.y = rotY(t) + .06 * Math.sin(t * .7);
+  jersey.rotation.x = .03 * Math.sin(t * .9);
+  jersey.position.y = .06 * Math.sin(t * 1.3);
+  jersey.scale.setScalar(sizeFactor(t));
+  const L = lightUp(t), R = rimUp(t);
+  key.intensity = 170 * L; fill.intensity = .7 * L; rimC.intensity = 380 * R; rimM.intensity = 380 * R;
+  scene.environmentIntensity = .22 * L;
+  glowMat.opacity = .9 * R; const outF = 1 - clamp((t - 30.3) / 1.2); floorMat.opacity = L * (.35 + .65 * outF); const dip = 1 - .8 * clamp((t - 20.3) / .6) * (1 - clamp((t - 29.9) / .6)); ringMat.opacity = .35 * L * outF * dip;
+  glow.material.rotation = t * .05;
+  const h = heatOn(t);
+  matF.emissiveIntensity = matB.emissiveIntensity = .55 * h; heat.intensity = 60 * h;
+  glowMat.color.setRGB(1, 1 - .45 * h, 1 - .8 * h);
+  wireMat.opacity = wireOn(t);
+  ring.scale.setScalar(1 + .04 * Math.sin(t * 2));
+  // particles
+  for (let i = 0; i < PN; i++) {
+    const [x, y, z, ph, sp] = pBase[i];
+    const yy = ((y + t * sp * (1 + 4 * h) + 11) % 22 + 22) % 22 - 11;
+    const a = t * .05 * sp;
+    pPos[i * 3] = x * Math.cos(a) - z * Math.sin(a) + Math.sin(t * .6 + ph) * .15;
+    pPos[i * 3 + 1] = yy;
+    pPos[i * 3 + 2] = x * Math.sin(a) + z * Math.cos(a);
+  }
+  pGeo.attributes.position.needsUpdate = true;
+  pMat.opacity = clamp(.35 + .65 * R) * (1 - clamp((t - 35.2) / .8));
+  renderer.render(scene, camera);
+}
+
+// ---------- kinetic typography (GSAP, seekable) ----------
+function splitChars(el) {
+  const txt = el.textContent; el.textContent = "";
+  for (const ch of txt) { const s = document.createElement("span"); s.className = "ch"; s.textContent = ch === " " ? "\u00a0" : ch; el.appendChild(s); }
+  return el.querySelectorAll(".ch");
+}
+function splitWords(el) {
+  const words = el.textContent.trim().split(/\s+/); el.textContent = "";
+  words.forEach((w, i) => { const m = document.createElement("span"); m.className = "mask"; const s = document.createElement("span"); s.textContent = w; m.appendChild(s); el.appendChild(m); if (i < words.length - 1) el.appendChild(document.createTextNode(" ")); });
+  return el.querySelectorAll(".mask > span");
+}
+document.querySelectorAll("[data-chars]").forEach(splitChars);
+document.querySelectorAll("[data-words]").forEach(splitWords);
+// gradient text on split children: re-apply gradient per element so it spans the line
+document.querySelectorAll(".grad").forEach(line => {
+  const kids = line.querySelectorAll(".ch, .mask > span"); if (!kids.length) return;
+  const lr = line.getBoundingClientRect(); let x0 = 1e9, x1 = -1e9;
+  kids.forEach(k => { const r = k.getBoundingClientRect(); x0 = Math.min(x0, r.left); x1 = Math.max(x1, r.right); });
+  kids.forEach(k => { const r = k.getBoundingClientRect(); k.classList.add("grad"); k.style.backgroundSize = `${x1 - x0}px 100%`; k.style.backgroundPosition = `${x0 - r.left}px 0`; });
+});
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const tl = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } });
+const wordsIn = (sel, at, o = {}) => tl.fromTo(`${sel} .mask > span`, { yPercent: 115, opacity: 0, filter: "blur(10px)" }, { yPercent: 0, opacity: 1, filter: "blur(0px)", duration: 1.1, stagger: .08, ...o }, at);
+const out = (sel, at, o = {}) => tl.to(sel, { opacity: 0, y: -50, filter: "blur(14px)", duration: .55, ease: "power2.in", ...o }, at);
+
+// S1 — intro
+tl.set("#type > *", { opacity: 0 }, 0);
+tl.set(["#scrimB", "#scrimT"], { opacity: 0 }, 0);
+tl.to("#scrimB", { opacity: 1, duration: .6, ease: "power2.out" }, 9.9);
+tl.to("#scrimT", { opacity: 1, duration: .6, ease: "power2.out" }, 9.9);
+tl.to(["#scrimB", "#scrimT"], { opacity: 0, duration: .6, ease: "power2.inOut" }, 14.3);
+tl.set("#s1", { opacity: 1 }, 0);
+tl.fromTo("#s1 .pre .mask > span", { yPercent: 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1 }, .25);
+tl.fromTo("#s1 .logo .ch", { opacity: 0, scale: 2.6, z: 0, filter: "blur(24px)", y: -40 }, { opacity: 1, scale: 1, filter: "blur(0px)", y: 0, duration: 1.1, stagger: .065, ease: "expo.out" }, .95);
+tl.fromTo("#s1 .app .ch", { opacity: 0, x: (i) => (i - 3) * 60, filter: "blur(8px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 1.3, stagger: .03 }, 1.65);
+tl.fromTo("#s1 .line", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 1.2 }, 1.9);
+tl.to("#s1 .pre", { opacity: 0, duration: .4, ease: "power2.in" }, 3.2);
+tl.to("#s1", { scale: 7, opacity: 0, filter: "blur(18px)", duration: .9, ease: "expo.in", transformOrigin: "50% 48%" }, 3.35);
+tl.fromTo("#flash", { opacity: 0 }, { opacity: .55, duration: .12, ease: "none", repeat: 1, yoyo: true }, 4.12);
+
+// S2 — orbit zoom-in reveal
+tl.set("#s2", { opacity: 1 }, 5.6);
+wordsIn("#s2 .h1:nth-child(1)", 5.7);
+wordsIn("#s2 .h1:nth-child(2)", 6.6);
+out("#s2", 9.0);
+
+// S3 — macro + slams
+tl.set(["#s3top", "#s3", "#s3sub"], { opacity: 1 }, 9.9);
+tl.fromTo("#s3top .ch", { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: .6, stagger: .025, ease: "power2.out" }, 9.95);
+$$("#s3 .slam").forEach((el, i) => {
+  const at = 10.4 + i * 1.15;
+  tl.fromTo(el.querySelectorAll(".ch"), { opacity: 0, scale: 1.8, y: 30, filter: "blur(20px)" }, { opacity: 1, scale: 1, y: 0, filter: "blur(0px)", duration: .75, stagger: .025 }, at);
+  if (i < 2) tl.to(el.querySelectorAll(".ch"), { opacity: 0, y: -60, filter: "blur(12px)", duration: .32, stagger: .012, ease: "power2.in" }, at + .78);
+});
+wordsIn("#s3sub", 13.0, { duration: .9, stagger: .05 });
+out(["#s3top", "#s3", "#s3sub"], 14.2, { duration: .4 });
+
+// S4 — colorways turntable
+tl.set(["#s4", "#sw", "#swl"], { opacity: 1 }, 14.9);
+wordsIn("#s4 .h1:nth-child(1)", 15.0);
+wordsIn("#s4 .h1:nth-child(2)", 16.3);
+wordsIn("#s4 .h1:nth-child(3)", 17.6);
+tl.fromTo("#sw .dot", { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: .8, stagger: .07, ease: "back.out(2)" }, 15.0);
+tl.fromTo("#swl .lbl", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .8 }, 15.4);
+const swOn = [[15.0, 0], [15.85, 1], [17.15, 2], [18.45, 3], [19.75, 0]];
+swOn.forEach(([at, i], n) => {
+  if (n > 0) tl.to(`#sw .dot:nth-child(${swOn[n - 1][1] + 1})`, { "--on": 0, duration: .3, ease: "power2.out" }, at);
+  tl.to(`#sw .dot:nth-child(${i + 1})`, { "--on": 1, duration: .45, ease: "back.out(2)" }, at);
+});
+out(["#s4", "#sw", "#swl"], 20.1, { duration: .45 });
+
+// S5 — process
+tl.set(["#s5", "#steps", "#prog"], { opacity: 1 }, 20.55);
+wordsIn("#s5 .h1:nth-child(1)", 20.6);
+wordsIn("#s5 .h1:nth-child(2)", 20.9);
+tl.fromTo("#prog", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .6 }, 21.0);
+$$(".step").forEach((el, i) => {
+  const at = 21.2 + i * 1.2;
+  tl.fromTo(el.querySelector(".n"), { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: .6 }, at);
+  tl.fromTo(el.querySelector(".t"), { opacity: 0, scale: 1.35, filter: "blur(18px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: .7 }, at + .04);
+  tl.fromTo(el.querySelector(".d"), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .6 }, at + .18);
+  tl.fromTo(`#prog i:nth-child(${i + 1}) b`, { scaleX: 0 }, { scaleX: 1, duration: 1.1, ease: "power1.inOut" }, at);
+  if (i < 3) tl.to(el, { opacity: 0, x: -90, filter: "blur(10px)", duration: .32, ease: "power2.in" }, at + .88);
+});
+out(["#s5", "#steps", "#prog"], 26.0, { duration: .45 });
+
+// S6 — sizes slot machine
+const SIZES = ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL"];
+const slot = $("#slot");
+SIZES.forEach((s, i) => { const d = document.createElement("div"); d.className = "sz" + (i === SIZES.length - 1 ? " grad" : ""); d.textContent = s; d.style.transform = `translateY(${i * 230}px)`; slot.appendChild(d); });
+const reel = document.createElement("div"); reel.style.position = "absolute"; reel.style.inset = "0";
+[...slot.children].forEach(c => reel.appendChild(c)); slot.appendChild(reel);
+tl.set(["#s6top", "#slot", "#s6sub"], { opacity: 1 }, 26.5);
+wordsIn("#s6top .h1:nth-child(1)", 26.55);
+wordsIn("#s6top .h1:nth-child(2)", 27.0);
+tl.fromTo(reel, { y: 230, filter: "blur(0px)" }, { y: 0, duration: .5, ease: "expo.out" }, 26.8);
+tl.to(reel, { y: -(SIZES.length - 1) * 230, duration: 1.9, ease: "power3.inOut" }, 27.0);
+tl.fromTo(reel, { filter: "blur(0px)" }, { filter: "blur(5px)", duration: .6, ease: "power2.in", yoyo: true, repeat: 1 }, 27.35);
+tl.fromTo("#slot .sz:last-child", { scale: 1 }, { scale: 1.12, duration: .25, ease: "power2.out", yoyo: true, repeat: 1 }, 28.9);
+wordsIn("#s6sub", 29.0, { duration: .9, stagger: .05 });
+out(["#s6top", "#slot", "#s6sub"], 30.1, { duration: .45 });
+
+// S7 — outro lockup
+tl.set("#s7", { opacity: 1 }, 30.6);
+tl.fromTo("#s7 .logo .ch", { opacity: 0, y: 80, rotateX: -80, filter: "blur(16px)" }, { opacity: 1, y: 0, rotateX: 0, filter: "blur(0px)", duration: 1.2, stagger: .06 }, 30.7);
+tl.fromTo("#s7 .app .ch", { opacity: 0, x: (i) => (i - 3) * 50, filter: "blur(8px)" }, { opacity: 1, x: 0, filter: "blur(0px)", duration: 1.3, stagger: .03 }, 31.3);
+wordsIn("#s7 .tag", 31.9, { duration: 1, stagger: .05 });
+tl.fromTo("#cta", { opacity: 0, scale: .85, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 1, ease: "back.out(1.7)" }, 32.6);
+tl.to("#cta", { scale: 1.05, duration: .35, ease: "power2.out", yoyo: true, repeat: 1 }, 34.0);
+tl.to("#fade", { opacity: 1, duration: .9, ease: "power2.in" }, 35.1);
+tl.set({}, {}, DURATION);
+
+// ---------- driver ----------
+function seek(t) { tl.seek(t, false); render3D(t); }
+window.seek = t => new Promise(res => { seek(t); requestAnimationFrame(() => res()); });
+const q = new URLSearchParams(location.search);
+if (q.has("t")) seek(parseFloat(q.get("t")));
+else if (!q.has("capture")) {
+  const t0 = performance.now();
+  const loop = () => { const t = ((performance.now() - t0) / 1000) % DURATION; seek(t); requestAnimationFrame(loop); };
+  loop();
+}
+window.__ready = true;
+</script>
+</body>
+</html>
