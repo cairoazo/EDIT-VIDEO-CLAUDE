@@ -5,7 +5,7 @@ model, out, seeds, only = sys.argv[1], sys.argv[2], [int(x) for x in sys.argv[3]
 ST = ", cinematic documentary photograph, muted desaturated sepia teal colour grade, overcast haze, 35mm film grain, photorealistic, highly detailed"
 P = {
 "village": "remote coastal fishing village in Borneo, weathered wooden stilt houses with rusty zinc roofs, coconut palms, muddy shore, thick fog, large empty pale misty sky in upper half",
-"boats": "several long narrow wooden outrigger motor boats approaching a tropical beach at dawn, tiny distant dark silhouettes of people aboard, thick sea fog, calm grey sea, large empty pale sky in upper half",
+"boats": "distant silhouettes of six long wooden outrigger motor boats on calm grey sea heading to shore at dawn, seen from far away on the beach, thick sea fog, palm leaves framing the edge, large empty pale sky in upper half",
 "road": "muddy dirt road cutting through dense oil palm plantation, red and white road barrier blocking the road, parked dark green army truck, mist, nobody, large pale sky at top",
 "dawn": "abandoned wooden village house among coconut palms at dark dawn, thick drifting smoke, dim orange glow behind trees, ominous, dark moody, nobody",
 "beret": "two identical dark maroon red wool military berets side by side on an old wooden table in the lower half, small white jasmine flowers, single beam of light, black empty background in upper half, still life, only maroon and brown colours",

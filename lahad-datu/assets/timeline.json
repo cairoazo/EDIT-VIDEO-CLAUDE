@@ -1,0 +1,265 @@
+{
+ "dur": 65.55,
+ "lines": {
+  "01": [
+   0.35,
+   6.412
+  ],
+  "02": [
+   6.862,
+   13.893
+  ],
+  "03": [
+   14.013,
+   16.583
+  ],
+  "04": [
+   17.333,
+   24.295
+  ],
+  "05": [
+   24.795,
+   29.796
+  ],
+  "06": [
+   30.246,
+   35.562
+  ],
+  "07": [
+   36.112,
+   42.189
+  ],
+  "08": [
+   42.689,
+   49.66
+  ],
+  "09": [
+   50.26,
+   54.407
+  ],
+  "10": [
+   54.958,
+   59.547
+  ]
+ },
+ "caps": [
+  [
+   0.35,
+   1.53,
+   "Macam mana sebuah"
+  ],
+  [
+   1.53,
+   2.89,
+   "kampung kecil di Sabah,"
+  ],
+  [
+   2.89,
+   6.512,
+   "boleh jadi medan pertempuran?"
+  ],
+  [
+   6.862,
+   9.322,
+   "11 Februari 2013."
+  ],
+  [
+   9.322,
+   11.782,
+   "235 orang dari Filipina,"
+  ],
+  [
+   11.782,
+   13.993,
+   "sebahagiannya bersenjata,"
+  ],
+  [
+   14.013,
+   15.833,
+   "mendarat di Kampung Tanduo,"
+  ],
+  [
+   15.833,
+   16.683,
+   "Lahad Datu."
+  ],
+  [
+   17.333,
+   18.353,
+   "Mereka dihantar oleh"
+  ],
+  [
+   18.353,
+   19.793,
+   "Jamalul Kiram III,"
+  ],
+  [
+   19.793,
+   21.353,
+   "salah seorang penuntut takhta"
+  ],
+  [
+   21.353,
+   22.613,
+   "Kesultanan Sulu."
+  ],
+  [
+   22.613,
+   23.513,
+   "Matlamatnya?"
+  ],
+  [
+   23.513,
+   24.395,
+   "Menuntut Sabah."
+  ],
+  [
+   24.795,
+   25.615,
+   "Pasukan keselamatan"
+  ],
+  [
+   25.615,
+   26.575,
+   "kepung kampung itu."
+  ],
+  [
+   26.575,
+   28.255,
+   "Rundingan dibuat secara aman."
+  ],
+  [
+   28.255,
+   29.896,
+   "Tapi mereka enggan berundur."
+  ],
+  [
+   30.246,
+   31.526,
+   "Pagi 1 Mac,"
+  ],
+  [
+   31.526,
+   32.786,
+   "pertempuran meletus."
+  ],
+  [
+   32.786,
+   34.806,
+   "Dua anggota Komando 69"
+  ],
+  [
+   34.806,
+   35.662,
+   "terkorban."
+  ],
+  [
+   36.112,
+   37.312,
+   "Di Semporna pula,"
+  ],
+  [
+   37.312,
+   39.052,
+   "enam anggota polis terkorban,"
+  ],
+  [
+   39.052,
+   42.289,
+   "dalam satu serangan hendap."
+  ],
+  [
+   42.689,
+   44.449,
+   "5 Mac, pukul 7 pagi."
+  ],
+  [
+   44.449,
+   45.249,
+   "Tiga jet Hornet,"
+  ],
+  [
+   45.249,
+   46.169,
+   "dan lima jet Hawk,"
+  ],
+  [
+   46.169,
+   47.189,
+   "melancarkan serangan bom"
+  ],
+  [
+   47.189,
+   49.76,
+   "ke tempat persembunyian mereka."
+  ],
+  [
+   50.26,
+   51.42,
+   "Dua hari kemudian,"
+  ],
+  [
+   51.42,
+   52.42,
+   "ESSCOM ditubuhkan,"
+  ],
+  [
+   52.42,
+   53.36,
+   "untuk mengawal"
+  ],
+  [
+   53.36,
+   54.508,
+   "pantai timur Sabah."
+  ],
+  [
+   54.958,
+   56.218,
+   "10 anggota keselamatan"
+  ],
+  [
+   56.218,
+   57.438,
+   "kita telah gugur."
+  ],
+  [
+   57.438,
+   58.458,
+   "Nama mereka,"
+  ],
+  [
+   58.458,
+   59.647,
+   "jangan kita lupa."
+  ]
+ ],
+ "cuts": {
+  "boats": 6.637,
+  "map": 13.953,
+  "cork": 16.958,
+  "road": 24.545,
+  "dawn": 30.021,
+  "beret": 32.686,
+  "water": 35.837,
+  "jets": 42.439,
+  "smoke": 46.068999999999996,
+  "patrol": 49.96,
+  "candles": 54.682
+ },
+ "t": {
+  "y2013": 7.087,
+  "n235": 9.322,
+  "pin": 14.363,
+  "stamp": 23.513,
+  "undur": 28.255,
+  "mac1": 30.346,
+  "two": 33.086,
+  "six": 37.312,
+  "mac5": 42.839,
+  "circle": 47.389,
+  "ess": 51.42,
+  "ten": 54.958,
+  "names": 57.438
+ }
+}

@@ -10,7 +10,7 @@ const a=process.argv.slice(2);
 if(a[0]=='--stills'){const p=await open();for(const t of a.slice(2)){await p.evaluate(t=>seek(t),+t);await p.screenshot({path:`${a[1]}/${(+t).toFixed(2).padStart(5,'0')}.jpg`,type:'jpeg',quality:85})}}
 else{const out=a[0],N=3,p0=await open(),dur=await p0.evaluate('D.dur');await p0.close();const F=Math.round(dur*FPS),seg=[];
  await Promise.all([...Array(N)].map(async(_,w)=>{const p=await open(),s=Math.floor(F*w/N),e=Math.floor(F*(w+1)/N),f=`${out}.${w}.mp4`;seg[w]=f;
-  const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-c:v','mjpeg','-r',FPS,'-i','-','-vf','noise=alls=7:allf=t,format=yuv420p','-c:v','libx264','-preset','medium','-crf','19','-threads','1',f],{stdio:['pipe','inherit','inherit']});
+  const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-c:v','mjpeg','-r',FPS,'-i','-','-vf','noise=alls=7:allf=t,format=yuv420p','-c:v','libx264','-preset','medium','-b:v','9M','-maxrate','13M','-bufsize','20M','-threads','1',f],{stdio:['pipe','inherit','inherit']});
   for(let i=s;i<e;i++){await p.evaluate(t=>seek(t),i/FPS);const j=await p.screenshot({type:'jpeg',quality:95});if(!ff.stdin.write(j))await new Promise(r=>ff.stdin.once('drain',r))}
   ff.stdin.end();await new Promise(r=>ff.on('close',r))}));
  fs.writeFileSync(out+'.txt',seg.map(f=>`file '${path.resolve(f)}'`).join('\n'));

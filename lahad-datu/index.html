@@ -7,11 +7,11 @@
 @font-face{font-family:Mono;src:url(assets/fonts/space-mono-latin-400-normal.woff2)}
 *{margin:0;padding:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
 #root{position:relative;width:1080px;height:1920px;overflow:hidden;background:#0a0807;font-family:Inter}
-.scene{position:absolute;inset:0;visibility:hidden}.clip{position:absolute;inset:0;overflow:hidden;background:#0a0807}
-.cam{position:absolute;inset:0;transform-origin:50% 60%}.cam>img{position:absolute;left:-9px;top:0;width:1098px;height:1922px}
+.scene{position:absolute;inset:0;display:none}.clip{position:absolute;inset:0;overflow:hidden;background:#0a0807}
+.cam{position:absolute;inset:0;transform-origin:50% 60%}.cam>img.jt{position:absolute;width:884px;height:auto;left:0;top:0;filter:none;transform-origin:50% 50%}.cam>img:not(.jt){position:absolute;left:-9px;top:0;width:1098px;height:1922px;filter:saturate(1.3) sepia(.14)}
 .bar{position:absolute;top:0;bottom:0;width:170px;background:linear-gradient(90deg,transparent,#060403 22%,#060403 78%,transparent)}
 .ttl{position:absolute;left:112px;color:#c8201c;white-space:nowrap}
-.ttl div{will-change:filter}.it{font:italic 500 124px/1.08 Playfair}.bd{font:800 176px/1 Inter;letter-spacing:-.045em}.cr{color:#f3e9d6}.br{color:#e0322a}
+.ttl div{will-change:filter}.it{font:italic 500 124px/1.08 Playfair}.it.s{font-size:98px;line-height:1.16}.dim:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(5,3,2,.62),rgba(5,3,2,.5) 38%,transparent 62%)}.bd{font:800 164px/1 Inter;letter-spacing:-.045em}.cr{color:#f3e9d6}.br{color:#e0322a}
 .mul{mix-blend-mode:multiply;color:#b81512}.sh{text-shadow:0 6px 40px rgba(0,0,0,.55)}
 #cap{position:absolute;left:60px;right:60px;top:1226px;text-align:center;color:#fff;font:700 50px/1.2 Inter;letter-spacing:-.02em;text-shadow:0 2px 5px rgba(0,0,0,.85),0 0 22px rgba(0,0,0,.7)}
 #vig{position:absolute;inset:0;background:radial-gradient(ellipse 78% 68% at 50% 47%,transparent 52%,rgba(12,7,3,.62) 100%)}
@@ -25,29 +25,29 @@
 </style></head><body><div id="root"></div>
 <svg width="0" height="0" style="position:absolute"><defs>
 <filter id="mb" x="-20%" width="140%" y="0" height="100%"><feGaussianBlur id="mbg" stdDeviation="0 0"/></filter>
-<filter id="cork" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="4" seed="4"/><feColorMatrix values="0 0 0 0 .22  0 0 0 0 .1  0 0 0 0 .02  1.7 0 0 0 -.62"/></filter>
-<filter id="pap" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".008" numOctaves="5" seed="9"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .27  0 0 0 0 .12  1.1 0 0 0 -.38"/></filter></defs></svg>
+<filter id="fcork" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="4" seed="4"/><feColorMatrix values="0 0 0 0 .22  0 0 0 0 .1  0 0 0 0 .02  1.7 0 0 0 -.62"/></filter>
+<filter id="fpap" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".008" numOctaves="5" seed="9"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .27  0 0 0 0 .12  1.1 0 0 0 -.38"/></filter></defs></svg>
 <script>
 (async()=>{
 const D=await(await fetch('assets/timeline.json')).json(),M=await(await fetch('assets/map.json')).json(),{cuts:C,t:T,dur}=D,R=document.getElementById('root');
 const img=k=>`<img src="assets/img/${k}.jpg">`;
 // tajuk: rows=[class,text,margin-left]
 const ttl=(id,top,rows,x='')=>`<div class="ttl ${x}" id="${id}" style="top:${top}px">${rows.map(r=>`<div class="${r[0]}" style="margin-left:${r[2]||0}px">${r[1]}</div>`).join('')}</div>`;
-const sc=(id,cam,over='')=>`<div class="scene" id="${id}"><div class="bar" style="left:-170px"></div><div class="bar" style="right:-170px"></div><div class="clip"><div class="cam">${cam}</div>${over}</div></div>`;
+const sc=(id,cam,over='')=>`<div class="scene" id="${id}"><div class="bar" style="left:-170px"></div><div class="bar" style="right:-170px"></div><div class="clip"><div class="cam">${cam}</div>${["dawn","beret","candles","water","road"].includes(id)?`<div class="dim" style="position:absolute;inset:0"></div>`:""}${over}</div></div>`;
 const scr=(d,w,col,id)=>`<path id="${id}" d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>`;
 const NAMES=['Zulkifli Mamat','Sabaruddin Daud','Ibrahim Lebar','Michael Padel','Baharin Hamit','Abd Aziz Sarikon','Mohd Azrul Tukiran','Salam Togiran','Ahmad Hurairah Ismail','Ahmad Farhan Ruslan'];
 const [px,py]=M.tanduo,[sx,sy]=M.simunul;
 R.innerHTML=
-sc('s1',`<div style="position:absolute;left:-9px;width:1098px;top:-1500px;height:1720px;background:linear-gradient(#cfc8b9,#d8d2c4 60%,#c9c3b5)"></div>`+`<img src="assets/img/village.jpg" style="-webkit-mask-image:linear-gradient(transparent 1%,#000 22%)">`+ttl('t1',-1090,[['it','Sebuah'],['bd','KAMPUNG'],['it','jadi medan tempur?',0]],'mul'))+
-sc('boats',img('boats'),ttl('t2',380,[['it','11 Februari'],['bd','2013']],'mul')+ttl('t2b',380,[['bd','235'],['it','orang mendarat',4]],'mul'))+
-sc('map',`<div id="mw" style="position:absolute;left:0;top:0;width:${M.w}px;height:${M.h}px;transform-origin:0 0"><svg width="${M.w}" height="${M.h}" style="position:absolute;overflow:visible"><rect x="-900" y="-900" width="${M.w+1800}" height="${M.h+1800}" fill="#a9b39f"/>${M.svg}<rect x="-900" y="-900" width="${M.w+1800}" height="${M.h+1800}" filter="url(#pap)" opacity=".75"/>${scr(`M${sx},${sy} Q${(sx+px)/2+6},${Math.min(sy,py)-70} ${px+8},${py}`,5,'#f7ecd2','rt')}${scr(`M${px-4},${py-44} C${px+62},${py-52} ${px+58},${py+48} ${px},${py+44} C${px-62},${py+42} ${px-52},${py-50} ${px+12},${py-46}`,6,'#f7ecd2','rg')}</svg>
+sc('s1',`<div style="position:absolute;left:-9px;width:1098px;top:-1500px;height:2100px;background:linear-gradient(#cfc8b9,#d8d2c4 60%,#b9b4a8 78%)"></div>`+`<img src="assets/img/village.jpg" style="-webkit-mask-image:linear-gradient(transparent 0,rgba(0,0,0,.25) 9%,#000 27%)">`+ttl('t1',-1090,[['it','Sebuah'],['bd','KAMPUNG'],['it s','jadi medan tempur?',0]],'mul'))+
+sc('boats',img('boats'),ttl('t2',620,[['it s','11 Februari'],['bd','2013']],'mul')+ttl('t2b',620,[['bd','235'],['it s','orang',4],['it s','mendarat',4]],'mul'))+
+sc('map',`<div id="mw" style="position:absolute;left:0;top:0;width:${M.w}px;height:${M.h}px;transform-origin:0 0"><svg width="${M.w}" height="${M.h}" style="position:absolute;overflow:visible"><rect x="-900" y="-900" width="${M.w+1800}" height="${M.h+1800}" fill="#a9b39f"/>${M.svg}<rect x="-900" y="-900" width="${M.w+1800}" height="${M.h+1800}" filter="url(#fpap)" opacity=".75"/>${scr(`M${sx},${sy} Q${(sx+px)/2+6},${Math.min(sy,py)-70} ${px+8},${py}`,5,'#f7ecd2','rt')}${scr(`M${px-4},${py-44} C${px+62},${py-52} ${px+58},${py+48} ${px},${py+44} C${px-62},${py+42} ${px-52},${py-50} ${px+12},${py-46}`,6,'#f7ecd2','rg')}</svg>
 <div class="lab" style="left:${M.sabah[0]-60}px;top:${M.sabah[1]-20}px"><b>SABAH</b></div>
-<div class="lab" style="left:${px-262}px;top:${py-28}px;font-size:30px;color:#fff1d6" id="lb1">Kg. Tanduo</div><div class="lab" style="left:${sx+14}px;top:${sy+22}px;font-size:25px" id="lb2">Simunul, Filipina</div>
+<div class="lab" style="left:${px-222}px;top:${py-26}px;font-size:32px;color:#fff1d6" id="lb1">Kg. Tanduo</div><div class="lab" style="left:${sx+14}px;top:${sy+44}px;font-size:29px;transform:translateX(-64%)" id="lb2">Simunul, Filipina</div>
 <div class="pin" id="mp" style="left:${px-13}px;top:${py-13}px;width:26px;height:26px"></div></div>`)+
-sc('cork',`<div style="position:absolute;inset:-300px;background:#a8703a"></div><svg style="position:absolute;inset:-300px;width:1680px;height:2520px"><rect width="100%" height="100%" filter="url(#cork)"/></svg>
+sc('cork',`<div style="position:absolute;inset:-300px;background:#a8703a"></div><svg style="position:absolute;inset:-300px;width:1680px;height:2520px"><rect width="100%" height="100%" filter="url(#fcork)"/></svg>
 <div class="pol" style="left:70px;top:250px;width:440px;height:560px;transform:rotate(-5deg)">${img('village')}</div><div class="pol" style="left:560px;top:280px;width:440px;height:560px;transform:rotate(6deg)">${img('boats')}</div>
 <div class="pin" style="left:270px;top:246px"></div><div class="pin" style="left:775px;top:276px"></div>
-<div class="paper" style="left:190px;top:690px;width:700px;height:800px;transform:rotate(1.2deg)"><svg style="position:absolute;inset:0;width:100%;height:100%"><rect width="100%" height="100%" filter="url(#pap)" opacity=".55"/>${scr('M58,206 C200,196 380,214 560,200',8,'#c8201c','ul')}</svg>
+<div class="paper" style="left:190px;top:690px;width:700px;height:800px;transform:rotate(1.2deg)"><svg style="position:absolute;inset:0;width:100%;height:100%"><rect width="100%" height="100%" filter="url(#fpap)" opacity=".55"/>${scr('M58,206 C200,196 380,214 560,200',8,'#c8201c','ul')}</svg>
 <div style="position:absolute;left:60px;top:64px;font:32px Mono;color:#3a3324">FEB 2013</div><div style="position:absolute;left:58px;top:104px;font:700 74px Playfair;color:#241c12;letter-spacing:-.01em">Pencerobohan</div>
 <div style="position:absolute;left:60px;top:236px;font:30px/1.62 Mono;color:#3a3324;white-space:pre">Lokasi:   Kg. Tanduo
 Dihantar: Jamalul Kiram III
@@ -55,23 +55,23 @@ Tuntutan: takhta Sulu
 Matlamat:</div>
 <div id="stp" style="position:absolute;left:96px;top:436px;border:9px solid #c8201c;color:#c8201c;font:800 62px/1 Inter;letter-spacing:-.02em;padding:18px 26px;transform:rotate(-7deg);white-space:nowrap">TUNTUT SABAH</div></div><div class="pin" style="left:520px;top:672px"></div>`)+
 sc('road',img('road'),ttl('t5',400,[['it cr','enggan'],['bd br','BERUNDUR']],'sh'))+
-sc('dawn',img('dawn'),ttl('t6',400,[['bd br','1 MAC'],['it cr','pertempuran meletus']],'sh'))+
-sc('beret',img('beret'),ttl('t6b',400,[['bd br','2'],['it cr','anggota terkorban',4]],'sh'))+
+sc('dawn',img('dawn'),ttl('t6',400,[['bd br','1 MAC'],['it cr s','pertempuran meletus']],'sh'))+
+sc('beret',img('beret'),ttl('t6b',400,[['bd br','2'],['it cr s','anggota terkorban',4]],'sh'))+
 sc('water',img('water'),ttl('t7',400,[['bd br','6'],['it cr','anggota polis',4]],'sh'))+
-sc('jets',img('jets'),ttl('t8',400,[['it','5 Mac'],['bd','7 PAGI']],'mul'))+
+sc('jets',img('sky')+[0,1,2].map(i=>`<img class="jt" id="j${i}" src="assets/img/jet.png">`).join(''),ttl('t8',400,[['it','5 Mac'],['bd','7 PAGI']],'mul'))+
 sc('smoke',img('smoke')+`<svg style="position:absolute;inset:0" width="1080" height="1920">${scr('M0,-120 C190,-140 200,130 10,125 C-190,120 -190,-130 40,-128',9,'#e0322a','ci')}</svg>`)+
 sc('patrol',img('patrol'),ttl('t9',400,[['it','7 Mac 2013'],['bd','ESSCOM']],'mul'))+
-sc('candles',img('candles')+'<div id="dk" style="position:absolute;inset:-200px;background:#060404;opacity:0"></div>',ttl('t10',400,[['bd br','10'],['it cr','perajurit gugur',4]],'sh')+`<div id="names">${NAMES.map(n=>`<p>${n}</p>`).join('')}</div><div id="src">Sumber: Wikipedia Bahasa Melayu<br>Imej ilustrasi dijana AI</div>`)+
+sc('candles',img('candles')+'<div id="dk" style="position:absolute;inset:-200px;background:#060404;opacity:0"></div>',ttl('t10',400,[['bd br','10'],['it cr','anggota gugur',4]],'sh')+`<div id="names">${NAMES.map(n=>`<p>${n}</p>`).join('')}</div><div id="src">Sumber: Wikipedia Bahasa Melayu<br>Imej ilustrasi dijana AI</div>`)+
 `<canvas id="dust" width="1080" height="1920"></canvas><div id="vig"></div><div id="cap"></div><div id="fade" style="position:absolute;inset:0;background:#000;opacity:0"></div>`;
 const tl=gsap.timeline({paused:true}),$=s=>document.querySelector(s),cam=s=>`#${s} .cam`;
 const order=['s1','boats','map','cork','road','dawn','beret','water','jets','smoke','patrol','candles'];
 const st=k=>k=='s1'?0:C[k],en=k=>{const i=order.indexOf(k);return i<order.length-1?C[order[i+1]]:dur};
 const WH={boats:1,map:-1,cork:1,road:1,dawn:-1,water:1,jets:1,patrol:-1,candles:1},W=.27;
 order.forEach((k,i)=>{const w=WH[k],n=order[i+1];
- tl.set('#'+k,{visibility:'visible'},w?C[k]-W:Math.max(0,st(k)-.35));
+ tl.set('#'+k,{display:'block'},w?C[k]-W:Math.max(0,st(k)-.35));
  if(w){tl.fromTo('#'+k,{x:1250*w},{x:0,duration:W*2,ease:'power3.inOut',immediateRender:false},C[k]-W);tl.to('#'+order[i-1],{x:-1250*w,duration:W*2,ease:'power3.inOut'},C[k]-W)}
  else if(i)tl.fromTo('#'+k,{opacity:0},{opacity:1,duration:.7,ease:'power1.inOut',immediateRender:false},st(k)-.35);
- if(n)tl.set('#'+k,{visibility:'hidden'},C[n]+(WH[n]?W:.36))});
+ if(n)tl.set('#'+k,{display:'none'},C[n]+(WH[n]?W:.36))});
 const show=(id,t,gap=.16)=>document.querySelectorAll(`#${id}>div`).forEach((e,i)=>tl.fromTo(e,{opacity:0,filter:'blur(26px)',y:26},{opacity:1,filter:'blur(0px)',y:0,duration:.55,ease:'power2.out'},t+i*gap));
 const hide=(id,t)=>tl.to(`#${id}>div`,{opacity:0,filter:'blur(20px)',duration:.35},t);
 const push=(k,a,b,ease='sine.inOut')=>tl.fromTo(cam(k),a,{...b,duration:en(k)-st(k)+.7,ease,immediateRender:false},st(k)-.35);
@@ -80,8 +80,8 @@ const draw=(id,t,d)=>{tl.set('#'+id,{opacity:0},0);tl.set('#'+id,{opacity:1},t);
 tl.fromTo(cam('s1'),{y:1470,scale:1},{y:0,duration:2.5,ease:'power3.inOut'},.85);tl.to(cam('s1'),{scale:1.08,duration:Math.max(.5,C.boats-3.2),ease:'sine.out'},3.1);
 push('boats',{scale:1.04,y:0},{scale:1.24,y:-30});show('t2',T.y2013-.2);hide('t2',T.n235-.3);show('t2b',T.n235+.1);
 // peta
-{const S0=.62,S1=2.1,at=(s,x,y,cx,cy)=>({x:cx-x*s,y:cy-y*s,scale:s});
- tl.fromTo('#mw',at(S0,(px+M.sabah[0])/2+120,py,540,820),{...at(S1,px-20,py,540,900),duration:2.0,ease:'power2.inOut'},C.map-.1);
+{const S0=.62,S1=1.62,at=(s,x,y,cx,cy)=>({x:cx-x*s,y:cy-y*s,scale:s});
+ tl.fromTo('#mw',at(S0,M.sabah[0]+430,py,540,820),{...at(S1,px+95,py,540,860),duration:1.75,ease:'power2.inOut'},C.map+.3);
  tl.fromTo('#mp',{scale:0,y:-70},{scale:1,y:0,duration:.4,ease:'back.out(2)'},T.pin);draw('rt',C.map+.25,1.1);draw('rg',T.pin+.35,.6);tl.fromTo('#lb1,#lb2',{opacity:0},{opacity:1,duration:.4},T.pin+.2)}
 push('cork',{scale:1.0,y:40,rotation:0},{scale:1.27,y:-190,rotation:-.6},'power2.inOut');draw('ul',C.cork+1.5,.4);
 tl.fromTo('#stp',{opacity:0,scale:2.1},{opacity:.93,scale:1,duration:.2,ease:'power4.in'},T.stamp-.1);
@@ -90,11 +90,12 @@ push('dawn',{scale:1.05},{scale:1.18});show('t6',T.mac1);hide('t6',C.beret-.35);
 tl.fromTo('#dawn .clip',{filter:'brightness(1)'},{keyframes:[{filter:'brightness(2.1)',duration:.06},{filter:'brightness(.9)',duration:.1},{filter:'brightness(1.7)',duration:.06},{filter:'brightness(1)',duration:.5}],immediateRender:false},T.mac1+.55);
 push('beret',{scale:1.22,y:-40},{scale:1.04,y:0});show('t6b',T.two);
 push('water',{scale:1.04},{scale:1.24,y:-20});show('t7',T.six);
-push('jets',{scale:1.32,x:-90,y:70},{scale:1.08,x:30,y:0});show('t8',T.mac5);
+push('jets',{scale:1.18,y:40},{scale:1.04,y:0});
+[[.6,1180,700,90,720,.0],[.42,1250,1010,560,1010,.12],[.36,1240,1300,300,1330,.2]].forEach(([s,x0,y0,x1,y1,d],i)=>tl.fromTo('#j'+i,{x:x0-442*(1-s),y:y0-300*(1-s),scale:s},{x:x1-442*(1-s)-60,y:y1-300*(1-s),scale:s,duration:Math.max(1.6,C.smoke-C.jets+.5),ease:'power2.out',immediateRender:false},C.jets-.1+d));show('t8',T.mac5);hide('t8',C.smoke-.6);
 push('smoke',{scale:1.05,y:0},{scale:1.3,y:-70});draw('ci',T.circle,.5);
 push('patrol',{scale:1.22,x:60},{scale:1.05,x:-20});show('t9',T.ess);
 push('candles',{scale:1.3,y:-60},{scale:1.05,y:40},'sine.out');show('t10',T.ten);
-const tn=T.names+1.4;tl.to('#t10',{y:-60,duration:.9,ease:'power2.inOut'},tn-.3);tl.to('#dk',{opacity:.66,duration:1.2},tn-.3);
+const tn=D.lines['10'][1]-.35;tl.to('#t10',{y:-60,duration:.9,ease:'power2.inOut'},tn-.3);tl.to('#dk',{opacity:.66,duration:1.2},tn-.3);
 document.querySelectorAll('#names p').forEach((e,i)=>tl.fromTo(e,{opacity:0,filter:'blur(12px)',y:14},{opacity:1,filter:'blur(0px)',y:0,duration:.6},tn+i*.16));
 tl.fromTo('#src',{opacity:0},{opacity:.85,duration:.6},tn+1.6);tl.fromTo('#fade',{opacity:0},{opacity:1,duration:.9,ease:'power1.in'},dur-1);
 const capE=$('#cap'),ctx=$('#dust').getContext('2d'),rnd=i=>{const x=Math.sin(i*127.1)*43758.5453;return x-Math.floor(x)},wh=Object.keys(WH);
@@ -106,7 +107,7 @@ window.seek=t=>{tl.seek(Math.min(t,dur-.001),false);
  document.querySelectorAll('.scene').forEach(e=>e.style.filter=b>.5?'url(#mb)':'');
  ctx.clearRect(0,0,1080,1920);for(let i=0;i<70;i++){const z=.4+rnd(i+9)*1.2,x=((rnd(i)*1200+t*z*16+Math.sin(t*.6+i)*18)%1200+1200)%1200-60,y=((rnd(i+300)*2000-t*z*21)%2000+2000)%2000-40;ctx.fillStyle=`rgba(255,244,220,${.16+.3*rnd(i+50)*(.6+.4*Math.sin(t*1.7+i))})`;ctx.beginPath();ctx.arc(x,y,z*1.7,0,7);ctx.fill()}};
 // kedudukan bulatan ikut gambar: window.CI
-const ci=document.getElementById('ci');ci.setAttribute('transform','translate(560,1080)');
+const ci=document.getElementById('ci');ci.setAttribute('transform','translate(330,840)');
 await document.fonts.load('800 10px Inter');await document.fonts.load('700 10px Inter');await document.fonts.load('600 10px Inter');await document.fonts.load('italic 500 10px Playfair');await document.fonts.load('700 10px Playfair');await document.fonts.load('10px Mono');
 await Promise.all([...document.images].map(i=>i.decode().catch(()=>{window.ERR=(window.ERR||'')+i.src})));
 window.seek(0);window.READY=1})();

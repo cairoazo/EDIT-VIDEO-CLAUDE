@@ -10,11 +10,11 @@ CAP = {  # paparan | sebutan
 "03": ["mendarat di Kampung Tanduo,", "Lahad Datu."],
 "04": ["Mereka dihantar oleh", "Jamalul Kiram III,|Jamalul Kiram Ketiga,", "salah seorang penuntut takhta", "Kesultanan Sulu.", "Matlamatnya?", "Menuntut Sabah."],
 "05": ["Pasukan keselamatan", "kepung kampung itu.", "Rundingan dibuat secara aman.", "Tapi mereka enggan berundur."],
-"06": ["Pagi 1 Mac,|Pagi satu Mac,", "pertempuran meletus.", "Dua anggota Komando 69|Dua anggota Komando enam puluh sembilan", "terkorban."],
+"06": ["Pagi 1 Mac,|Pada pagi satu Mac,", "pertempuran meletus.", "Dua anggota Komando 69|Dua anggota Komando enam puluh sembilan", "terkorban."],
 "07": ["Di Semporna pula,", "enam anggota polis terkorban,", "dalam satu serangan hendap."],
-"08": ["5 Mac, pukul 7 pagi.|Lima Mac, pukul tujuh pagi.", "Tiga jet Hornet,", "dan lima jet Hawk,", "mengebom tempat persembunyian", "penceroboh."],
+"08": ["5 Mac, pukul 7 pagi.|Lima Mac, pukul tujuh pagi.", "Tiga jet Hornet,", "dan lima jet Hawk,", "melancarkan serangan bom", "ke tempat persembunyian mereka."],
 "09": ["Dua hari kemudian,", "ESSCOM ditubuhkan,", "untuk mengawal", "pantai timur Sabah."],
-"10": ["Sepuluh perajurit kita gugur.", "Nama mereka,", "jangan kita lupa."]}
+"10": ["10 anggota keselamatan|Sepuluh anggota keselamatan", "kita telah gugur.", "Nama mereka,", "jangan kita lupa."]}
 GAP = {"01": .45, "02": .12, "03": .75, "04": .5, "05": .45, "06": .55, "07": .5, "08": .6, "09": .55, "10": 0}
 def load(f, sr=SR):
     return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-ac", "1", "-ar", str(sr), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).copy()
@@ -39,14 +39,14 @@ for k in sorted(CAP):
     lines[k] = [round(t, 3), round(t + d, 3)]
     for i, c in enumerate(CAP[k]): caps.append([round(t + st[i], 3), round(t + (st[i + 1] if i + 1 < len(st) else d + .1), 3), c.split("|")[0]])
     i = int(t * SR); voice[i:i + len(a)] += a; t += d + GAP[k]
-DUR = round(t + 5.2, 2); N = int(DUR * SR); voice = voice[:N]
+DUR = round(t + 6, 2); N = int(DUR * SR); voice = voice[:N]
 # titik potong babak (whip di tengah jeda)
 cut = lambda a, b: round((lines[a][1] + lines[b][0]) / 2, 3)
 cs = lambda s: next(c[0] for c in caps if c[2].startswith(s))
 C = dict(boats=cut("01", "02"), map=cut("02", "03"), cork=cut("03", "04"), road=cut("04", "05"), dawn=cut("05", "06"), beret=cs("Dua anggota") - .1,
-         water=cut("06", "07"), jets=cut("07", "08"), smoke=cs("mengebom") - .1, patrol=cut("08", "09"), candles=cut("09", "10"))
+         water=cut("06", "07"), jets=cut("07", "08"), smoke=cs("melancarkan") - .1, patrol=cut("08", "09"), candles=cut("09", "10"))
 T = dict(y2013=.2 + C["boats"] + .25, n235=cs("235"), pin=lines["03"][0] + .35, stamp=cs("Menuntut"), undur=cs("Tapi mereka"), mac1=cs("Pagi 1") + .1, two=cs("Dua anggota") + .3,
-         six=cs("enam"), mac5=cs("5 Mac") + .15, circle=cs("penceroboh.") - .1, ess=cs("ESSCOM"), ten=cs("Sepuluh"), names=cs("Nama mereka"))
+         six=cs("enam"), mac5=cs("5 Mac") + .15, circle=cs("ke tempat")+.2, ess=cs("ESSCOM"), ten=cs("10 anggota"), names=cs("Nama mereka"))
 json.dump(dict(dur=DUR, lines=lines, caps=caps, cuts=C, t=T), open(f"{R}/assets/timeline.json", "w"), ensure_ascii=False, indent=1)
 rng = np.random.default_rng(7); tt = np.arange(N) / SR
 def lp(x, f):  # one-pole x2 melalui FFT
