@@ -19,3 +19,20 @@ Render semula:
 ```
 cd kl && npx --yes hyperframes@0.10.46 render -q delivery -o ../final/KL_FINAL_1080p.mp4
 ```
+
+## Voiceover (BM)
+Dijana dengan Meta MMS-TTS Bahasa Melayu (`facebook/mms-tts-zlm`, lesen **CC-BY-NC 4.0 — bukan komersial**),
+4 seed per baris, dipilih automatik ikut ketepatan transkripsi Whisper. Fail: `kl/assets/vo/vo0–7.wav`.
+
+| Masa | Ayat |
+|---|---|
+| 0.70 | Selamat datang ke Kuala Lumpur. |
+| 4.35 | Enam setengah pagi. Keluar awal pun, tetap sangkut jam. |
+| 9.35 | Singgah mamak dulu. Roti canai, nasi lemak, teh tarik satu! |
+| 14.35 | Sembilan pagi. Emel, mesyuarat, kopi cawan ketiga. |
+| 19.30 | Pukul lima petang, hujan, tepat masa setiap hari. (kilat + guruh pada "hujan", 20.68s) |
+| 24.40 | Malam di Kuala Lumpur baru bermula. |
+| 29.40 | Melayu, Cina, India. Satu kota, ramai budaya. |
+| 34.40 | Sesak, panas, mahal, tapi inilah rumah kita. |
+
+Muzik diturunkan 0.5 → 0.28 supaya suara jelas.

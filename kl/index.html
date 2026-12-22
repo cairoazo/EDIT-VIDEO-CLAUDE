@@ -368,7 +368,7 @@
       <div class="wipe" style="background:#e2231a"></div>
       <div class="wipe" style="background:#ffcc00"></div>
 
-      <audio id="music" src="assets/sfx/music.wav" data-start="0" data-duration="39" data-volume="0.5" data-fade-out="2" data-track-index="5"></audio>
+      <audio id="music" src="assets/sfx/music.wav" data-start="0" data-duration="39" data-volume="0.28" data-fade-out="2" data-track-index="5"></audio>
       <audio id="fx0" src="assets/sfx/boom.wav" data-start="0.1" data-duration="0.6" data-volume="0.6" data-track-index="6"></audio>
       <audio id="fx1" src="assets/sfx/whoosh.wav" data-start="3.7" data-duration="0.45" data-volume="0.45" data-track-index="7"></audio>
       <audio id="fx2" src="assets/sfx/horn.wav" data-start="6.6" data-duration="0.55" data-volume="0.35" data-track-index="8"></audio>
@@ -380,7 +380,7 @@
       <audio id="fx8" src="assets/sfx/click.wav" data-start="15.6" data-duration="0.05" data-volume="0.4" data-track-index="8"></audio>
       <audio id="fx9" src="assets/sfx/whoosh.wav" data-start="18.7" data-duration="0.45" data-volume="0.45" data-track-index="6"></audio>
       <audio id="fx10" src="assets/sfx/rain.wav" data-start="19" data-duration="5.2" data-volume="0.4" data-track-index="9"></audio>
-      <audio id="fx11" src="assets/sfx/boom.wav" data-start="20.2" data-duration="0.6" data-volume="0.7" data-track-index="7"></audio>
+      <audio id="fx11" src="assets/sfx/boom.wav" data-start="20.68" data-duration="0.6" data-volume="0.7" data-track-index="7"></audio>
       <audio id="fx12" src="assets/sfx/whoosh.wav" data-start="23.7" data-duration="0.45" data-volume="0.45" data-track-index="8"></audio>
       <audio id="fx13" src="assets/sfx/whoosh.wav" data-start="28.7" data-duration="0.45" data-volume="0.45" data-track-index="6"></audio>
       <audio id="fx14" src="assets/sfx/pop.wav" data-start="30.0" data-duration="0.3" data-volume="0.5" data-track-index="7"></audio>
@@ -389,6 +389,14 @@
       <audio id="fx17" src="assets/sfx/ding.wav" data-start="31.6" data-duration="0.8" data-volume="0.5" data-track-index="7"></audio>
       <audio id="fx18" src="assets/sfx/whoosh.wav" data-start="33.7" data-duration="0.45" data-volume="0.45" data-track-index="8"></audio>
       <audio id="fx19" src="assets/sfx/ding.wav" data-start="36.0" data-duration="0.8" data-volume="0.55" data-track-index="6"></audio>
+      <audio id="vo0" src="assets/vo/vo0.wav" data-start="0.7" data-duration="2.56" data-volume="1" data-track-index="10"></audio>
+      <audio id="vo1" src="assets/vo/vo1.wav" data-start="4.35" data-duration="4.52" data-volume="1" data-track-index="11"></audio>
+      <audio id="vo2" src="assets/vo/vo2.wav" data-start="9.35" data-duration="3.89" data-volume="1" data-track-index="10"></audio>
+      <audio id="vo3" src="assets/vo/vo3.wav" data-start="14.35" data-duration="3.8" data-volume="1" data-track-index="11"></audio>
+      <audio id="vo4" src="assets/vo/vo4.wav" data-start="19.3" data-duration="3.67" data-volume="1" data-track-index="10"></audio>
+      <audio id="vo5" src="assets/vo/vo5.wav" data-start="24.4" data-duration="2.93" data-volume="1" data-track-index="11"></audio>
+      <audio id="vo6" src="assets/vo/vo6.wav" data-start="29.4" data-duration="3.41" data-volume="1" data-track-index="10"></audio>
+      <audio id="vo7" src="assets/vo/vo7.wav" data-start="34.4" data-duration="3.43" data-volume="1" data-track-index="11"></audio>
     </div>
 
     <script>
@@ -476,9 +484,9 @@
       tl.fromTo(".s4-umb", { y: -500, rotation: -25 }, { y: 0, rotation: 0, duration: 0.6, ease: "back.out(1.4)" }, 19.5);
       tl.to(".s4-umb", { rotation: 4, duration: 0.5, yoyo: true, repeat: 5, ease: "sine.inOut" }, 20.1);
       tl.fromTo(".s4-person", { y: 0 }, { y: -6, duration: 0.25, yoyo: true, repeat: 15, ease: "sine.inOut" }, 19.2);
-      tl.fromTo("#s4flash", { opacity: 0 }, { keyframes: [{ opacity: 0.85, duration: 0.05 }, { opacity: 0.1, duration: 0.08 }, { opacity: 0.6, duration: 0.05 }, { opacity: 0, duration: 0.35 }] }, 20.15);
-      tl.fromTo(".s4-bolt", { opacity: 0 }, { keyframes: [{ opacity: 1, duration: 0.05 }, { opacity: 0.2, duration: 0.08 }, { opacity: 1, duration: 0.05 }, { opacity: 0, duration: 0.3 }] }, 20.15);
-      tl.fromTo("#sc4 .art", { x: 0 }, { x: 12, duration: 0.05, yoyo: true, repeat: 7 }, 20.2);
+      tl.fromTo("#s4flash", { opacity: 0 }, { keyframes: [{ opacity: 0.85, duration: 0.05 }, { opacity: 0.1, duration: 0.08 }, { opacity: 0.6, duration: 0.05 }, { opacity: 0, duration: 0.35 }] }, 20.63);
+      tl.fromTo(".s4-bolt", { opacity: 0 }, { keyframes: [{ opacity: 1, duration: 0.05 }, { opacity: 0.2, duration: 0.08 }, { opacity: 1, duration: 0.05 }, { opacity: 0, duration: 0.3 }] }, 20.63);
+      tl.fromTo("#sc4 .art", { x: 0 }, { x: 12, duration: 0.05, yoyo: true, repeat: 7 }, 20.68);
 
       // SC5 night market (24-29)
       enter("sc5", 24);
