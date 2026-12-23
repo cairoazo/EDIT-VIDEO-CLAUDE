@@ -1,0 +1,7 @@
+@font-face{font-family:Figtree;font-weight:300 900;font-display:swap;src:url(vendor/figtree.woff2) format("woff2")}
+html{-webkit-text-size-adjust:100%;overscroll-behavior-y:none;background:#0a1730}html[data-tema=cerah]{background:#e9f3f3}
+body{background:transparent;-webkit-tap-highlight-color:transparent}button,a,summary,label{touch-action:manipulation}nav,header,.btn{-webkit-user-select:none;user-select:none}
+.app{padding-top:max(14px,calc(env(safe-area-inset-top) + 4px));padding-left:max(14px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+@media(max-width:640px){.app{padding:max(10px,calc(env(safe-area-inset-top) + 4px)) 16px calc(100px + env(safe-area-inset-bottom))}.toast{bottom:calc(86px + env(safe-area-inset-bottom))}
+dialog{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px)}}
+#pasang{display:flex;gap:12px;align-items:center;margin:0 0 14px}#pasang p{flex:1;font-size:15px}#pasang svg{width:26px;height:26px;color:var(--mint)}

@@ -1,7 +1,7 @@
 // Pembaca penyata bank: CSV, Excel dan PDF. Semuanya berjalan dalam pelayar; tiada fail dihantar ke mana-mana.
 // Hasil setiap baris: {date:'YYYY-MM-DD', desc, amt (sen), type:'in'|'out', bal, ragu, cat, abai}
 (()=>{
-const CDN='https://cdn.jsdelivr.net/npm/',LIB={
+const CDN=self.LIB_PENYATA||'https://cdn.jsdelivr.net/npm/',LIB={
 xlsx:['@e965/xlsx@0.20.3/dist/xlsx.full.min.js','sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT'],
 pdf:['pdfjs-dist@3.11.174/legacy/build/pdf.min.js','sha384-OemFRmhjDZwhIKuUld0HJozkF2YErsgDaCL41trxGQZt4/WgnopJQqQl2DvDZ07Z'],
 kerja:['pdfjs-dist@3.11.174/legacy/build/pdf.worker.min.js','sha384-sS8B4COeBqzQV9DaPpp5cbpF+xz2jPcFbN3L8FL3/dx0RMC6WLUwTUOFm0iFb1lw']};

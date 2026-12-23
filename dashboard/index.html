@@ -87,6 +87,7 @@ header{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;min-height:5
 .empty{text-align:center;padding:26px 12px;color:var(--dim)}.empty .btn{margin-top:12px;color:var(--ink)}
 .all{grid-column:1/-1}.list{display:grid;gap:14px}
 .flt{display:grid;grid-template-columns:minmax(0,1fr) 190px 160px;gap:10px;margin-bottom:12px}
+textarea{font:inherit;color:inherit;width:100%;border-radius:12px;border:1px solid var(--line);background:var(--field);padding:10px 14px;font-size:16px;resize:vertical}
 input,select.f{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--field);padding:0 14px;font-size:16px}
 .row{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:11px 0}.row+.row{border-top:1px solid var(--hair)}.row .bar{grid-column:2/-1}.row .sq{grid-row:span 2}.row input{width:130px;text-align:right}
 .gd{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
@@ -170,6 +171,7 @@ const ico=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 
 // ---------- asas ----------
 const $=id=>document.getElementById(id);
+const APP=document.documentElement.dataset.app==='1',PASANG=APP&&(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const KAT={beli:'Beli-belah',makan:'Makanan',rumah:'Perumahan',angkut:'Pengangkutan',sihat:'Kesihatan',bil:'Bil & utiliti',langgan:'Langganan',lain:'Lain-lain'};
 const MASUK={gaji:'Gaji',bisnes:'Bisnes',masukLain:'Pendapatan lain'};
@@ -279,6 +281,7 @@ sasaran:()=>`<div class="list"><div class="gd">${jenis('sasaran').map(s=>`<secti
 kad:()=>`<div class="gd">${jenis('kad').map(k=>`<section class="card">${plat(k)}<p class="mid" style="margin-top:14px">${rm(bakiKad(k))}</p><p class="dim sm">Baki tersedia pada akhir ${bl(bulan)}</p><button class="link" data-buka="kad" data-id="${esc(k.id)}">Edit kad</button></section>`).join('')}<section class="card">${kosong('Simpan nama dan 4 digit akhir sahaja. Pilih kad ini semasa merekod transaksi supaya bakinya berubah sendiri.','<button class="btn" data-buka="kad">+ Kad baharu</button>')}</section></div>`,
 tetapan:()=>`<div class="gd"><section class="card list"><h2>Profil</h2><p>${esc(prof().nama)||'Tiada nama'}<br><span class="dim sm">Baki permulaan ${rm(prof().awal||0)}</span></p><button class="btn" data-buka="profil">Edit profil</button></section>
  <section class="card list"><h2>Salin data</h2><p class="dim sm">Salin semua transaksi dalam format CSV, kemudian tampal ke Excel atau Google Sheets.</p><button class="btn" id="csv">Salin CSV</button></section>
+ <section class="card list"><h2>Backup dan pulihkan</h2><p class="dim sm">${APP?'Data hanya ada dalam peranti ini. Simpan backup ke Files atau iCloud Drive supaya ia tidak hilang jika phone rosak atau app dibuang.':'Pindahkan data antara dashboard ini dan app iPhone.'}${ingat('kewangan-backup')?' Backup terakhir: '+tkh(ingat('kewangan-backup'))+'.':''}</p>${mod==='sendiri'?`${APP?'<button class="btn pri" id="bfail">Simpan fail backup</button>':''}<button class="btn" id="bsalin">Salin backup</button>`:''}<button class="btn" id="bpulih">Pulihkan daripada backup</button></section>
  <section class="card list"><h2>Import penyata</h2><p class="dim sm">PDF, CSV atau Excel daripada bank. Fail dibaca dalam pelayar ini dan tidak dimuat naik.</p><button class="btn" id="import2">Import fail</button>${jenis('import').reverse().map(x=>`<div class="hd" style="margin:0"><p class="sm">${esc(x.nama)}<br><span class="dim">${x.bil} transaksi, ${tkh(x.tarikh)}</span></p><button class="link del" data-padamimport="${esc(x.id)}">Padam</button></div>`).join('')}</section>
  <section class="card list"><h2>Padam data</h2><p class="dim sm">${mod==='sendiri'?'Memadam semua transaksi, sasaran, kad dan had belanja. Tindakan ini tidak boleh dibatalkan.':'Anda sedang melihat data contoh. Tiada apa untuk dipadam.'}</p>${mod==='sendiri'?'<button class="btn del" data-buka="padam">Padam semua data</button>':''}</section></div>`};
 const NAV=[['utama','Utama'],['transaksi','Transaksi'],['analisis','Analisis'],['kalendar','Kalendar'],['sasaran','Sasaran dan had'],['kad','Kad'],['tetapan','Tetapan']];
@@ -303,8 +306,9 @@ function lukis(){
  $('sub').textContent=SUB[view]||'Ini ringkasan kewangan anda.';
  $('nota').hidden=mod!=='contoh';$('nota').firstChild.textContent=sedia?'Ini data contoh. Cubalah tambah atau edit; perubahan di sini tidak disimpan.':'Ini data contoh. Storan belum dapat dicapai, jadi perubahan tidak disimpan.';$('mula').hidden=!sedia;
  const W=ikutKat().filter(x=>x.h&&x.v>=x.h*.8);
- $('loceng').firstElementChild.innerHTML=ico('loceng')+(W.length?'<b></b>':'');
+ $('loceng').firstElementChild.innerHTML=ico('loceng')+(W.length||perluBackup()?'<b></b>':'');
  $('loceng').lastElementChild.innerHTML=W.length?W.map(x=>`<p><b>${esc(KAT[x.c])}</b> sudah ${Math.round(x.v/x.h*100)}% daripada had ${rm(x.h,0)}.</p>`).join(''):`<p>Tiada amaran untuk ${bl(bulan)}.</p>`;
+ if(perluBackup())$('loceng').lastElementChild.insertAdjacentHTML('beforeend','<p><b>Masa untuk backup.</b> Data hanya ada dalam peranti ini. <a class="link" href="#tetapan">Buka Tetapan</a></p>');
  const f=document.activeElement,fi=f&&$('view').contains(f)&&f.id,val=fi&&f.value,pos=fi&&f.type!=='select-one'?f.selectionStart:null;
  $('view').innerHTML=V[view]();hasil();
  if(fi&&$(fi)){$(fi).focus();if(pos!=null){$(fi).value=val;$(fi).setSelectionRange(pos,pos)}}}
@@ -320,9 +324,10 @@ topup:x=>['Tambah simpanan',F('tambah',`Jumlah untuk ${esc(x.nama)} (RM)`,'',dui
 kad:x=>[x?'Edit kad':'Kad baharu',F('nama','Nama kad',x?.nama,'maxlength="30" placeholder="Contoh: Kad harian" autocomplete="off"')+F('no','4 digit akhir',x?.no,'maxlength="4" inputmode="numeric" autocomplete="off"','Jangan masukkan nombor kad penuh.')+F('awal','Baki permulaan kad (RM)',wang(x?.awal),duit,'Belanja dengan kad ini akan ditolak daripada baki ini.')],
 profil:x=>[mod==='sendiri'?'Edit profil':'Mula dengan data saya',F('nama','Nama panggilan',mod==='sendiri'?x?.nama:'','maxlength="30" autocomplete="off"')+F('awal','Baki sekarang (RM)',mod==='sendiri'?wang(x?.awal):'',duit+' ',mod==='sendiri'?'Baki sebelum transaksi pertama anda direkod.':'Jumlah semua akaun sebelum anda mula merekod transaksi.')],
 padamimport:x=>['Padam import ini?',`<p>Semua transaksi daripada <b>${esc(x.nama)}</b> akan dipadam, termasuk yang sudah diedit.</p>`],
+pulih:()=>['Pulihkan daripada backup','<label for="f-bf">Fail backup<input type="file" id="f-bf" accept=".json,application/json,text/plain" style="padding:10px"></label><label for="f-teks">Atau tampal teks backup<textarea id="f-teks" name="teks" rows="4" autocomplete="off"></textarea></label><p id="binfo" class="sm" role="status"></p>'],
 padam:()=>['Padam semua data?','<p>Semua transaksi, sasaran, kad dan had belanja akan hilang untuk selamanya.</p>']};
 function buka(k,i,nilai){const x=i?D.get(i):k==='profil'?D.get('profil'):null;if(i&&!x)return;borang={k,i};const [t,h]=B[k](x);
- $('frm').innerHTML=`<h2>${t}</h2>${h}<p class="err" id="err" role="alert" hidden></p><div class="ft">${i&&k!=='topup'&&k!=='padamimport'?'<button type="button" class="btn del" id="buang">Padam</button>':''}<button type="button" class="btn" id="batal">Batal</button><button class="btn pri">${k.startsWith('padam')?'Ya, padam':'Simpan'}</button></div>`;
+ $('frm').innerHTML=`<h2>${t}</h2>${h}<p class="err" id="err" role="alert" hidden></p><div class="ft">${i&&k!=='topup'&&k!=='padamimport'?'<button type="button" class="btn del" id="buang">Padam</button>':''}<button type="button" class="btn" id="batal">Batal</button><button class="btn pri">${k==='pulih'?'Semak backup':k.startsWith('padam')?'Ya, padam':'Simpan'}</button></div>`;
  if(nilai){const e=$('frm').elements;if(nilai.type&&e.type){e.type.value=nilai.type;e.cat.innerHTML=pilihKat(nilai.type)}for(const n in nilai)if(e[n])e[n].value=nilai[n]}
  if(!$('dlg').open)$('dlg').showModal();const a=$('f-amt')||$('frm').querySelector('input');a&&a.focus()}
 const tutup=()=>{$('dlg').close()};
@@ -338,11 +343,44 @@ $('frm').addEventListener('submit',async e=>{e.preventDefault();if(!borang)retur
  if(k==='topup'){const t=nom('tambah');if(t==null)return;tutup();tulis(i,{...D.get(i),ada:D.get(i).ada+t});toast(rm(t)+' ditambah ke '+x.nama)}
  if(k==='kad'){const n=nama();if(!n)return;if(!/^\d{4}$/.test(v.no))return ralat('no','Masukkan tepat 4 digit.');const awal=nom('awal',0);if(awal==null)return;tutup();tulis(i||id(),{kind:'kad',nama:n,no:v.no,awal,at:x?.at||Date.now()})}
  if(k==='profil'){const awal=nom('awal',0);if(awal==null)return;const n=v.nama.trim();tutup();if(mod!=='sendiri'){D=new Map();mod='sendiri';bulan=hariIni().slice(0,7);hari='';tulis('profil',{kind:'profil',nama:n,awal,had:{},mula:hariIni()});location.hash='utama';if(lepasMula){lepasMula=false;bukaImport()}}else tulis('profil',{...prof(),kind:'profil',nama:n,awal})}
+ if(k==='pulih'){
+  if(!sedia)return ralat('teks','Storan belum dapat dicapai. Cuba sebentar lagi.');
+  if(!borang.m){let m;try{const f=$('f-bf').files[0];m=bacaBackup(v.teks.trim()||(f?await f.text():''))}catch{return ralat('teks','Ini bukan backup yang sah. Pilih fail backup atau tampal teks penuh.')}
+   if(!borang)return;borang.m=m;$('err').hidden=true;const n=[...m.values()].filter(x=>x.kind==='tx').length;
+   $('binfo').innerHTML=`Backup ini ada <b>${n} transaksi</b>.${mod==='sendiri'?` Ia akan <b>menggantikan</b> ${jenis('tx').length} transaksi dan semua tetapan sedia ada.`:''}`;$('frm').querySelector('.pri').textContent='Ya, pulihkan';return}
+  const m=borang.m,lama=mod==='sendiri'?[...D.keys()].filter(a=>!m.has(a)):[];tutup();
+  if(mod!=='sendiri'){D=new Map();mod='sendiri'}
+  toast('Memulihkan data…');const maju=(a,b)=>a%20||toast(`Memulihkan ${a} daripada ${b}…`);
+  // tulis yang baharu dahulu, padam yang lama selepas itu, supaya kegagalan tidak menghilangkan data
+  let g=await tulisBanyak([...m],maju);if(!g.length)g=await tulisBanyak(lama.map(a=>[a,null]));
+  if(!D.has('profil')&&!txs().length){keContoh();return toast('Data tidak dapat dipulihkan. Cuba lagi.')}
+  bulan=(txs()[0]?.date||hariIni()).slice(0,7);hari='';location.hash='utama';lukis();toast(g.length?'Sebahagian data belum dipulihkan. Pulihkan sekali lagi.':'Data dipulihkan')}
  if(k==='padamimport'){tutup();const T=[...D].filter(([,t])=>t.imp===i).map(([a])=>a);toast('Memadam '+T.length+' transaksi…');const g=await tulisBanyak(T.map(a=>[a,null]),(a,b)=>a%20||toast(`Memadam ${a} daripada ${b}…`));if(g.length)return toast(g.length+' transaksi belum dipadam. Cuba lagi.');if(x.laras)await tulis('profil',{...prof(),awal:(prof().awal||0)-x.laras});await tulis(i,null);toast('Import dipadam')}
  if(k==='padam'){tutup();const K=[...D.keys()].filter(x=>x!=='profil');toast('Memadam data…');if((await tulisBanyak(K.map(x=>[x,null]))).length)return toast('Sebahagian data belum dipadam. Cuba lagi.');await tulis('profil',null);if(!gagal)keContoh()}});
 function keContoh(){mod='contoh';D=contoh();bulan='2026-11';hari='';lukis()}
 
 let jam;function toast(t,undo,label){const e=$('toast');clearTimeout(jam);e.textContent=t;if(undo){const b=document.createElement('button');b.className='link';b.textContent=label||'Batalkan';b.onclick=()=>{e.hidden=true;undo()};e.append(b)}(document.querySelector('dialog[open]')||document.body).append(e);e.hidden=false;jam=setTimeout(()=>e.hidden=true,label?60000:undo?8000:3500)}
+
+// ---------- backup ----------
+const teksBackup=()=>JSON.stringify({app:'dashboard-kewangan',versi:1,tarikh:hariIni(),data:Object.fromEntries(D)});
+function bacaBackup(t){ // terima medan yang dikenali sahaja
+ const o=JSON.parse(t);if(o?.app!=='dashboard-kewangan'||!o.data)throw 0;
+ const n=x=>{if(!Number.isSafeInteger(x))throw 0;return x},s=(x,l=120)=>String(x??'').slice(0,l),tk=x=>{if(!/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(x))throw 0;return x},kid=x=>x&&/^[\w-]{1,40}$/.test(x)?x:'';
+ const m=new Map();
+ for(const [k,x] of Object.entries(o.data)){if(!/^[\w-]{1,40}$/.test(k))throw 0;const at=n(Math.trunc(x.at||0));
+  if(x.kind==='profil'&&k==='profil')m.set(k,{kind:'profil',nama:s(x.nama,30),awal:n(x.awal||0),had:Object.fromEntries(Object.keys(KAT).filter(c=>x.had?.[c]>0).map(c=>[c,n(x.had[c])])),...(x.mula?{mula:tk(x.mula)}:{})});
+  else if(x.kind==='tx'){const type=x.type==='in'?'in':'out',C=type==='in'?MASUK:KAT;if(!(n(x.amt)>0))throw 0;m.set(k,{kind:'tx',type,amt:x.amt,desc:s(x.desc,80),cat:Object.hasOwn(C,x.cat)?x.cat:type==='in'?'masukLain':'lain',date:tk(x.date),kad:kid(x.kad),at,...(kid(x.imp)?{imp:x.imp}:{})})}
+  else if(x.kind==='kad')m.set(k,{kind:'kad',nama:s(x.nama,30),no:/^\d{4}$/.test(x.no)?x.no:'0000',awal:n(x.awal||0),at});
+  else if(x.kind==='sasaran')m.set(k,{kind:'sasaran',nama:s(x.nama,40),target:n(x.target),ada:n(x.ada||0),at});
+  else if(x.kind==='import')m.set(k,{kind:'import',nama:s(x.nama),bil:n(x.bil||0),tarikh:tk(x.tarikh),laras:n(x.laras||0),at})}
+ if(!m.has('profil'))throw 0;return m}
+const catatBackup=()=>{ingat('kewangan-backup',hariIni());lukis()};
+async function failBackup(){
+ const f=new File([teksBackup()],`backup-kewangan-${hariIni()}.json`,{type:'application/json'});
+ if(navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});catatBackup();return toast('Backup disimpan')}catch(e){if(e.name==='AbortError')return}
+ const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);catatBackup()}
+const perluBackup=()=>{if(!APP||mod!=='sendiri'||jenis('tx').length<5)return false;const b=ingat('kewangan-backup');return !b||(Date.now()-new Date(b+'T00:00').getTime())/864e5>30};
+$('frm').addEventListener('input',e=>{if(borang?.k==='pulih'&&borang.m){delete borang.m;$('binfo').textContent='';$('frm').querySelector('.pri').textContent='Semak backup'}});
 
 // ---------- import penyata ----------
 let imp=null,lepasMula=false; // imp: {fail:[{nama,R,semak,...}],baris:[...],ralat:[],kad,kekal,had}
@@ -443,6 +481,8 @@ document.addEventListener('click',e=>{
  else if(b.id==='tambah')buka('tx');else if(b.id==='import'||b.id==='import2')bukaImport();else if(d.padamimport)buka('padamimport',d.padamimport);else if(b.id==='mula')buka('profil');else if(b.id==='batal')tutup();
  else if(b.id==='buang'){const {i}=borang,x=D.get(i);tutup();tulis(i,null);toast('Dipadam',()=>tulis(i,x))}
  else if(b.id==='tema'){const t=document.documentElement.dataset.tema==='gelap'?'cerah':'gelap';document.documentElement.dataset.tema=t;ingat('kewangan-tema',t);lukis()}
+ else if(b.id==='bfail')failBackup();else if(b.id==='bpulih')buka('pulih');
+ else if(b.id==='bsalin')(navigator.clipboard?navigator.clipboard.writeText(teksBackup()):Promise.reject()).then(()=>{catatBackup();toast('Backup disalin. Tampal di Pulihkan daripada backup.')},()=>toast('Pelayar tidak benarkan salinan.'));
  else if(b.id==='csv'){const s=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};const t=['Tarikh,Jenis,Kategori,Keterangan,Jumlah (RM)',...txs().map(x=>[x.date,x.type==='in'?'Pendapatan':'Belanja',s(katNama(x.cat)),s(x.desc),wang(x.amt)].join(','))].join('\n');
   (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('CSV disalin'),()=>toast('Pelayar tidak benarkan salinan.'))}});
 $('view').addEventListener('input',e=>{if(e.target.id==='cari'){q=e.target.value;hasil()}});
@@ -463,7 +503,7 @@ function terima(m){sedia=true;
 async function sambung(){
  if(!window.claude?.use){ // dibuka sebagai fail biasa: simpan dalam pelayar
   let o={};try{o=JSON.parse(ingat('kewangan-data')||'{}')}catch{}
-  sebab='Disimpan dalam pelayar ini';simpan=async(k,v)=>{const s=JSON.stringify(Object.fromEntries(mod==='sendiri'?D:[]));localStorage.setItem('kewangan-data',s)};
+  sebab=PASANG?'Disimpan':'Disimpan dalam pelayar ini';simpan=async(k,v)=>{const s=JSON.stringify(Object.fromEntries(mod==='sendiri'?D:[]));localStorage.setItem('kewangan-data',s)};
   return terima(new Map(Object.entries(o)))}
  const jamMuat=setTimeout(()=>{if(mod==='muat')keContoh();else if(!sedia)toast('Data mungkin belum terkini.')},10000);
  const putus=()=>{clearTimeout(jamMuat);sedia=false;simpan=simpan&&(async()=>{throw{code:'revoked'}});if(mod==='muat')keContoh();else{gagal=mod==='sendiri';lukis()}};
@@ -482,7 +522,7 @@ let tangguh=null;function tunggu(m){ // jangan timpa suntingan yang sedang disim
 
 const t0=ingat('kewangan-tema');if(t0==='cerah')document.documentElement.dataset.tema=t0;
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({bulan,hari,q,fk,fj,contoh:mod==='contoh'?[...D]:null,imp:imp&&!imp.maju&&!imp.sibuk&&imp.fail.length?{...imp,ralat:[]}:null,borang:borang&&{...borang,v:nilai()}}));
+hot?.snapshot?.(()=>({bulan,hari,q,fk,fj,contoh:mod==='contoh'?[...D]:null,imp:imp&&!imp.maju&&!imp.sibuk&&imp.fail.length?{...imp,ralat:[]}:null,borang:borang&&borang.k!=='pulih'?{k:borang.k,i:borang.i,v:nilai()}:null}));
 const mulaApp=async s=>{s=s||{};({bulan='',hari='',q='',fk='',fj=''}=s);laluan();await sambung();
  if(s.contoh||s.borang||s.imp){const t=setInterval(()=>{if(mod==='muat')return;clearInterval(t);if(s.contoh&&mod==='contoh'){D=new Map(s.contoh);bulan=s.bulan||bulan;lukis()}if(s.borang&&!borang)buka(s.borang.k,s.borang.i,s.borang.v);if(s.imp&&!imp&&mod==='sendiri'){imp=s.imp;lukisImport();$('idlg').showModal()}},100)}};
 hot?.ready?hot.ready(mulaApp):mulaApp(hot?.data);
