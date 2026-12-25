@@ -25,7 +25,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--deep);padding:1
 .steps{padding-left:20px;max-width:66ch;display:grid;gap:8px}
 @media(max-width:620px){.hero .in{grid-template-columns:minmax(0,1fr)}video{max-width:300px;margin:auto}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-</style></head><body>
+.pr{background:var(--deep);border-radius:10px;padding:12px;font-size:14px;line-height:1.45}</style></head><body>
 <header class="band hero"><div class="in"><video id="v" src="animatic.mp4" poster="shot09.jpg" controls playsinline preload="metadata"></video>
 <div><h1>Five days to the top of Gunung Tahan</h1><p class="lead">A 30-second vertical story. Six friends start clean and cheerful, get beaten up by a river, a ladder, rain and mud, then raise the flag at 2,187 m. Tap a shot to jump the animatic there.</p><div id="tl"></div></div></div></header>
 <main><section class="band"><div class="in"><h2>Ten shots, frame by frame</h2><div id="shots"></div></div></section>
@@ -37,7 +37,7 @@ const f=x=>x.toFixed(1);const pad=n=>String(n).padStart(2,'0');
 $('#tl').innerHTML=D.shots.map((s,i)=>`<button id="t${s.n}" data-i="${i}"><i>${f(s.a)}s</i><span>${s.t}</span><i>${f(s.d)} sec</i></button>`).join('');
 $('#tl').onclick=e=>{const b=e.target.closest('button');if(b){v.currentTime=D.shots[b.dataset.i].a+.25;v.play().catch(()=>{})}};
 v.ontimeupdate=()=>D.shots.forEach(s=>$('#t'+s.n).setAttribute('aria-current',v.currentTime>=s.a&&v.currentTime<s.a+s.d&&v.currentTime>0));
-$('#shots').innerHTML=D.shots.map((s,i)=>`<article id="shot-${s.n}"><img src="shot${pad(s.n)}.jpg" loading="lazy" alt="${s.act}"><div class="meta">Shot ${s.n}, ${f(s.a)} to ${f(s.a+s.d)} s</div><h3>${s.t}</h3><p>${s.act}</p><dl><div><dt>Camera</dt><dd>${s.cam}</dd></div><div><dt>Sound</dt><dd>${s.snd}</dd></div><div><dt>Caption</dt><dd>${s.day?s.day+' / '+s.cap:'GUNUNG TAHAN'}</dd></div></dl><button class="copy" data-i="${i}">Copy video prompt</button></article>`).join('');
+$('#shots').innerHTML=D.shots.map((s,i)=>`<article id="shot-${s.n}"><img src="shot${pad(s.n)}.jpg" loading="lazy" alt="${s.act}"><div class="meta">Shot ${s.n}, ${f(s.a)} to ${f(s.a+s.d)} s</div><h3>${s.t}</h3><p>${s.act}</p><dl><div><dt>Camera</dt><dd>${s.cam}</dd></div><div><dt>Sound</dt><dd>${s.snd}</dd></div><div><dt>Caption</dt><dd>${s.day?s.day+' / '+s.cap:'GUNUNG TAHAN'}</dd></div></dl><p class="pr">${s.pr} ${D.style}</p><button class="copy" data-i="${i}">Copy video prompt</button></article>`).join('');
 const C=[['arif','Arif','The lead. Quiet, stubborn, always first up the ladder.'],['mei','Mei','Reads the map. Round glasses, orange and green kit.'],['ravi','Ravi','The loud one. Curly hair, beard, red boots.'],['siti','Siti','Nervous at the river, first to cheer at the top.'],['jai','Jai','Wore cream trousers to a jungle. Pays for it in the mud.'],['pakman','Pak Man','The guide. Bucket hat, silver moustache, never in a hurry.']];
 $('#cast').innerHTML=C.map(([k,n,d])=>`<article><div class="o">${[['trail','Trail'],['rain','Rain'],['summit','Summit']].map(([o,l])=>`<figure><img src="${k}-${o}.jpg" loading="lazy" alt="${n}, ${l.toLowerCase()} outfit"><figcaption>${l}</figcaption></figure>`).join('')}</div><h3>${n}</h3><p>${d}</p></article>`).join('');
 $('#lock').textContent=D.style;
