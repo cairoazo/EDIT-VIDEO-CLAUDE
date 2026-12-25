@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Gunung Tahan storyboard</title>
+<meta name="claude:search" content="Storyboard for a 30 second vertical 9:16 3D cartoon video about a small group hiking Gunung Tahan, Malaysia. Plays the animatic, lists ten shots with action, camera, sound and a copyable image-to-video prompt, and shows six hikers in three outfits each. Deep rainforest green with sand and flag red.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito+Sans:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0d2b20;--deep:#081f17;--ink:#f6ecd6;--dim:#b9cbb4;--sand:#e9c17e;--red:#d8342b}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,52px)}h2{font-size:clamp(30px,4.5vw,40px)}h3{font-size:23px}p{margin:0}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.in{max-width:1240px;margin:auto}img,video{display:block;width:100%}
+.hero{background:var(--deep)}.hero .in{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+video{aspect-ratio:9/16;border-radius:18px;background:#000}.lead{margin:14px 0 26px;font-size:17px;max-width:56ch;color:var(--dim)}
+#tl{display:grid;gap:4px}#tl button{display:grid;grid-template-columns:52px minmax(0,1fr) 74px;gap:12px;align-items:center;min-height:44px;padding:3px 10px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+#tl button:hover{background:#ffffff12}#tl button[aria-current=true]{background:var(--red);color:#fff}#tl i{font-style:normal;font-variant-numeric:tabular-nums;font-size:14px;opacity:.85}#tl i:last-child{text-align:right}
+:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+#shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:36px 24px;margin-top:28px}
+#shots article{display:flex;flex-direction:column;gap:10px;scroll-margin-top:16px}#shots img{border-radius:14px;aspect-ratio:9/16;object-fit:cover}
+.meta{color:var(--sand);font-weight:700;font-size:15px}dl{margin:0;display:grid;gap:5px;font-size:15px}dl div{display:grid;grid-template-columns:68px minmax(0,1fr)}dt{color:var(--dim)}dd{margin:0}
+.copy{margin-top:auto;min-height:44px;border:2px solid var(--sand);border-radius:10px;background:none;color:var(--sand);font:700 15px "Nunito Sans",sans-serif;cursor:pointer}.copy:hover{background:var(--sand);color:var(--deep)}
+.cast{background:var(--sand);color:#2a1a0c}.cast p{max-width:62ch}#cast{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:32px 28px;margin-top:26px}
+#cast .o{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:14px;overflow:hidden;margin-bottom:10px}figure{margin:0}figcaption{background:#2a1a0c;color:var(--sand);text-align:center;font-size:14px;padding:4px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--deep);padding:18px;border-radius:12px;font:15px/1.55 "Nunito Sans",sans-serif;margin:16px 0}#style{padding:0 18px}
+.steps{padding-left:20px;max-width:66ch;display:grid;gap:8px}
+@media(max-width:620px){.hero .in{grid-template-columns:minmax(0,1fr)}video{max-width:300px;margin:auto}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header class="band hero"><div class="in"><video id="v" src="animatic.mp4" poster="shot09.jpg" controls playsinline preload="metadata"></video>
+<div><h1>Five days to the top of Gunung Tahan</h1><p class="lead">A 30-second vertical story. Six friends start clean and cheerful, get beaten up by a river, a ladder, rain and mud, then raise the flag at 2,187 m. Tap a shot to jump the animatic there.</p><div id="tl"></div></div></div></header>
+<main><section class="band"><div class="in"><h2>Ten shots, frame by frame</h2><div id="shots"></div></div></section>
+<section class="band cast"><div class="in"><h2>Six hikers, three outfits each</h2><p>Names are placeholders. Arif is a cartoon based on the selfie: swept fringe, thin moustache, navy jersey with yellow blocks and red chevrons.</p><div id="cast"></div></div></section>
+<section class="band"><div class="in"><h2>Turning frames into moving shots</h2><ol class="steps" style="margin-top:18px"><li>Use each frame as the start image in an image-to-video tool such as Kling, in 9:16.</li><li>Paste that shot's prompt. The copy button already includes the style lock below.</li><li>Generate 5 seconds, then trim to the length on the shot list.</li><li>Add captions in the edit. The frames carry no burned-in captions.</li></ol><pre id="lock"></pre><button class="copy" id="style">Copy style lock</button></div></section></main>
+<script>{
+const D=/*DATA*/null;const $=q=>document.querySelector(q),v=$('#v');let t=0;D.shots.forEach(s=>{s.a=t;t+=s.d});
+const f=x=>x.toFixed(1);const pad=n=>String(n).padStart(2,'0');
+$('#tl').innerHTML=D.shots.map((s,i)=>`<button id="t${s.n}" data-i="${i}"><i>${f(s.a)}s</i><span>${s.t}</span><i>${f(s.d)} sec</i></button>`).join('');
+$('#tl').onclick=e=>{const b=e.target.closest('button');if(b){v.currentTime=D.shots[b.dataset.i].a+.25;v.play().catch(()=>{})}};
+v.ontimeupdate=()=>D.shots.forEach(s=>$('#t'+s.n).setAttribute('aria-current',v.currentTime>=s.a&&v.currentTime<s.a+s.d&&v.currentTime>0));
+$('#shots').innerHTML=D.shots.map((s,i)=>`<article id="shot-${s.n}"><img src="shot${pad(s.n)}.jpg" loading="lazy" alt="${s.act}"><div class="meta">Shot ${s.n}, ${f(s.a)} to ${f(s.a+s.d)} s</div><h3>${s.t}</h3><p>${s.act}</p><dl><div><dt>Camera</dt><dd>${s.cam}</dd></div><div><dt>Sound</dt><dd>${s.snd}</dd></div><div><dt>Caption</dt><dd>${s.day?s.day+' / '+s.cap:'GUNUNG TAHAN'}</dd></div></dl><button class="copy" data-i="${i}">Copy video prompt</button></article>`).join('');
+const C=[['arif','Arif','The lead. Quiet, stubborn, always first up the ladder.'],['mei','Mei','Reads the map. Round glasses, orange and green kit.'],['ravi','Ravi','The loud one. Curly hair, beard, red boots.'],['siti','Siti','Nervous at the river, first to cheer at the top.'],['jai','Jai','Wore cream trousers to a jungle. Pays for it in the mud.'],['pakman','Pak Man','The guide. Bucket hat, silver moustache, never in a hurry.']];
+$('#cast').innerHTML=C.map(([k,n,d])=>`<article><div class="o">${[['trail','Trail'],['rain','Rain'],['summit','Summit']].map(([o,l])=>`<figure><img src="${k}-${o}.jpg" loading="lazy" alt="${n}, ${l.toLowerCase()} outfit"><figcaption>${l}</figcaption></figure>`).join('')}</div><h3>${n}</h3><p>${d}</p></article>`).join('');
+$('#lock').textContent=D.style;
+const cp=(b,x)=>navigator.clipboard.writeText(x).then(()=>{const o=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=o,1400)}).catch(()=>{b.textContent='Copy was blocked'});
+$('#shots').onclick=e=>{const b=e.target.closest('.copy');if(b)cp(b,D.shots[b.dataset.i].pr+' '+D.style)};$('#style').onclick=e=>cp(e.target,D.style);
+}</script></body></html>

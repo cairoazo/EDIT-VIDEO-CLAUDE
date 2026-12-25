@@ -1,0 +1,7 @@
+// Caption PNGs for the animatic (transparent, 1080x1920).
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path');const out=process.argv[2];
+const D=JSON.parse(fs.readFileSync(path.join(__dirname,'shots.json')));const f=w=>fs.readFileSync(path.join(__dirname,`../project/assets/fonts/montserrat-latin-${w}-normal.woff2`)).toString('base64');
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1920}});
+const css=`<style>${[800,900].map(w=>`@font-face{font-family:m;font-weight:${w};src:url(data:font/woff2;base64,${f(w)})}`).join('')}*{margin:0}body{font-family:m;width:1080px;text-align:center;color:#fff}.a{position:absolute;top:235px;width:100%}.d{display:inline-block;background:#d8342b;font:800 42px m;padding:12px 32px;border-radius:14px;letter-spacing:2px}.c{font:900 88px/1.05 m;margin-top:20px;text-shadow:0 5px 0 #0006,0 0 34px #000a}.t{font:900 142px/.98 m;text-shadow:0 7px 0 #0005,0 0 40px #0008}.s{font:800 50px m;margin-top:28px;text-shadow:0 0 24px #000a}</style>`;
+for(const s of D.shots){await p.setContent(css+(s.n<10?`<div class=a><span class=d>${s.day}</span><div class=c>${s.cap}</div></div>`:`<div class=a style="top:170px"><div class=t>GUNUNG<br>TAHAN</div></div>`));await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(80);await p.screenshot({path:path.join(out,`cap${s.n}.png`),omitBackground:true})}
+await b.close()})();
