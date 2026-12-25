@@ -144,13 +144,13 @@ def vo(n,t0,g,pit=1.):
     a,r=sf.read(f'vo_{n}_am_onyx.wav'); w=np.where(np.abs(a)>.02)[0]; a=a[w[0]:w[-1]+2000]
     a=resample_poly(a,int(SR/100/pit),int(r/100)); a=a/np.abs(a).max(); a=np.tanh(1.8*flt(a,90,'high'))
     add('vo',a,t0,g); print(n,t0,len(a)/SR); return len(a)/SR
-vo('focus',4.08,.55,.94); L=vo('final',13.6,.95,.95)
+vo('focus',4.06,1.25,1.); L=vo('final',13.66,1.5,1.)
 # reverb + mix
 def ir(d,k): t=tt(d); return np.stack([flt(nz(d),5000)*np.exp(-t*k) for _ in(0,1)],1)*.03
 def rev(x,d,k,m): I=ir(d,k); return x+m*np.stack([fftconvolve(x[:,c],I[:,c])[:len(x)] for c in(0,1)],1)
-vd=np.abs(bus['vo']).max(1); vd=flt(vd,6,o=1); duck=1/(1+2.0*np.clip(vd,0,1)/.3)[:,None]
+vd=np.abs(bus['vo']).max(1); vd=flt(vd,6,o=1); duck=1/(1+6.0*np.clip(vd,0,1)/.3)[:,None]
 bus['mus'][int(7.12*SR):int(7.8*SR)]*=.12   # hush before ignition
-mix=(rev(bus['mus'],1.2,5,.35)*.8+rev(bus['sfx'],1.6,4,.4)*.75+rev(bus['eng'],.7,8,.25)*.8)*duck+rev(bus['vo'],1.5,4,.35)*1.
+mix=(rev(bus['mus'],1.2,5,.35)*.8+rev(bus['sfx'],1.6,4,.4)*.75+rev(bus['eng'],.7,8,.25)*.8)*duck+rev(bus['vo'],1.2,6,.15)*1.
 mix=flt(mix[:N],28,'high'); f=int(.25*SR); mix[-f:]*=np.linspace(1,0,f)[:,None]**1.5
 mix=np.tanh(mix*.6); sf.write('mix.wav',mix/np.abs(mix).max()*.94,SR)
 for i in range(15): s=mix[i*SR:(i+1)*SR]; print(i,round(20*np.log10(np.sqrt((s**2).mean())),1),end=' | ')
