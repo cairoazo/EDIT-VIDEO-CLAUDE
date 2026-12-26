@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<title>Terapung</title>
+<meta name="claude:search" content="A first-person 3D ocean survival game in Malay. The player lives on a small raft, dives for food, scrap and radio parts, builds more raft, and fights off a megalodon, a giant squid and a deep-sea serpent until a rescue ship arrives. Similar in spirit to Raft or Stranded Deep, with keyboard, mouse and touch controls.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="menu">
+<canvas id="view" aria-label="Paparan permainan"></canvas>
+<div id="hurt"></div>
+<div id="low"></div>
+
+<div id="hud">
+  <div id="compass"><div id="marks"></div><i></i></div>
+  <div id="goal"><b id="clock"></b><span id="goaltext"></span></div>
+  <div id="cross"></div>
+  <div id="danger"></div>
+  <div id="prompt"></div>
+  <div id="toast" role="status"></div>
+  <div id="stats"></div>
+  <div id="bar"></div>
+</div>
+
+<div id="touch">
+  <div id="stick"><i></i></div>
+  <button data-k="attack" class="big">Tikam</button>
+  <button data-k="use">Ambil</button>
+  <button data-k="up">Naik</button>
+  <button data-k="down">Turun</button>
+  <button data-k="lamp">Lampu</button>
+  <button data-k="pause" class="pause">Rehat</button>
+</div>
+
+<main id="panel">
+  <h1 id="title">Terapung</h1>
+  <p id="lead">Kapal anda karam. Cari tiga komponen radio di dasar laut, hantar isyarat SOS, dan bertahan sampai kapal penyelamat tiba. Sesuatu yang besar sedang mengelilingi rakit anda.</p>
+  <button id="play">Mula bermain</button>
+  <dl id="keys">
+    <div><dt>W A S D</dt><dd>Gerak dan berenang</dd></div>
+    <div><dt>Tetikus</dt><dd>Pandang, klik untuk tikam</dd></div>
+    <div><dt>Space / C</dt><dd>Naik atau lompat / selam</dd></div>
+    <div><dt>Shift</dt><dd>Laju, tetapi menarik jerung</dd></div>
+    <div><dt>E</dt><dd>Ambil dan guna</dd></div>
+    <div><dt>1 hingga 6</dt><dd>Makan, minum, bina</dd></div>
+    <div><dt>F</dt><dd>Lampu suluh</dd></div>
+    <div><dt>M</dt><dd>Bunyi hidup atau mati</dd></div>
+  </dl>
+  <p id="best"></p>
+</main>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/env.js"></script>
+<script src="js/world.js"></script>
+<script src="js/creatures.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
