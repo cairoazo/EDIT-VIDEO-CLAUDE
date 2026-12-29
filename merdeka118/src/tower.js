@@ -68,7 +68,7 @@ export function buildTower(){
   const rib=mat({col:true,clip:`if(vP.y>uGlass-61.)discard;`,surf:`float w=vC.x;s.alb=vec3(.55,.58,.6);s.ro=.3;s.me=.85;s.em=vec3(.82,.9,1.)*uLed*w*w*w*2.6;`});
   G.add(new T.Mesh(rb.build(),rib));
   // teras konkrit
-  const cr=[0,130,260,390,505].map((h,i)=>{const k=1-i*.03;const S=[[5,-21*k],[15,-4],[15,4],[5,21*k]];return[...S,...S.slice().reverse().map(([x,z])=>[-x,z])].map(([x,z])=>v3(x,h-25,z))});
+  const cr=[0,130,260,390,549].map((h,i)=>{const k=1-i*.03;const S=[[5,-21*k],[15,-4],[15,4],[5,21*k]];return[...S,...S.slice().reverse().map(([x,z])=>[-x,z])].map(([x,z])=>v3(x,h-25,z))});
   const conc=`float l=vP.y/4.39;float n=fbm(vUv*vec2(.35,.5)+3.);float st=fbm3(vec2(vUv.x*1.3,vUv.y*.06));
    float age=smoothstep(0.,60.,uCore-vP.y);s.alb=mix(vec3(.19,.195,.2),vec3(.40,.385,.36),age)*(.72+.5*n)*(.78+.4*st);
    s.alb*=1.-.45*gl(l,.05);s.alb*=1.-.22*gl(vUv.x/2.4,.03);float th=gl(vUv.x/1.2,.09)*gl(l*3.+.5,.09);s.alb*=1.-.5*th;s.ro=.86;s.f0=.03;
@@ -90,7 +90,7 @@ export function buildTower(){
   G.add(new T.Mesh(st.build(),mat({col:true,clip:`if(vP.y>uFloor+9.)discard;`,surf:`float n=fbm(vP.xy*.4+vP.z);s.alb*=.6+.8*n;s.ro=vC.x>vC.y*1.6?.5:.85;s.me=vC.x>vC.y*1.6?.35:0.;`})));
   // spire
   const sr=[];const SP=[[500,6.6,0],[545,6.0,.35],[566,4.6,.1],[600,4.4,.6],[628,3.0,.25],[655,2.2,.7],[678.9,.55,.4]];for(const[h,r,a]of SP){const q=[];for(let k=0;k<6;k++){const t=-(k/6*6.283+a*.55);q.push(v3(Math.cos(t)*r,h,Math.sin(t)*r-29))}sr.push(q)}
-  const spm=mat({vert:`p.y-=(1.-uSpire)*170.;`,clip:`if(vP.y<517.||uGlass<480.&&vP.y<560.&&uSpire<.01)discard;`,surf:`float f=vUv.y/3.;float r=h21(vec2(floor(vUv.x/1.2),floor(f)));s.alb=vec3(.02,.05,.08);s.f0=.2;s.ro=.09+.05*r;float m=max(gl(f,.06),gl(vUv.x/1.2,.07));s.alb=mix(s.alb,vec3(.35,.38,.42),m);s.me=m*.8;s.ro=mix(s.ro,.35,m);s.em=vec3(.82,.9,1.)*uLed*(.22+.55*gl(vUv.y/8.,.16));`});
+  const spm=mat({vert:`p.y-=(1.-uSpire)*170.;`,clip:`if(vP.y<517.||uGlass<480.&&vP.y<560.&&uSpire<.01)discard;`,surf:`float f=vUv.y/3.;float r=h21(vec2(floor(vUv.x/1.2),floor(f)));s.alb=vec3(.02,.05,.08);s.f0=.2;s.ro=.09+.05*r;float m=max(gl(f,.06),gl(vUv.x/1.2,.07));s.alb=mix(s.alb,vec3(.35,.38,.42),m);s.me=m*.8;s.ro=mix(s.ro,.35,m);s.em=vec3(.82,.9,1.)*uLed*(.62+.6*gl(vUv.y/8.,.16)*(1.-smoothstep(500.,1100.,distance(cameraPosition,vW))*.6));`});
   G.add(new T.Mesh(loft(sr),spm));
   // hologram
   const HO=`float h=vW.y;if(h>uHolo||h<uCut)discard;vec3 V=normalize(cameraPosition-vW);float fr=pow(1.-abs(dot(V,normalize(vN))),2.);

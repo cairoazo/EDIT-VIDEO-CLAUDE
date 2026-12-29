@@ -45,7 +45,7 @@ export function buildWorld(tower){
   // pantulan hologram pada lopak & cahaya cyan pada tanah
   {vec3 V=normalize(vW-cameraPosition);vec3 r=reflect(V,normalize(s.n+vec3(n2-.5,0,n3-.5)*.02));float tt=max(-dot(vW.xz,r.xz)/max(dot(r.xz,r.xz),1e-4),0.);vec3 h=vW+r*tt;float dd=length(h.xz);float w=mix(33.,4.,smoothstep(500.,560.,h.y));
    float on=smoothstep(w+2.,w-2.,dd)*step(h.y,uHolo)*step(5.,tt)*(.35+.65*gl(h.y/22.,.15));float fr=.06+.94*pow(1.-abs(V.y),5.);s.em+=vec3(.05,.7,1.)*on*uHoloA*fr*(1.-smoothstep(.08,.35,s.ro))*1.5;
-   float rr=length(p);s.em+=s.alb*vec3(.05,.75,1.)*uHoloA*min(uHolo/250.,1.)*9.*exp(-max(rr-30.,0.)*.016);}
+   float rr=length(p);s.em+=s.alb*vec3(.05,.75,1.)*uHoloA*min(uHolo/250.,1.)*9.*exp(-max(uCut,0.)*.07)*exp(-max(rr-30.,0.)*.016);}
   // imbasan laser
   if(uScan>-9000.){float x=p.x*.94+p.y*.34;float d=uScan-x;float in_=step(0.,d)*smoothstep(260.,60.,d)*smoothstep(24.,-4.,sd);float hgt=fbm(p*.012+3.)*22.;float ct=gl(hgt,.05);float gd=max(gl(p.x/10.,.018),gl(p.y/10.,.018));
    s.em+=vec3(.04,.75,1.)*(in_*(ct*1.0+gd*.42+.012)+smoothstep(1.6,0.,abs(d))*5.*smoothstep(30.,10.,sd)+exp(-abs(d)*.12)*.25*step(0.,d)*smoothstep(24.,4.,sd));}
