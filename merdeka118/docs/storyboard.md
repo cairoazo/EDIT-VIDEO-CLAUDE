@@ -1,4 +1,4 @@
-# Skrip dan storyboard (draf untuk kelulusan)
+# Skrip dan storyboard (diluluskan 29 Disember 2026)
 
 **Tajuk:** MACAM MANA MERDEKA 118 DIBANGUN? *(kini Menara Merdeka Maybank)*
 **Durasi:** 85 s, 2550 bingkai pada 30 fps. **Muzik:** 96 BPM, 1 bar = 2.5 s, jadi setiap potongan jatuh tepat pada bar.
@@ -23,3 +23,8 @@
 - Bingkai disimpan dalam folder berasingan mengikut babak; bingkai yang sudah ada dilangkau apabila disambung.
 - Teks dan sari kata ditindih selepas post-processing.
 - Tiada GPU: volumetrik, DOF dan motion blur mesti dioptimumkan. Masa render akan diukur pada peringkat still.
+
+## Perubahan selepas kelulusan (peringkat still)
+- Babak 2: Stadium Negara (1962) tidak ditunjukkan pada 1958; muncul selepas imbasan laser. Kad "1958" tamat sebelum tapak bertukar menjadi tempat letak kereta.
+- Susunan bangunan bandar, pentas cendawan dan reka bentuk 2057 ialah tafsiran, bukan peta atau pelan tepat.
+- Prestasi: kira-kira 2-4 s sebingkai pada 1080p, jadi 2550 bingkai dianggar 1.5-2.5 jam.
