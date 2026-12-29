@@ -60,7 +60,7 @@ export class Post{
   const vm=this.volM.uniforms;vm.uShadow.value=this.sh.depthTexture;vm.uVol.value.set(...s.vol);vm.uHoloP.value.set(U.uHolo.value,U.uHoloA.value*(s.holoFog??1),0);this.q(this.volM,this.vol);
   const vb=this.volB.uniforms;vb.t.value=this.vol.texture;vb.dir.value.set(4/this.W,0);this.q(this.volB,this.vol2);vb.t.value=this.vol2.texture;vb.dir.value.set(0,4/this.H);this.q(this.volB,this.vol);
   const cu=this.comb.uniforms;cu.t.value=this.main.texture;cu.tA.value=this.ao.texture;cu.tV.value=this.vol.texture;this.q(this.comb,this.a);
-  let cur=this.a,oth=this.b;if(s.dof){this.dof.uniforms.t.value=cur.texture;this.dof.uniforms.uF.value.set(s.dof[0],s.dof[1]*this.H/1080,s.dof[2]*this.H/1080);this.q(this.dof,oth);[cur,oth]=[oth,cur]}
+  let cur=this.a,oth=this.b;if(s.dof){this.dof.uniforms.t.value=cur.texture;this.dof.uniforms.uF.value.set(s.dof[0],s.dof[1]*Math.min(this.W,this.H)/1080,s.dof[2]*Math.min(this.W,this.H)/1080);this.q(this.dof,oth);[cur,oth]=[oth,cur]}
   this.mb.uniforms.t.value=cur.texture;this.q(this.mb,oth);[cur,oth]=[oth,cur];
   let src=cur.texture;this.bl.forEach(([d],i)=>{const x=this.down.uniforms;x.t.value=src;x.px.value.set(.5/d.width,.5/d.height);x.th.value=i?0:(s.th||1.1);this.q(this.down,d);src=d.texture});
   for(let i=this.bl.length-2;i>=0;i--){const x=this.up.uniforms;x.t.value=this.bl[i][0].texture;x.t2.value=src;x.px.value.set(1/this.bl[i+1][0].width,1/this.bl[i+1][0].height);this.q(this.up,this.bl[i][1]);src=this.bl[i][1].texture}

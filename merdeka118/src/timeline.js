@@ -22,6 +22,13 @@ export function camera(i,t,cam){let p,q,f=45;const u=(t-CUTS[i])/(CUTS[i+1]-CUTS
  if(i==3){const h=core(t);const k=mv(u),a=lerp(.75,3.55,k),r=lerp(150,300,ss(0,.8,u));p=v3(Math.cos(a)*r,lerp(14,h-52,ss(0,.55,u)),Math.sin(a)*r);q=v3(0,h-lerp(2,30,ss(0,.6,u)),0);f=lerp(56,46,u)}
  if(i==4){if(t<58.75){const k=mv((t-55)/3.75);p=cut([76,292,52],[92,312,30],k);q=cut([20,300,14],[18,322,8],k);f=40}else{const k=mv((t-58.75)/8.75);p=cut([330,330,380],[392,62,432],k);q=cut([0,455,0],[-6,336,0],k);f=lerp(44,58,k)}}
  if(i==5){const k=mv(u);const c=new T.CatmullRomCurve3([v3(-760,150,820),v3(-430,235,600),v3(-120,330,560),v3(260,300,760),v3(420,250,960)],false,'centripetal');p=c.getPoint(clamp(k));q=cut([-60,250,0],[0,344,0],k);f=lerp(54,50,k)}
+ if(cam.aspect<1){ // bingkai menegak 9:16: sudut lebih luas, subjek di dua pertiga atas, ruang teks di bawah
+  if(i==0){const k=mv(u);q=cut([-22,176,20],[-14,206,16],k);f=76}
+  if(i==1){const k=mv(u);const o=lerp(62,14,k);q=v3(24-.56*o,lerp(-34,-26,k),60+.83*o);f=66}
+  if(i==2){if(t<30.5){const k=mv((t-20)/10.5);p=cut([100,74,176],[5,-34,136],k);q=cut([4,-14,-10],[0,-56,0],k);f=lerp(62,68,k)}else{const k=mv((t-30.5)/4.5);q=cut([3,-23.6,-14],[-2,-24,-14],k);f=62}}
+  if(i==3){const h=core(t);q.y=h-lerp(16,64,ss(0,.6,u));f=lerp(70,62,u)}
+  if(i==4){if(t<58.75){q.y-=8;f=62}else{const k=mv((t-58.75)/8.75);q=cut([0,410,0],[-4,252,0],k);f=lerp(56,70,k)}}
+  if(i==5){const k=mv(u);q=cut([-10,250,0],[0,262,0],k);f=lerp(64,62,k)+8*Math.sin(Math.PI*clamp(k))}}
  cam.position.copy(p);cam.up.set(0,1,0);cam.fov=f;cam.near=i==2&&t>=30.5?.3:1.5;cam.far=16000;cam.lookAt(q);cam.updateProjectionMatrix();cam.updateMatrixWorld(true);cam.userData={p,q}}
 const core=t=>lerp(26,518,Math.pow(clamp((t-35.4)/18.2),.92));
 export function apply(t,W,tw){const i=sceneAt(t),l=t-CUTS[i],s={i,shC:v3(0,60,0),shSize:420,vol:[.0006,.012,0,1400],exp:1,fade:1};
@@ -38,7 +45,7 @@ export function apply(t,W,tw){const i=sceneAt(t),l=t-CUTS[i],s={i,shC:v3(0,60,0)
   W.cranes.forEach((c,q)=>{c.userData.jib.rotation.y=c.userData.ry+Math.sin(t*.55+q*2.1)*1.1})}
  if(i==4){const k=ss(58.75,63.5,t);s.exp=mood(t<58.75?mixM(M.gold,M.dusk,.15):mixM(M.gold,M.dusk,ss(58.75,64,t)),t<58.75?dir(150,20):dir(258,lerp(10,3.4,k)),t);if(t>=58.75){U.uNight.value*=.72}U.uFog.value.set(.00034,.0036,1,0);s.vol=[.00020,.005,0,1600];U.uCore.value=512;U.uFloor.value=520;U.uSpire.value=t<58.75?0:ease((t-58.9)/3.5);U.uGlass.value=t<58.75?lerp(300,372,(t-55)/3.75):lerp(330,640,ss(58.75,62.2,t));
   U.uLed.value=t>=62.5?.36*(ss(62.5,62.75,t))*(1+1.6*Math.exp(-(t-62.5)*2.6)):0;s.shSize=t<58.75?130:420;s.shC=t<58.75?v3(20,310,10):v3(0,260,0);if(t<58.75){s.dof=[66,190,8];U.uFloor.value=519}W.pt.value.set(60,560,0,.35)}
- if(i==5){s.exp=mood(mixM(M.blue,M.dusk,.18),dir(282,2),t);U.uFog.value.set(.00040,.0040,1,0);s.vol=[.00022,.005,0,1600];U.uCore.value=512;U.uFloor.value=520;U.uSpire.value=1;U.uGlass.value=640;U.uLed.value=.62;U.uHolo.value=720;U.uHoloA.value=.07;s.holoFog=2;W.pt.value.set(200,560,0,.16);s.fade=1-ss(84.3,85,t);s.bloom=.10}
+ if(i==5){s.exp=mood(mixM(M.blue,M.dusk,.18),dir(282,2),t);U.uSunC.value.multiplyScalar(.4);U.uFog.value.set(.00040,.0040,1,0);s.vol=[.00022,.005,0,1600];U.uCore.value=512;U.uFloor.value=520;U.uSpire.value=1;U.uGlass.value=640;U.uLed.value=.62;U.uHolo.value=720;U.uHoloA.value=.07;s.holoFog=2;W.pt.value.set(200,560,0,.16);s.fade=1-ss(84.3,85,t);s.bloom=.10}
  if(i<5){const d=CUTS[i+1]-t;s.fade*=ss(-.02,.12,d)}s.fade*=i==0?ss(-.05,.12,t):ss(-.03,.1,l);
  // tren, dron, kenderaan terbang
  {const n=W.rail.length-1,x=((t*.022+.12)%1)*n,a=W.rail[Math.floor(x)],b=W.rail[Math.min(n,Math.floor(x)+1)];W.train.position.lerpVectors(a,b,x%1);W.train.rotation.y=Math.atan2(b.x-a.x,b.z-a.z)}

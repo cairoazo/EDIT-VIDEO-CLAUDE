@@ -28,3 +28,6 @@
 - Babak 2: Stadium Negara (1962) tidak ditunjukkan pada 1958; muncul selepas imbasan laser. Kad "1958" tamat sebelum tapak bertukar menjadi tempat letak kereta.
 - Susunan bangunan bandar, pentas cendawan dan reka bentuk 2057 ialah tafsiran, bukan peta atau pelan tepat.
 - Prestasi: kira-kira 2-4 s sebingkai pada 1080p, jadi 2550 bingkai dianggar 1.5-2.5 jam.
+
+## Format akhir: 9:16 (1080x1920)
+Atas permintaan, versi akhir menegak. Kamera disusun semula bagi setiap babak (bukan potongan daripada 16:9); teks berada dalam zon selamat TikTok/Reels/Shorts. Versi 16:9 masih boleh dirender: `node render.js --w 1920 --h 1080 --frames 0 2550`.

@@ -1,10 +1,10 @@
 import * as T from 'three';
 import {U,v3} from './lib.js';import {buildTower} from './tower.js';import {buildWorld} from './world.js';import {Post} from './post.js';import {apply,camera,sceneAt,FPS} from './timeline.js';import {drawHUD,SUBS} from './hud.js';
-const Q=new URLSearchParams(location.search);const W=+(Q.get('w')||1920),Hh=Math.round(W*9/16);
+const Q=new URLSearchParams(location.search);const W=+(Q.get('w')||1920),Hh=+(Q.get('h')||Math.round(W*9/16));
 const cv=document.createElement('canvas');const r=new T.WebGLRenderer({canvas:cv,antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});r.setPixelRatio(1);r.setSize(W,Hh,false);r.autoClear=false;r.debug.checkShaderErrors=true;r.info.autoReset=false;U.uRes.value.set(W,Hh);
 const out=document.createElement('canvas');out.width=W;out.height=Hh;document.body.append(out);const ctx=out.getContext('2d',{willReadFrequently:false});
 const scene=new T.Scene();scene.matrixWorldAutoUpdate=true;const tw=buildTower();scene.add(tw.group);const wd=buildWorld(tw);scene.add(wd.group);const post=new Post(r,W,Hh,+(Q.get('msaa')||4));
-const cam=new T.PerspectiveCamera(45,16/9,1,16000),pc=cam.clone();
+const cam=new T.PerspectiveCamera(45,W/Hh,1,16000),pc=cam.clone();
 await Promise.all(['700 20px SairaC','600 20px SairaC','600 20px Saira','400 20px Saira'].map(f=>document.fonts.load(f)));
 try{const s=await fetch('audio/subs.json');if(s.ok)SUBS.push(...await s.json())}catch(e){}
 window.info={panels:tw.panelCount,buildings:wd.count,trees:wd.trees,piles:wd.piles};
