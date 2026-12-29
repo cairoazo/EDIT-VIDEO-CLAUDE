@@ -8,7 +8,7 @@ export const ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
 export const ease=x=>{x=clamp(x);return x*x*x*(x*(6*x-15)+10)};
 
 export const U={ // uniform dikongsi semua bahan
-  uTime:{value:0},uSun:{value:v3(0,1,0)},uSunC:{value:v3()},uZen:{value:v3()},uHor:{value:v3()},uGlow:{value:v3()},uGnd:{value:v3()},
+  uTime:{value:0},uSun:{value:v3(0,1,0)},uGlowD:{value:v3(0,0,1)},uSunC:{value:v3()},uZen:{value:v3()},uHor:{value:v3()},uGlow:{value:v3()},uGnd:{value:v3()},
   uCloud:{value:v3(.5,0,0)},uNight:{value:0},uFog:{value:new T.Vector4(.00025,.004,1,0)},uEnv:{value:null},uShadow:{value:null},uShM:{value:new T.Matrix4()},uShOn:{value:1},
   uCore:{value:0},uFloor:{value:0},uGlass:{value:0},uHolo:{value:0},uHoloA:{value:0},uLed:{value:0},uSpire:{value:1},
   uEra:{value:0},uDig:{value:0},uScan:{value:-9999},uCity:{value:1},uFuture:{value:0},uSite:{value:1},
@@ -27,18 +27,18 @@ float gl(float x,float w){float f=max(fwidth(x),1e-4);float d=abs(fract(x-.5)-.5
 export const COMMON=`
 precision highp float;precision highp int;
 uniform float uTime,uNight,uShOn,uCore,uFloor,uGlass,uHolo,uHoloA,uLed,uSpire,uEra,uDig,uScan,uCity,uFuture,uSite,uCut;
-uniform vec3 uSun,uSunC,uZen,uHor,uGlow,uGnd,uCloud;uniform vec4 uFog;uniform sampler2D uEnv;uniform highp sampler2D uShadow;uniform mat4 uShM;
+uniform vec3 uGlowD,uSun,uSunC,uZen,uHor,uGlow,uGnd,uCloud;uniform vec4 uFog;uniform sampler2D uEnv;uniform highp sampler2D uShadow;uniform mat4 uShM;
 uniform vec3 uPL[4],uPLC[4];uniform vec2 uRes;
 `+NOISE;
 export const SKY=`
 vec3 skyBase(vec3 d){float y=max(d.y,0.);float m=pow(1.-y,3.2);vec3 c=mix(uZen,uHor,m);
- float s=max(dot(d,uSun),0.);float low=pow(1.-y,5.);
+ float s=max(dot(d,uGlowD),0.);float low=pow(1.-y,5.);
  c+=uGlow*(pow(s,5.)*.35*low+pow(s,40.)*.6+pow(s,2.)*.16*low);return c;}
 vec3 sky(vec3 d,bool disc){vec3 c=skyBase(d);
  if(d.y>.005){vec2 p=d.xz/(d.y+.11);vec2 q=p*.9+uCloud.yz;float n=fbm(q+fbm3(q*1.7)*.55);
   float cov=uCloud.x;float k=smoothstep(1.-cov,1.32-cov*.75,n);
-  float n2=fbm3(q*1.0+uSun.xz*.16);float lit=clamp(.55+(n-n2)*2.2,0.,1.);
-  float s=max(dot(d,uSun),0.);
+  float n2=fbm3(q*1.0+uGlowD.xz*.16);float lit=clamp(.55+(n-n2)*2.2,0.,1.);
+  float s=max(dot(d,uGlowD),0.);
   float wm=pow(s*.5+.5,3.5);vec3 cc=mix(uZen*.6+uHor*.22,mix(uZen*1.5+uHor*.45,uHor*.95+uSunC*.085+uGlow*(.12+.7*pow(s,6.)),wm),lit);
   c=mix(c,cc,k*smoothstep(.005,.12,d.y)*.88);}
  if(disc){float s=dot(d,uSun);c+=uSunC*2.5*smoothstep(.99988,.99996,s);
@@ -56,14 +56,14 @@ float shadow(vec3 w,vec3 n){if(uShOn<.5)return 1.;vec4 q=uShM*vec4(w+n*.9,1.);ve
  float e=smoothstep(.5,.44,max(abs(p.x-.5),abs(p.y-.5)));return mix(1.,s/6.,e);}
 vec3 fog(vec3 c,vec3 w){vec3 d=w-cameraPosition;float L=length(d);d/=L;
  float b=uFog.y;float dy=d.y*L*b;float f=uFog.x*exp(-max(cameraPosition.y,0.)*b)*(abs(dy)>1e-3?(1.-exp(-dy))/dy:1.)*L;f=1.-exp(-f);
- float s=max(dot(d,uSun),0.);vec3 fc=mix(uHor,uZen,.18)*uFog.z+uGlow*(pow(s,6.)*.4+pow(s,2.)*.1);return mix(c,fc,clamp(f,0.,1.));}
+ float s=max(dot(d,uGlowD),0.);vec3 fc=mix(uHor,uZen,.18)*uFog.z+uGlow*(pow(s,6.)*.4+pow(s,2.)*.1);return mix(c,fc,clamp(f,0.,1.));}
 float D(float nh,float a){float a2=a*a;float d=nh*nh*(a2-1.)+1.;return a2/(3.14159*d*d);}
 vec3 shade(S s){vec3 V=normalize(cameraPosition-vW);vec3 n=s.n;float nv=max(dot(n,V),.02);
  vec3 F0=mix(vec3(s.f0),s.alb,s.me);vec3 dif=s.alb*(1.-s.me);float a=max(s.ro*s.ro,.002);
  float nl=dot(n,uSun);vec3 c=vec3(0);
  if(nl>0.){float sh=shadow(vW,vN);vec3 h=normalize(V+uSun);float nh=max(dot(n,h),0.),vh=max(dot(V,h),0.);vec3 F=F0+(1.-F0)*pow(1.-vh,5.);
   float k=a*.5;float G=1./((nv*(1.-k)+k)*(nl*(1.-k)+k)*4.);c+=(dif/3.14159*(1.-F)+min(D(nh,a)*G,60.)*F)*uSunC*nl*sh;}
- vec3 am=mix(uGnd,mix(uZen,uHor,.45),n.y*.5+.5);am+=uGlow*.12*max(dot(n,normalize(vec3(uSun.x,.15,uSun.z))),0.);
+ vec3 am=mix(uGnd,mix(uZen,uHor,.45),n.y*.5+.5);am+=uGlow*.12*max(dot(n,normalize(vec3(uGlowD.x,.15,uGlowD.z))),0.);
  c+=dif*am*s.ao;
  vec3 R=reflect(-V,n);vec3 F=F0+(max(vec3(1.-s.ro),F0)-F0)*pow(1.-nv,5.);
  c+=F*env(R,s.ro*7.)*mix(1.,s.ao,.6);

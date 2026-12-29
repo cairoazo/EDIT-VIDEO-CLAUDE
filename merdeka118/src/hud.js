@@ -3,7 +3,7 @@ import {clamp,ss,ease} from './lib.js';
 export const CARDS=[
  {a:1.0,b:6.6,num:678.9,dec:1,unit:'m',txt:'Lebih setengah kilometer ke langit',src:'Wikipedia; ALCONPAT 2025'},
  {a:8.6,b:13.7,num:1958,dec:0,unit:'',year:1,txt:'Taman Merdeka dibuka di tapak ini',src:'The Vibes; Reclaim Merdeka Park'},
- {a:27.4,b:34.4,num:4,dec:0,unit:'m',txt:'Tebal rakit konkrit di bawah menara',src:'ALCONPAT 2025; The Edge'},
+ {a:27.4,b:34.4,num:4,dec:0,unit:'m',year:1,txt:'Tebal rakit konkrit di bawah menara',src:'ALCONPAT 2025; The Edge'},
  {a:43.6,b:54.3,num:500,dec:0,unit:'m',pre:'±',txt:'Konkrit dipam terus dari bumi',src:'ALCONPAT 2025; The Edge'},
  {a:56.2,b:62.2,num:18144,dec:0,unit:'',txt:'Panel kaca bersegi, diilhamkan songket',src:'Wikipedia (angka rancangan); The Builders Report'},
  {a:73.4,b:79.6,num:2057,dec:0,unit:'',year:1,txt:'100 tahun Merdeka',src:'Kiraan dari 31 Ogos 1957'}];
