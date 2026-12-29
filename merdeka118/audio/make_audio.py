@@ -186,7 +186,7 @@ print('babak  '+'  '.join(stems));[print(i+1,[round(db(s[:,int(a*SR):int(b*SR)])
 # ---------------- sari kata: teks skrip asal, masa daripada perkataan
 S=json.load(open(H+'/vo/subs_text.json'));out=[];i=0
 for s,nw in S:
-    ws=tl[i:i+nw];i+=nw;out.append([round(ws[0][1]-.05,2),round(ws[-1][2]+.25,2),s]);print(out[-1],'<-',ws[0][0],ws[-1][0])
+    ws=tl[i:i+nw];i+=nw;z=ws[-1][2]+.25;z=next((c-.01 for c in (7.5,20,35,55,67.5) if ws[0][1]<c-1<c<z),z);out.append([round(ws[0][1]-.05,2),round(z,2),s]);print(out[-1],'<-',ws[0][0],ws[-1][0])
 assert i==len(tl),(i,len(tl))
 for a,b in zip(out,out[1:]):a[1]=min(a[1],round(b[0]-.02,2))
 json.dump(out,open(H+'/subs.json','w'),ensure_ascii=False,indent=0)

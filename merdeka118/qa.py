@@ -1,7 +1,7 @@
 """Semakan kelipan: python3 qa.py frames/540 -> lompatan luminans/warna antara bingkai, selain pada potongan."""
 import sys,glob,subprocess,numpy as np
 from concurrent.futures import ThreadPoolExecutor
-f=sorted(glob.glob(sys.argv[1]+'/babak*/*.jpg'));W,H=96,54
+f=sorted(glob.glob(sys.argv[1]+'/babak*/*.jpg'));W,H=54,96
 nums=[int(x[-9:-4]) for x in f];gap=[n for n in range(2550) if n not in set(nums)];print('bingkai',len(f),'hilang',gap[:10])
 def part(b):
     raw=subprocess.run(['ffmpeg','-v','error','-start_number',str(b[0]),'-framerate','30','-i',b[1]+'/f%05d.jpg','-vf',f'scale={W}:{H}:flags=area','-f','rawvideo','-pix_fmt','rgb24','-'],capture_output=True).stdout
