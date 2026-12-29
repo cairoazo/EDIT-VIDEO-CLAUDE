@@ -3,3 +3,4 @@ frames/
 audio/*.wav
 output/*preview*
 output/*master*
+output/*.mp4
