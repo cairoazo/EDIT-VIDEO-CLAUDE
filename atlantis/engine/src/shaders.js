@@ -252,7 +252,8 @@ void main(){vec2 u=uv;vec3 c;float dp=textureLod(tD,u,0.).r;vec4 P=uIVP*vec4(uv*
 // =============== PLANET ===============
 export const PLANF=COMMON+/*glsl*/`in vec2 uv;out vec4 o;uniform sampler2D tG,tR,uN;uniform vec3 pX,pY,pZ,pR,pU,pF,pS;uniform float pH,pTan,uT,uFrame,pAsp;
 #define RE 6371.
-float fb(vec3 p,int n){float s=0.,a=.5;for(int i=0;i<n;i++){s+=a*vn(p);p=p*2.07+vec3(1.7,9.2,3.1);a*=.52;}return s;}
+const mat3 FR=mat3(0.,.8,.6,-.8,.36,-.48,-.6,-.48,.64);
+float fb(vec3 p,int n){float s=.25*((vn(p)+vn(FR*p*1.13+17.)-1.)*1.35+1.),a=.26;for(int i=1;i<n;i++){p=FR*p*2.07+vec3(1.7,9.2,3.1);s+=a*vn(p);a*=.52;}return s;}
 float cloud(vec3 q,float lodk){vec3 w=vec3(fb(q*5.,3),fb(q*5.+7.,3),fb(q*5.+13.,3))-.45;float band=.5+.5*sin(asin(q.y)*7.+.6);vec3 c=q*9.+w*3.4;float a=fb(c,4);float b=fb(q*62.+w*9.,4);float d=0.;if(lodk>0.)d=fb(q*620.+w*30.,4)*lodk;float cov=smoothstep(.55-.07*lodk,.80-.05*lodk,a*.80+b*.30+d*.10-.05*lodk+.05*band);return cov*smoothstep(.2,.62,b+d*.2*lodk+.10);}
 void main(){vec2 s=(uv*2.-1.)*vec2(pAsp,1.)*pTan;vec3 rd=normalize(pF+pR*s.x+pU*s.y);float r0=RE+pH;vec3 ro=pZ*r0;float b=dot(ro,rd),c=pH*(2.*RE+pH);float D=b*b-c;vec3 col=vec3(0);
  // stars
@@ -262,7 +263,7 @@ void main(){vec2 s=(uv*2.-1.)*vec2(pAsp,1.)*pTan;vec3 rd=normalize(pF+pR*s.x+pU*
   float near=1.-smoothstep(500.,3500.,pH);float nl=dot(n,pS);float dl=sat(nl);float e1=fb(q*70.,5),e2=fb(q*500.,4);
   float dry=smoothstep(.66,.48,abs(lat)+e1*.12)*smoothstep(.12,.3,abs(lat));vec3 land=mix(vec3(.055,.075,.030),vec3(.34,.24,.13),dry*.8+e1*.25-.05);land*=.55+.9*mix(e1,e2,.5);land=mix(land,vec3(.2,.16,.11),smoothstep(.52,.7,e1)*.5);
   float shelf=smoothstep(.0,.55,Lb);vec3 sea=mix(vec3(.003,.018,.041),vec3(.008,.07,.095),shelf*.75);sea*=.75+.5*fb(q*28.,4);
-  vec3 h=normalize(pS-rd);vec3 wn=normalize(n+ (vec3(fb(q*900.,2),fb(q*900.+9.,2),fb(q*900.+5.,2))-.38)*.10*near);float gl=pow(sat(dot(wn,h)),190.)*.42+pow(sat(dot(wn,h)),26.)*.05;
+  vec3 h=normalize(pS-rd);vec3 wn=normalize(n+ (vec3(fb(q*900.,2),fb(q*900.+9.,2),fb(q*900.+5.,2))-.38)*.04*near);float gl=pow(sat(dot(wn,h)),190.)*.42+pow(sat(dot(wn,h)),26.)*.05;
   vec3 sc=vec3(12.,9.8,7.4)*mix(vec3(1.,.45,.22),vec3(1.),smoothstep(0.,.35,nl));vec3 k=mix(sea,land,L)*(sc*dl/PI+vec3(.02,.05,.1)*smoothstep(-.1,.3,nl))*1.5+sc*gl*(1.-L)*.36*dl;
   float cs=cloud(normalize(q+pS*.0022),near);k*=1.-.55*cs;float cl=cloud(q,near);vec3 cc=(sc*(dl*.86+.06)/PI*.95+vec3(.03,.06,.11)*smoothstep(-.1,.3,nl))*(.75+.5*fb(q*180.,3));k=mix(k,cc,cl*.94);
   float mu=sat(1.-dot(-rd,n));float at=1.-exp(-(.13+1.5*pow(mu,3.2))*smoothstep(0.,60.,t));k=k*exp(-vec3(.1,.22,.5)*(.25+2.*pow(mu,3.)))+vec3(.10,.27,.68)*at*1.5*smoothstep(-.15,.4,nl);col=k;
