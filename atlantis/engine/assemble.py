@@ -18,6 +18,8 @@ def lst(s):
 for name,shots,t0,d in SEG:
     out=f'{O}/{name}.mp4'
     if (only and name not in only) or os.path.exists(out): continue
+    need={s:-(-round({**DUR,'8b':4.6,'8c':11.5}[s]*24)//60) for s in shots}
+    if any(len([x for x in glob.glob(f'{R}/{s}_*.mkv') if '.part.' not in x])<k for s,k in need.items()): print('skip (still rendering)',name,flush=True);continue
     n=round(d*24);inp=[];fg=[]
     for s in shots: inp+=['-r','24','-f','concat','-safe','0','-i',lst(s)]
     if len(shots)==2: fg.append('[0]settb=1/24,fps=24[a];[1]settb=1/24,fps=24[b];[a][b]xfade=transition=fade:duration=0.6:offset=4[v]')
