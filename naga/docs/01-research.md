@@ -27,7 +27,7 @@ Each claim belongs to one of five categories, and the film carries matching on-s
 
 ## B. Oral tradition: Seri Gumum
 
-**Core version.** A Jakun group was clearing forest to plant. An old woman appeared and rebuked them for not asking leave. She set her staff in the ground. Later a log was struck and bled; it was the body of a naga. When the staff was pulled out, water rushed up and formed the lake. The naga, **Seri Gumum**, lives in it. [1][11]†
+**Core version.** A Jakun group was clearing forest to plant. An old woman appeared and rebuked them for not asking leave. She set her staff in the ground. Later a log was struck and bled; it was the body of a naga. When the staff was pulled out (in one telling, knocked loose during a storm [17]), water rushed up and formed the lake. The naga, **Seri Gumum**, lives in it. [1][11]†
 
 **Variations found**
 
@@ -37,6 +37,7 @@ Each claim belongs to one of five categories, and the film carries matching on-s
 | Lovers | Seri Gumum and the male naga **Seri Kemboja** travel to the sea; the story is tied to the origins of Tioman and Lingga [11]† |
 | Royal couple | A cursed royal pair become the lake's nagas † |
 | Crocodile | Some Malay tellings speak of a crocodile, where the Orang Asli telling has a respected guardian † |
+| Five naga siblings | Seri Daik, Seri Gumum (iron scales), Seri Pahang (silver), Seri Kemboja and Seri Siam became nagas through long meditation; Seri Gumum and Seri Pahang defend Pahang [17] |
 | Seri Pahang | The guardian of the Pahang River, a giant white crocodile, fights Seri Kemboja [12]† |
 
 These are parallel tellings, not one "correct" text. The film uses only the staff episode, in one sentence, and adds no ritual or belief of its own.
@@ -86,3 +87,5 @@ The naga's appearance and size; the breach, the roar and the night encounter; th
 14. [Skeat, *Malay Magic*, Project Gutenberg](https://gutenberg.org/files/47873/old/47873-h/47873-h.htm)
 15. [Berita Harian, 2015](https://www.bharian.com.my/bhplus-old/2015/03/42650)
 16. [Stewart Wavell, Wikipedia](https://en.wikipedia.org/wiki/Stewart_Brooke-Wavell)
+
+17. [Naga Seri Gumum, Wikipedia Bahasa Melayu](https://ms.wikipedia.org/wiki/Naga_Seri_Gumum) (page opened and read; it says no sighting has been scientifically proven, and names Arthur Potter, his clerk Baharuddin and workers Lajan and Malik in the May 1959 report)

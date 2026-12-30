@@ -60,14 +60,14 @@ Voice: ElevenLabs "Shahrul – Resonant Documentary Narrator". A speech-to-text 
 5. Ada pula kisah tentang sebuah kota purba yang tenggelam di dasar tasik. Penjelajah pernah mencarinya... namun kewujudannya tidak pernah dibuktikan. Apa yang anda lihat ini... hanyalah imaginasi.
 6. Bagi masyarakat Jakun, tasik ini bukan sekadar legenda. Ia sumber air... sumber rezeki... dan ingatan yang diwariskan dari mulut ke mulut.
 7. Dan apabila malam turun... kabus menutup permukaan. Tasik menjadi sunyi. Terlalu sunyi.
-8. Adakah Naga Tasik Chini sekadar legenda... atau ada sesuatu yang masih bersembunyi... di dasar tasik ini?
+8. Adakah Naga Seri Gumum sekadar legenda... atau ada sesuatu yang masih bersembunyi... di dasar tasik ini?
 
 **Mix** (`tools/mix.py`). Orchestral and gamelan score ducked under the voice; jungle, water and underwater beds; splash, breathing and roar effects. −15 LUFS, −1.2 dBTP. No whispered vocals.
 
 ## 5. Pipeline: code only, no Blender
 
 ```
-tools/bake_*.py   sculpt the head and figures as distance fields, bake textures  -> assets/
+tools/bake_*.py   sculpt the head, bake textures; pose and dress the villagers  -> assets/
 src/naga.js       spline-driven body, jaw, eyelids, spines, whiskers
 src/forest.js     branching trees baked to multi-angle impostors, up to ~99,000 per shot
 src/world.js      terrain, water, houses, boats, people, spray
@@ -94,6 +94,24 @@ tools/assemble.sh out mix.wav final
 
 `tools/final.sh` resumes where it stopped. Single frames: `node tools/render.mjs --stills 1410,1500 --size 960x540 --n 3 --o look`.
 
-## 6. Credits and licences
+## 6. Vertical edition: "Naga Seri Gumum" (9:16)
 
-three.js and ez-tree (MIT) · Cinzel and Montserrat (SIL OFL) · voice, music and effects generated with ElevenLabs under the account holder's plan · everything else written for this project.
+Same script and score, with the closing line re-recorded to say "Naga Seri Gumum".
+
+- **Frame.** 2160×3840. Every scene has its own vertical lens and aim (`PF` in `src/scenes.js`). Two fireside portraits replace the last four seconds of the wide shot in scene 6.
+- **Villagers.** Anatomical MakeHuman bodies with Asian features, eight characters from child to elder, each in two poses that blend over time (`tools/bake_villagers.py`). Skin, eyes, hair, cotton and checked sarong each have their own shading. Clothing is plain everyday wear, not a claim about Jakun dress.
+- **Trees.** Leaf sprays are drawn as fine twigs with a few hundred small leaves, replacing large single leaves. The tree pictures used at distance are 43% sharper on each side, and tall trunks are paler, as in dipterocarp forest.
+- **Subtitles.** Malay, burned in, from the same cue table as the SRT (`tools/srt.py`), placed above the area that phone apps cover with buttons.
+
+```bash
+SIZE=1080x1920 OUT=2160x3840 tools/final.sh out916
+```
+```bash
+NAME=naga-seri-gumum-9x16 LW=1080 TITLE="Naga Seri Gumum" tools/assemble.sh out916 mix.wav final
+```
+
+The 16:9 edition in `final/` was rendered before these changes and keeps the earlier figures, trees and title.
+
+## 7. Credits and licences
+
+Villager bodies, skins and hair: MakeHuman system assets (CC0), exported in fixed poses · three.js and ez-tree (MIT) · Cinzel and Montserrat (SIL OFL) · voice, music and effects generated with ElevenLabs under the account holder's plan · everything else written for this project.
