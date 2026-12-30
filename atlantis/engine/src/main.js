@@ -27,5 +27,5 @@ function step(t,opt){if(S.planet){if(opt.screen!==false)E.planet({...S.planet(t,
 // warm: temporal history built with sub-frame time steps before first frame
 window.warm=(f,n)=>{for(let i=0;i<n;i++){E.U.uMix.value=Math.max(.1,1/(i+1));step((f-(n-i)*.02)/FPS,{reset:i===0,screen:false})}E.U.uMix.value=.12};
 window.render=(f,sub=1)=>{for(let k=0;k<sub;k++)step((f-(sub-1-k)/sub)/FPS,{screen:k===sub-1});return Object.fromEntries(Object.entries(E.time).map(([k,v])=>[k,v|0]))};
-window.post=async(url)=>{const b=E.read();await fetch(url,{method:'POST',body:b})};
+window.post=async(url)=>{const b=E.read();await fetch(url,{method:'POST',body:new Blob([b])}) /* Blob: raw arrays are copied into Playwright's request log and never freed */};
 window.ready=true;
