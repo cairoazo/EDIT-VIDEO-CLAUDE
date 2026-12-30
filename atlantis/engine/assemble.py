@@ -2,7 +2,7 @@
 """assemble.py <chunks> <titles> <mix.wav> <outdir> [segment...]
 Each segment = chunks + title plates + fades -> HEVC; then stream-copy concat + audio. Finished segments are kept."""
 import subprocess as sp,sys,os,glob
-R,T,MIX,O=sys.argv[1:5];only=sys.argv[5:]
+R,T,MIX,O=map(os.path.abspath,sys.argv[1:5]);only=sys.argv[5:]
 CRF=os.environ.get('CRF','20');MAX=os.environ.get('MAXRATE','9M')
 DUR=dict(zip('1a 1b 2a 2b 3a 3b 4a 4b 5a 5b 6a 6b 6c 7a 7b 8a'.split(),[7,6,8,5,7.5,6,6.5,8,5.5,5.5,6,4.5,5.5,6.5,6.5,7.5]))
 SEG=[];t=0
@@ -25,18 +25,18 @@ for name,shots,t0,d in SEG:
     cur='v';i=len(shots)
     for p,a,b in P:
         if b<=t0 or a>=t0+d: continue
-        inp+=['-loop','1','-framerate','24','-t',str(d),'-i',f'{T}/{p}.png']
+        inp+=['-i',f'{T}/{p}.png']
         a-=t0;b-=t0;f=1.1 if p=='end' else .7;e=1.4 if p=='end' else .6
         # a plate that runs across a cut is only faded at its real ends
         x=(f'fade=in:st={a}:d={f}:alpha=1,' if a>=0 else '')+(f'fade=out:st={b-e}:d={e}:alpha=1,' if b<=d else '')
-        fg.append(f"[{i}]format=yuva444p,{x}null[p{i}];[{cur}][p{i}]overlay=enable='between(t,{max(a,0)},{min(b,d)})':format=yuv444[c{i}]");cur=f'c{i}';i+=1
+        fg.append(f"[{i}]format=yuva444p,loop=loop=-1:size=1,setpts=N/24/TB,trim=duration={d},fps=24,{x}null[p{i}];[{cur}][p{i}]overlay=enable='between(t,{max(a,0)},{min(b,d)})':format=yuv444[c{i}]");cur=f'c{i}';i+=1
     fx=[]
     if name=='1a': fx.append('fade=in:st=0:d=1.6')
     if name=='6c': fx.append('fade=out:st=5.0:d=0.5')
     if name=='7a': fx.append('fade=in:st=0:d=0.9')
     if name=='8bc': fx.append(f'fade=out:st={115.3-t0}:d=1.5')
     fg.append(f"[{cur}]{','.join(fx+['format=yuv420p10le'])}[o]")
-    sp.run(['nice','-n','5','ffmpeg','-v','error','-y',*inp,'-filter_complex',';'.join(fg),'-map','[o]','-frames:v',str(n),'-r','24','-c:v','libx265','-preset','medium','-crf',CRF,
+    sp.run(['nice','-n','5','ffmpeg','-v','error','-y',*inp,'-filter_complex',';'.join(fg),'-map','[o]','-frames:v',str(n),'-r','24','-c:v','libx265','-preset',os.environ.get('PRESET','medium'),'-crf',CRF,
       '-x265-params',f'log-level=error:keyint=48:open-gop=0:repeat-headers=1:aq-mode=3:vbv-maxrate={int(MAX[:-1])*1000}:vbv-bufsize={int(MAX[:-1])*2000}:colorprim=bt709:transfer=bt709:colormatrix=bt709',
       '-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-tag:v','hvc1',out+'.tmp.mp4'],check=True);os.rename(out+'.tmp.mp4',out);print(name,flush=True)
 if all(os.path.exists(f'{O}/{s[0]}.mp4') for s in SEG):
