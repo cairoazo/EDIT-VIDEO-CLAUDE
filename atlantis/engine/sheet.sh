@@ -1,0 +1,3 @@
+#!/bin/bash
+# contact sheet: sheet.sh out.jpg cols files...
+o=$1;c=$2;shift 2;n=$#;i="";for f in "$@";do i="$i -i $f";done;r=$(((n+c-1)/c));ffmpeg -v error -y $i -filter_complex "$(for((k=0;k<n;k++));do echo -n "[$k]scale=960:540[v$k];";done)$(for((k=0;k<n;k++));do echo -n "[v$k]";done)xstack=inputs=$n:layout=$(for((k=0;k<n;k++));do [ $k -gt 0 ]&&echo -n '|';echo -n $((k%c*960))_$((k/c*540));done):fill=black" -q:v 3 $o
