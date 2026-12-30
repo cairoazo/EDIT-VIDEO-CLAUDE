@@ -21,9 +21,9 @@ for name,shots,t0,d in SEG:
     need={s:-(-round({**DUR,'8b':4.6,'8c':11.5}[s]*24)//60) for s in shots}
     if any(len([x for x in glob.glob(f'{R}/{s}_*.mkv') if '.part.' not in x])<k for s,k in need.items()): print('skip (still rendering)',name,flush=True);continue
     n=round(d*24);inp=[];fg=[]
-    for s in shots: inp+=['-r','24','-f','concat','-safe','0','-i',lst(s)]
-    if len(shots)==2: fg.append('[0]settb=1/24,fps=24[a];[1]settb=1/24,fps=24[b];[a][b]xfade=transition=fade:duration=0.6:offset=4[v]')
-    else: fg.append('[0]null[v]')
+    for s in shots: inp+=['-f','concat','-safe','0','-i',lst(s)]
+    if len(shots)==2: fg.append('[0]settb=1/24,setpts=N,fps=24[a];[1]settb=1/24,setpts=N,fps=24[b];[a][b]xfade=transition=fade:duration=0.6:offset=4[v]')
+    else: fg.append('[0]settb=1/24,setpts=N,fps=24[v]')
     cur='v';i=len(shots)
     for p,a,b in P:
         if b<=t0 or a>=t0+d: continue
@@ -38,9 +38,14 @@ for name,shots,t0,d in SEG:
     if name=='7a': fx.append('fade=in:st=0:d=0.9')
     if name=='8bc': fx.append(f'fade=out:st={115.3-t0}:d=1.5')
     fg.append(f"[{cur}]{','.join(fx+['format=yuv420p10le'])}[o]")
-    sp.run(['nice','-n','5','ffmpeg','-v','error','-y',*inp,'-filter_complex',';'.join(fg),'-map','[o]','-frames:v',str(n),'-r','24','-c:v','libx265','-preset',os.environ.get('PRESET','medium'),'-crf',CRF,
+    sp.run(['nice','-n','5','ffmpeg','-v','error','-y',*inp,'-filter_complex',';'.join(fg),'-map','[o]','-frames:v',str(n),'-fps_mode','passthrough','-c:v','libx265','-preset',os.environ.get('PRESET','medium'),'-crf',CRF,
       '-x265-params',f'log-level=error:keyint=48:open-gop=0:repeat-headers=1:aq-mode=3:vbv-maxrate={int(MAX[:-1])*1000}:vbv-bufsize={int(MAX[:-1])*2000}:colorprim=bt709:transfer=bt709:colormatrix=bt709',
-      '-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-tag:v','hvc1',out+'.tmp.mp4'],check=True);os.rename(out+'.tmp.mp4',out);print(name,flush=True)
+      '-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-tag:v','hvc1',out+'.tmp.mp4'],check=True)
+    # guard: right length, and no held frames (grain changes every frame, so true repeats never occur outside black)
+    m=[l.split(',')[-1] for l in sp.run(['ffmpeg','-v','error','-i',out+'.tmp.mp4','-vf','scale=960:-2:flags=neighbor','-f','framemd5','-'],capture_output=True,text=True,check=True).stdout.splitlines() if l[0]=='0']
+    held=sum(a==b for a,b in zip(m,m[1:]));print(name,len(m),'frames, held',held,flush=True)
+    assert len(m)==n and held<=12,(name,len(m),n,held)
+    os.rename(out+'.tmp.mp4',out)
 if all(os.path.exists(f'{O}/{s[0]}.mp4') for s in SEG):
     open(f'{O}/all.txt','w').write(''.join(f"file '{os.path.abspath(O)}/{s[0]}.mp4'\n" for s in SEG))
     sp.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',f'{O}/all.txt','-i',MIX,'-map','0:v','-map','1:a','-c:v','copy','-tag:v','hvc1','-c:a','aac','-b:a','320k','-ar','48000','-t','117','-movflags','+faststart',f'{O}/ATLANTIS_4K.mp4'],check=True)
