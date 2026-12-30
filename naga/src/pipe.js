@@ -18,15 +18,17 @@ export class Pipe{
   // --- volumetrics: height mist with 3D noise, sun shafts (shadow map or projected pattern), underwater god rays
   this.mVol=M(`precision highp sampler3D;uniform sampler2D tD;uniform sampler3D uMist;uniform mat4 uIP;uniform vec3 uCP;uniform vec4 uVol,uVolN,uShaft;uniform vec3 uVolC,uVolS;uniform float uVolMax;
   void main(){vec4 q=uIP*vec4(u*2.-1.,texture(tD,u+.5/vec2(textureSize(tD,0))).r*2.-1.,1.);vec3 wp=q.xyz/q.w,rd=wp-uCP;float d=length(rd);rd/=d;d=min(d,uVolMax);
+   // just below the surface the water above mirrors the shafts (total internal reflection); fades out with depth
+   float dS=1e9,wS=0.;if(uUnder>.5&&rd.y>0.&&wp.y>uSurfY-.4){wS=(1.-smoothstep(3.5,8.5,uSurfY-uCP.y))*(1.-smoothstep(.35,.75,rd.y));if(wS>0.){dS=d;d=uVolMax;}}
    float t0=0.;if(uUnder<.5&&uCP.y>uVol.z&&rd.y<0.)t0=max(0.,(uVol.z-uCP.y)/rd.y); if(uUnder<.5&&uCP.y>uVol.z&&rd.y>=0.){o=vec4(0,0,0,1);if(uShaft.x<=0.)return;}
    t0=min(t0,d);const int N=22;float pre=0.;if(uShaft.w>0.&&t0>0.){pre=t0;t0=0.;}float j=fract(52.98*fract(dot(gl_FragCoord.xy+floor(uJit.xy*97.),vec2(.0671,.00584)))+uJit.z);
    vec3 L=vec3(0);float T=1.;float sd=max(dot(rd,uSun),0.);float ph=.25+1.6*pow(sd,6.)+3.*pow(sd,40.);
    float span=d-t0;
-   for(int i=0;i<N;i++){float a=(float(i)+j)/float(N);float a2=a*a;float t=t0+span*a2;float dt=span*2.*a/float(N);if(pre>0.){if(i<6){a=(float(i)+j)/6.;t=pre*a;dt=pre/6.;}else{a=(float(i-6)+j)/16.;t=pre+(d-pre)*a*a;dt=(d-pre)*2.*a/16.;}}vec3 p=uCP+rd*t;
+   for(int i=0;i<N;i++){float a=(float(i)+j)/float(N);float a2=a*a;float t=t0+span*a2;float dt=span*2.*a/float(N);if(pre>0.){if(i<6){a=(float(i)+j)/6.;t=pre*a;dt=pre/6.;}else{a=(float(i-6)+j)/16.;t=pre+(d-pre)*a*a;dt=(d-pre)*2.*a/16.;}}vec3 p=uCP+rd*t;if(t>dS)p.y=2.*uSurfY-p.y;
     float den,lit=1.;
     if(uUnder>.5){float dep=max(uSurfY-p.y,0.);vec2 s=p.xz-uSun.xz/max(uSun.y,.15)*(p.y-uSurfY);
       float n=textureLod(uNoise,s*uShaft.y+uT*vec2(.0035,.002),2.2).r*textureLod(uNoise,s*uShaft.y*2.1-uT*vec2(.003,.0045),2.2).g;lit=pow(n*3.05,6.)*uShaft.x*exp(-dep*.05);
-      den=uVol.x*(.6+.8*textureLod(uMist,p*.03+uT*.004,0.).r);
+      den=uVol.x*(.6+.8*textureLod(uMist,p*.03+uT*.004,0.).r);if(t>dS)den*=wS;
     }else{
       float n=textureLod(uMist,p*vec3(uVolN.x,uVolN.x*2.2,uVolN.x)+uT*vec3(.006,.001,.003)*uVolN.w,0.).r;n+=.5*(textureLod(uMist,p*uVolN.x*3.1+uT*.012*uVolN.w,0.).r-.5);
       den=uVol.x*exp(-max(p.y,0.)*uVol.y)*smoothstep(uVolN.y,uVolN.y+uVolN.z,n)*step(p.y,uVol.z)+uShaft.w;

@@ -18,9 +18,12 @@ export async function init(P,r,Q){const title=await titler(P,P.OW,P.OH);let naga
   const T=W.scatter(W.LAKE,{seed:5,r:o.r,d:8.6,cx:o.cx,cz:o.cz,pick:(x,z,f,a)=>{if(f<.012)return null;if(f<.05)return a<.75?{k:a<.35?5:4,s:a<.35?1.2:1.0}:null;if(f<.09)return{k:a<.3?4:a<.45?3:1,s:a<.3?1.5:.62};if(f<.2)return{k:a<.09?3:a<.55?1:2,s:.72};return{k:a<.045?0:a<.10?3:a<.55?1:2,s:a<.045?1.0:.82}}});
   const RD=W.scatter(W.LAKE,{seed:15,r:o.r*.7,d:4.2,cx:o.cx,cz:o.cz,pick:(x,z,f,a)=>f>-.035&&f<.02&&fbm(x/60,z/60,2)>-.12?{k:5,s:1.0}:null});
   console.log('trees',T.length,RD.length);const m=F.plant(T.concat(RD));m.userData.noShadow=true;sc.add(m);const w=W.water(P,16000);sc.add(w);return{sc,w}};
- const coveSet=async(sky,o={})=>{const F=await getF(),sc=new THREE.Scene();sc.add(sky.mesh);const g=W.terrain(W.COVE,[[560,420],[6000,220]],W.terrMat({far:520,grass:1}));sc.add(g);
-  const clear=o.clear||(()=>false);const T=W.scatter(W.COVE,{seed:8,r:560,d:6.4,cx:0,cz:-190,pick:(x,z,f,a)=>{if(f<.05||clear(x,z))return null;if(f<.35)return a<.5?{k:4,s:.9}:a<.62?{k:3,s:.8}:null;if(f<1.2)return a<.62?{k:a<.10?3:a<.30?4:a<.48?1:2,s:a<.30?1.2:.85}:null;return a<.72?{k:a<.07?0:a<.14?3:a<.42?1:2,s:1.05}:null}});
-  const B=W.scatter(W.COVE,{seed:28,r:260,d:2.6,cx:0,cz:-60,pick:(x,z,f,a)=>{if(clear(x,z,1))return null;if(f>-.13&&f<.12)return fbm(x/14,z/14,2)>-.05&&a<.75?{k:5,s:.55+.4*a}:null;if(f>.12&&f<1.6)return a<.42?{k:4,s:.42+.5*a}:null;return null}});
+ const coveSet=async(sky,o={})=>{
+  // o.cap: soften bare far peaks above this height
+  const CV=o.cap?{f:W.COVE.f,h:(x,z)=>{const y=W.COVE.h(x,z);return y>o.cap?o.cap+(y-o.cap)*.22:y}}:W.COVE;
+ const F=await getF(),sc=new THREE.Scene();sc.add(sky.mesh);const g=W.terrain(CV,[[560,420],[6000,220]],W.terrMat({far:520,grass:1}));sc.add(g);
+  const clear=o.clear||(()=>false);const T=W.scatter(CV,{seed:8,r:560,d:6.4,cx:0,cz:-190,pick:(x,z,f,a)=>{if(f<.05||clear(x,z))return null;if(f<.35)return a<.5?{k:4,s:.9}:a<.62?{k:3,s:.8}:null;if(f<1.2)return a<.62?{k:a<.10?3:a<.30?4:a<.48?1:2,s:a<.30?1.2:.85}:null;return a<.72?{k:a<.07?0:a<.14?3:a<.42?1:2,s:1.05}:null}});
+  const B=W.scatter(CV,{seed:28,r:260,d:2.6,cx:0,cz:-60,pick:(x,z,f,a)=>{if(clear(x,z,1))return null;if(f>-.13&&f<.12)return fbm(x/14,z/14,2)>-.05&&a<.75?{k:5,s:.55+.4*a}:null;if(f>.12&&f<1.6)return a<.42?{k:4,s:.42+.5*a}:null;return null}});
   console.log('trees',T.length,B.length);const m=F.plant(T.concat(B));sc.add(m);const w=W.water(P,9000);sc.add(w);return{sc,w,F}};
  // -------------------------------------------------------------- SCENE 1 / 8 : aerials
  const S1=async()=>{const sun=V(-.42,.235,-.88).normalize();G.uSun.value.copy(sun);
@@ -70,7 +73,7 @@ export async function init(P,r,Q){const title=await titler(P,P.OW,P.OH);let naga
      P.F.uFade.value=ss(0,.35,T)}}};
  // -------------------------------------------------------------- SCENE 4 : emergence, moonlight
  const S4=async()=>{const sun=V(.27,.40,-.87).normalize();G.uSun.value.copy(sun);const sky=bakeSky(P,{zen:C(.010,.026,.045),hor:C(.075,.150,.170),cLit:C(.33,.42,.47),cDrk:C(.014,.028,.036),sunCol:C(.92,.98,1),gnd:C(.004,.01,.012),cov:.43,csc:.75,moon:1,sunI:.5,soft:.55,seed:5.3});
-  const{sc,w}=await coveSet(sky);const N=await getN();const c=cam();const PP=await getP();
+  const{sc,w}=await coveSet(sky,{cap:52});const N=await getN();const c=cam();const PP=await getP();
   const b=W.boat(7);person(b,PP('paddler',[.045,.025,.022]),0,.17,-1.7,0);sc.add(b);
   const Z=-38;const R0=[];const burst=W.spray(4200,31,{life:3.2,g:9.8,str:.017,gen:(R)=>{const a=R()*6.283,ra=2.2+2.6*Math.sqrt(R()),v=3+10*R()*R(),up=5+15*R();return{p:[Math.cos(a)*ra,-.2,Math.sin(a)*ra],v:[Math.cos(a)*v*.75,up,Math.sin(a)*v*.75],t:R()*2.0,s:.022+.05*R()*R()}}});
   const mistb=W.spray(240,32,{life:4.2,g:.8,soft:1,al:.8,gen:(R)=>{const a=R()*6.283,ra=2.5+3*R();return{p:[Math.cos(a)*ra,.3,Math.sin(a)*ra],v:[Math.cos(a)*3.4*R(),1+4.5*R(),Math.sin(a)*3.4*R()],t:R()*3,s:1.3+2*R()}}});
