@@ -7,6 +7,7 @@ A 117-second documentary film, 3840×2160 at 24 fps, narrated in Bahasa Melayu. 
 ## Finished film
 - [4K UHD, HEVC 10-bit, 93 MB](../final/ATLANTIS_4K_UHD.mp4)
 - [1080p, H.264, 76 MB](../preview/ATLANTIS_1080p.mp4)
+- [9:16 portrait, 1080×1920, H.264](../final/ATLANTIS_9x16.mp4)
 
 The 583 MB high-bitrate master is too large for GitHub and is not in the repository.
 
@@ -39,6 +40,15 @@ OUT=. node render.js still 2a 4 1920 960
 ```
 ```bash
 node titles.mjs /path/titles && python3 ../audio/mix.py /path/mix.wav && python3 assemble.py /path/chunks /path/titles /path/mix.wav /path/out
+```
+
+### Portrait 9:16
+Seven wide shots (1a 2a 5a 6a 6b 8a 8c) are re-rendered with their own cameras (`engine/src/vertical.js`); the other eleven are reframed from the 4K renders, following the subject.
+```bash
+VERT=1 OW=1080 IW=810 ./queue.sh /path/chunks_v 1a 2a 5a 6a 6b 8a 8c
+```
+```bash
+VERT=1 node titles.mjs /path/titles_v && WIDE=/path/chunks python3 assemble.py /path/chunks_v /path/titles_v /path/mix.wav /path/out_v
 ```
 
 ## Technical notes
