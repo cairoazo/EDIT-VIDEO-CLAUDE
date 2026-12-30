@@ -4,6 +4,12 @@ A 117-second documentary film, 3840×2160 at 24 fps, narrated in Bahasa Melayu. 
 
 > Atlantis is a legend told by Plato. Its existence is not established. The film labels what is text, evidence and imagination.
 
+## Finished film
+- [4K UHD, HEVC 10-bit, 93 MB](../final/ATLANTIS_4K_UHD.mp4)
+- [1080p, H.264, 76 MB](../preview/ATLANTIS_1080p.mp4)
+
+The 583 MB high-bitrate master is too large for GitHub and is not in the repository.
+
 ## Documents
 1. [Research](docs/01_RESEARCH.md)
 2. [Timeline](docs/02_TIMELINE.md)
