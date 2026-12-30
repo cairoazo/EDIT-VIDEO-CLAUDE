@@ -182,7 +182,7 @@ void main(){vec2 s=gl_FragCoord.xy/uRes;float sd=textureLod(tD,s,0.).r;float t=l
  c=mix(c,re,F);
  vec3 h=normalize(uSun-rd);float ro=.09+.16*sat(t/2500.);float a2=ro*ro*ro*ro,nh=sat(dot(n,h));float D=a2/(PI*pow(nh*nh*(a2-1.)+1.,2.)+1e-7);c+=uSunC*min(D,900.)*.25*(.02+.98*pow(1.-sat(dot(h,uSun)),5.))*sat(dot(n,uSun))*cs*ssh;
  // foam
- vec4 f1=texture(uN,vQ*.045+uT*vec2(.004,.006)+g*.01),f2=texture(uN,vQ*.21-uT*.01);float fp=sat(1.-f1.g*2.1)*.6+f2.r*.6;float sho=sat(1.-(sd-t)*abs(rd.y)/(1.1+uWA*1.7));float fo=smoothstep(.62,1.05,sho*1.05+fp*.55*step(.01,sho)-.12)*uFoam;
+ vec4 f1=texture(uN,vQ*.045+uT*vec2(.004,.006)+g*.01),f2=texture(uN,vQ*.21-uT*.01);float fp=sat(1.-f1.g*2.1)*.6+f2.r*.6;float sho=sat(1.-(sd-t)*abs(rd.y)/(1.1+uWA*1.7));if(uTs.z>.5)sho*=1.-smoothstep(.02,.2,vF);float fo=smoothstep(.62,1.05,sho*1.05+fp*.55*step(.01,sho)-.12)*uFoam;
  float wc=smoothstep(.95,1.9,vCr*.62+ht*.14+fp*.62)*sat(uWA*.6-.12)*in_;fo*=mix(.18,1.,smoothstep(uCityR-10.,uCityR+90.,R));fo=max(fo,wc);
  if(uTs.z>.5){vec2 sq=vec2(vQ.x*.022,vW.y*.0065+vQ.y*.004-uT*.045);vec4 k1=texture(uN,sq),k2=texture(uN,sq*vec2(4.1,2.3));float str=smoothstep(.40,.68,k1.r*.62+k2.r*.42);float cr=smoothstep(.72,.97,vF);fo=max(fo,sat(cr*1.25*(.55+k2.r)+str*smoothstep(.03,.55,vF)*.62));}
  vec3 fc=vec3(.86,.92,.93)*(uSunC*.27*max(uSun.y,.1)*mix(.35,1.,ssh)*cs+sky(vec3(0,1,0),8.)*.95)*(.65+.5*f2.r);if(uTs.z>.5){float q1=texture(uN,vec2(vQ.x*.05,vW.y*.02-uT*.09)).r,q2=texture(uN,vec2(vQ.x*.17,vW.y*.09-uT*.2)).r;fc*=mix(1.,.34+1.15*smoothstep(.25,.75,q1*.6+q2*.45),smoothstep(.1,.5,vF));}c=mix(c,fc,sat(fo)*.93);
