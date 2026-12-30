@@ -1,0 +1,16 @@
+import * as THREE from 'three';
+import {G,tex} from './glsl.js';
+import {Pipe} from './pipe.js';
+const Q=new URLSearchParams(location.search);const n=(k,d)=>+(Q.get(k)??d);
+const W=n('w',960),H=n('h',540),OW=n('ow',W),OH=n('oh',H);
+const cv=document.createElement('canvas');cv.width=OW;cv.height=OH;document.body.append(cv);
+const r=new THREE.WebGLRenderer({canvas:cv,antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});r.setPixelRatio(1);r.setSize(OW,OH);r.outputColorSpace=THREE.LinearSRGBColorSpace;r.debug.checkShaderErrors=Q.has('dbg');
+const [sc,no,ro,wa]=await Promise.all(['scales.png','noise.png','rock.png','water.png'].map(x=>tex(x)));
+sc.anisotropy=4;wa.anisotropy=4;G.uScales.value=sc;G.uNoise.value=no;G.uRock.value=ro;G.uWaterN.value=wa;
+const mb=new Uint8Array(await (await fetch('/assets/mist96.bin')).arrayBuffer());const m3=new THREE.Data3DTexture(mb,96,96,96);m3.format=THREE.RedFormat;m3.wrapS=m3.wrapT=m3.wrapR=THREE.RepeatWrapping;m3.minFilter=m3.magFilter=THREE.LinearFilter;m3.unpackAlignment=1;m3.needsUpdate=true;
+const P=new Pipe(r,W,H,OW,OH);P.mVol.uniforms.uMist.value=m3;
+const Sx=await import('./scenes.js');const mgr=await Sx.init(P,r,Q);
+const px=new Uint8Array(OW*OH*4);const gl=r.getContext();
+window.render=async(f,N,url)=>{const t0=performance.now();const S=await mgr.at(f);const t1=performance.now();mgr.title(f/24);const t2=performance.now();P.tm=Q.has('tm')?{}:null;P.fo=mgr.end(f/24);P.frame(f,S,N);if(P.tm)console.log('TM',f,'title',(t2-t1)|0,JSON.stringify(P.tm,(k,v)=>typeof v==='number'?v|0:v));r.setRenderTarget(null);
+ gl.readPixels(0,0,OW,OH,gl.RGBA,gl.UNSIGNED_BYTE,px);if(url)await fetch(url,{method:'POST',body:px});return performance.now()-t0};
+window.ready=true;
