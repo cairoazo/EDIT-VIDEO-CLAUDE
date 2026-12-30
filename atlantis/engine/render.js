@@ -8,7 +8,7 @@ await new Promise(r=>srv.listen(0,'127.0.0.1',r));const port=srv.address().port;
 const br=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-gpu-watchdog','--disable-background-timer-throttling','--js-flags=--max-old-space-size=6000 --expose-gc']});
 const pg=await br.newPage();const errs=[];pg.on('console',m=>{if(['error','warning'].includes(m.type())&&errs.length<12){const t=m.text();if(/ReadPixels|GPU stall/.test(t))return;errs.push(t);console.log('[page]',t.slice(0,1800))}});pg.on('pageerror',e=>console.log('[err]',e.message,e.stack?.slice(0,500)));pg.setDefaultTimeout(0);
 await pg.goto(`http://127.0.0.1:${port}/`);await pg.waitForFunction('window.ready===true',null,{timeout:60000});
-const [mode,shot,...a]=process.argv.slice(2);const dim=w=>[w,Math.round(w*9/16/2)*2];
+const [mode,shot,...a]=process.argv.slice(2);const V=process.env.VERT;const dim=w=>[w,Math.round(w*(V?16/9:9/16)/2)*2]; // VERT=1: 9:16
 // one worker per chunk: lock file holds the pid; a dead owner's lock is taken over
 const claim=f=>{const l=f+'.lock';try{fs.writeFileSync(l,''+process.pid,{flag:'wx'});return true}catch{try{process.kill(+fs.readFileSync(l,'utf8'),0);return false}catch{fs.writeFileSync(l,''+process.pid);return true}}};
 const run=(cmd,args)=>{const p=spawn(cmd,args,{stdio:['pipe','inherit','inherit']});return{w:b=>new Promise(r=>p.stdin.write(b,r)),end:()=>new Promise(r=>{p.on('close',r);p.stdin.end()})}};

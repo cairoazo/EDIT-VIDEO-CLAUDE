@@ -6,7 +6,7 @@ const hal=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}retur
 export class Engine{
   constructor(canvas,out,inn){this.out=out;this.in=inn;const gl=this.gl=canvas.getContext('webgl2',{antialias:false,alpha:false,depth:false,powerPreference:'high-performance'});canvas.width=out[0];canvas.height=out[1];
     this.r=new THREE.WebGLRenderer({canvas,context:gl,antialias:false});this.r.setPixelRatio(1);this.r.setSize(out[0],out[1],false);this.r.autoClear=false;this.r.outputColorSpace=THREE.LinearSRGBColorSpace;this.r.debug.checkShaderErrors=true;
-    this.cam=new THREE.PerspectiveCamera(40,16/9,.1,60000);this.scene=new THREE.Scene();this.shadowScene=new THREE.Scene();this.part=new THREE.Scene();this.time={};
+    this.cam=new THREE.PerspectiveCamera(40,out[0]/out[1],.1,60000);this.scene=new THREE.Scene();this.shadowScene=new THREE.Scene();this.part=new THREE.Scene();this.time={};
     this.tri=new THREE.BufferGeometry();this.tri.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));this.fsS=new THREE.Scene();this.fsM=new THREE.Mesh(this.tri);this.fsM.frustumCulled=false;this.fsS.add(this.fsM);this.fc=new THREE.Camera();
     const U=this.U={};for(const n of['uSky','uSh0','uSh1','uSh2','uN','uWv','uGly','g0','g1','g2','gd','tC','tD','tV','tH','tB'])U[n]={value:null};
     const v3=(n,x=0,y=0,z=0)=>U[n]={value:new V3(x,y,z)},f=(n,x=0)=>U[n]={value:x},m=n=>U[n]={value:new M4()};
