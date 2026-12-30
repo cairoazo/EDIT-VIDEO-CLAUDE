@@ -10,7 +10,7 @@ for k,d in DUR.items(): SEG.append((k,[k],t,d));t+=d
 SEG.append(('8bc',['8b','8c'],t,117-t))
 # plate, in, out
 P=[('l1',2.4,6.6),('main',7.6,11.9),('l2',15,20),('l3',28,32.5),('l4',46.6,51),('l6',65.5,70),('l7',87.8,92.5),('l8',95,100.5),('end',107.6,115.4),
-   ('k1',2.4,7.3),('k1',13.2,64.9),('k2',65.3,101.2)]
+   ('k1',2.4,7),('k1',13.2,64.9),('k2',65.3,101.2)]
 os.makedirs(O,exist_ok=True)
 def lst(s):
     f=f'{O}/{s}.txt';c=[x for x in sorted(glob.glob(f'{R}/{s}_*.mkv')) if '.part.' not in x]
